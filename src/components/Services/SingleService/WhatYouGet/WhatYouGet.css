@@ -1,0 +1,28 @@
+.get__container ul {
+  padding-left: 20px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 40px;
+  margin-top: 20px;
+  justify-content: space-between;
+  font-size: 20px;
+  line-height: 26px;
+}
+.get__container ul li {
+  list-style-type: disc !important;
+}
+/* .get__container ul li::before {
+  content: "\2022";
+  color: var(--color-black);
+  font-weight: bold;
+  display: inline-block;
+  width: 1em;
+  margin-left: -1em;
+} */
+
+@media only screen and (max-width: 980px) {
+  .get__container ul {
+    grid-template-columns: 1fr;
+    font-size: 14px;
+  }
+}

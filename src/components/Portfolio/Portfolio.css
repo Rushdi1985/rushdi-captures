@@ -1,0 +1,33 @@
+.portfolio__container {
+  text-align: center;
+}
+.portfolio__cards {
+  margin-top: 40px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 60px;
+  justify-content: space-between;
+}
+.portfolio__container h2,
+p {
+  text-align: left;
+}
+.portfolio__container .portfolio__btn {
+  margin-top: 20px;
+  text-align: center;
+
+  background-color: var(--bg-black);
+  color: var(--color-white);
+}
+
+@media only screen and (max-width: 980px) {
+  .portfolio__cards {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media only screen and (max-width: 768px) {
+  .portfolio__cards {
+    grid-template-columns: 1fr;
+  }
+}

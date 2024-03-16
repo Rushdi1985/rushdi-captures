@@ -1,0 +1,105 @@
+.contact__form__container {
+  background-color: var(--bg-black);
+  color: var(--color-white);
+}
+.contact__form__container h2.contact__form__title {
+  font-size: 65px;
+  text-align: center;
+}
+
+/* input--form */
+.contact__form {
+  margin-top: 40px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 40px;
+  width: 80%;
+  margin: auto;
+}
+
+.contact__form input,
+.contact__form input:focus,
+.contact__form textarea:focus,
+.contact__form textarea {
+  border: none;
+  outline: none;
+  width: 100%;
+  height: auto;
+
+  background-color: var(--bg-black);
+  padding: 20px 5px;
+  overflow-x: hidden;
+  border-bottom: 2px solid var(--color-white);
+}
+.contact__form textarea::placeholder,
+.contact__form input::placeholder,
+.contact__form input,
+.contact__form textarea {
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--color-white);
+}
+.contact__form .contact__form__btn {
+  background-color: var(--bg-white);
+}
+.contact__form .btn__width {
+  text-align: right;
+  color: var(--color-black);
+}
+.contact__form .contact__form__btn button {
+  color: var(--color-black);
+}
+
+/* ---social---- */
+
+.contact__form__social .icons {
+  margin-top: 20px;
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+}
+.contact__form__social .icons svg {
+  border: 2px solid var(--color-white);
+  border-radius: 50%;
+  height: 40px;
+  padding: 10px;
+  width: 40px;
+  cursor: pointer;
+}
+.contact__form__social hr {
+  border: 1px solid inherit;
+  margin: 20px 0;
+}
+/* ---social-- */
+
+/* ---address-- */
+.address__container {
+  display: flex;
+  justify-content: space-between;
+}
+address {
+  font-style: normal;
+}
+.address__container h5 {
+  font-size: 16px;
+  letter-spacing: 0.2em;
+}
+.address__container address p {
+  font-weight: 400;
+  color: var(--color-body-text);
+}
+/* ----address- end--- */
+@media only screen and (max-width: 980px) {
+  .contact__form__container h2.contact__form__title {
+    font-size: 25px;
+  }
+  .contact__form {
+    gap: 20px;
+  }
+  .address__container {
+    flex-direction: column;
+    justify-items: center;
+    text-align: center;
+    gap: 20px;
+  }
+}

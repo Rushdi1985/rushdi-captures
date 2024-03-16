@@ -1,0 +1,33 @@
+.about__home__container {
+  position: relative;
+  height: 100vh;
+  display: grid;
+  place-items: center;
+}
+.about__home__text {
+  text-align: center;
+  width: 80%;
+  max-width: 800px;
+  margin: 0 auto;
+  color: var(--bg-white);
+}
+.about__home__text p {
+  margin: 20px 0;
+  font-size: 18px;
+  line-height: 1.8em;
+}
+.about__home__text button {
+  background-color: var(--bg-black) !important;
+  color: var(--color-white) !important;
+}
+@media only screen and (max-width: 980px) {
+  .about__home__container {
+    height: auto;
+  }
+}
+/* .about__image {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      z-index: -1;
+    } */

@@ -1,0 +1,40 @@
+.add__portfolio__page {
+  width: 90%;
+  min-height: calc(100vh - 60px);
+  margin: 20px auto;
+  border: 1px dashed red;
+  padding: 20px;
+}
+.add__portfolio__page form {
+  margin-top: 20px;
+}
+.add__portfolio__page h2 {
+  font-size: 30px;
+}
+
+.add__portfolio__page form input,
+textarea {
+  width: 100%;
+  margin-top: 10px;
+  padding: 1rem;
+  /* background-color: aqua; */
+}
+
+.home__featured {
+  margin: 20px 0;
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: 10px;
+  /* justify-content: center; */
+}
+#featured {
+  margin: 0;
+  width: 20px;
+}
+
+@media only screen and (max-width: 980px) {
+  .add__portfolio__page h2 {
+    font-size: 22px;
+  }
+}

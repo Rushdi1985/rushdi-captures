@@ -1,0 +1,36 @@
+.btn__width {
+  width: 100%;
+}
+.btn__container {
+  text-align: center;
+  position: relative;
+  display: inline-block;
+}
+.btn__container > button {
+  text-align: center;
+  padding: 16px 24px;
+  border: 2px solid var(--bg-white);
+  background-color: transparent;
+  color: var(--bg-white);
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  font-family: --font-garamond;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  transition: all 0.5s;
+}
+.arrow__icon {
+  position: absolute;
+  top: 50%;
+  right: 15px;
+  opacity: 0;
+  font-size: 20px;
+  transition: all 0.3s ease-in-out;
+  transform: translateY(-50%);
+}
+
+.btn__container:hover .arrow__icon {
+  opacity: 1;
+  right: 0;
+}

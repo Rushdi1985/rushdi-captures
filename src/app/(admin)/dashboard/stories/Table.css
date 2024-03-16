@@ -1,0 +1,41 @@
+/* table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: center; 
+}
+
+thead tr {
+  background-color: #f2f2f2;
+}
+
+thead th {
+  padding: 10px;
+}
+
+tbody tr:nth-child(even) {
+  background-color: #f9f9f9;
+}
+td {
+  max-width: 200px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+tbody td {
+  padding: 10px;
+}
+
+tbody td:first-child {
+  text-align: left;
+}
+@media screen and (max-width: 1400px) {
+  table {
+    overflow-x: auto; 
+  }
+
+  th,
+  td {
+    white-space: nowrap;
+    min-width: 120px; 
+  }
+} */

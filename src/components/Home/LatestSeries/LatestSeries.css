@@ -1,0 +1,27 @@
+.latest__main__container {
+  background-color: var(--bg-black);
+}
+.latest__series__container {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1.1fr 0.8fr;
+  gap: 40px;
+
+  position: relative;
+  white-space: wrap;
+}
+.latest__series_1 .title {
+  margin-bottom: 15px;
+}
+.latest__series_2 p {
+  color: var(--color-white);
+}
+.latest__series_2 button {
+  margin: 30px 0;
+}
+
+@media only screen and (max-width: 980px) {
+  .latest__series__container {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,66 @@
+.Swiper_Slider_Card {
+  padding: 0 5px;
+}
+/* .swiper {
+  margin-left: auto;
+  margin-right: auto;
+  overflow: hidden;
+  list-style: none;
+  padding: 0;
+  z-index: 1;
+} */
+
+/* .swiper-pointer-events {
+  touch-action: pan-y;
+} */
+
+/* .swiper-android .swiper-slide,
+.swiper-wrapper {
+  transform: translateZ(0);
+} */
+
+/* .swiper-wrapper {
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  display: flex;
+  transition-property: transform;
+  box-sizing: content-box;
+} */
+
+.swiper-slide {
+  /* flex-shrink: 0; */
+  text-align: center;
+  /* width: 100%; */
+  /* height: 100%; */
+  /* position: relative; */
+  /* transition-property: transform; */
+  /* display: flex; */
+  /* justify-content: center; */
+  /* align-items: center; */
+}
+
+/* .Swiper_Slider_Card .swiper-slide .swiper_image_card {
+  background-position: center center;
+} */
+
+/* .swiper-container {
+  width: 480px;
+} */
+
+/* @media screen and (min-width: 390px) {
+  .swiper-container {
+    width: 390px;
+  }
+} */
+/* @media screen and (min-width: 640px) {
+  .swiper-container {
+    width: 640px;
+  }
+} */
+
+/* @media screen and (min-width: 768px) {
+  .swiper-container {
+    width: 768px;
+  }
+} */

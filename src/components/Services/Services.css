@@ -1,0 +1,13 @@
+.services__title {
+  text-align: center;
+  font-size: 75px;
+  color: var(--color-dark-gray);
+}
+.btn__width:has(.services__btn) {
+  text-align: center;
+  margin-top: 20px;
+}
+.services__btn {
+  background-color: var(--bg-black);
+  color: var(--color-white);
+}

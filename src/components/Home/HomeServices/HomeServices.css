@@ -1,0 +1,60 @@
+.home__services {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 40px;
+  justify-content: space-between;
+}
+.home__services .home__services__card {
+  position: relative;
+  padding: 20px;
+  cursor: pointer;
+  max-width: fit-content;
+}
+.home__services .home__services__card::before {
+  position: absolute;
+  content: "";
+  inset: 20px 20px;
+  background-color: var(--bg-card-hover);
+  z-index: -1;
+  opacity: 0;
+  transition: all 0.3s ease-in-out;
+  border-radius: 2px;
+}
+.home__services .home__services__card:hover::before {
+  opacity: 1;
+  inset: 0;
+}
+.home__services .home__services__card > div {
+  margin-bottom: 9.27%;
+}
+.home__services .home__services__card h5 {
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 18px;
+  letter-spacing: 0.3em;
+  line-height: 1.4em;
+}
+.portfolio__btn {
+  margin-top: 40px;
+  background-color: var(--bg-black);
+  color: var(--color-white);
+  text-align: center;
+}
+.home__services__container .btn__width:has(.portfolio__btn) {
+  text-align: center;
+}
+
+@media screen and (max-width: 980px) {
+  .home__services .home__services__card {
+    width: 100%;
+  }
+
+  .home__services .home__services__card > div {
+    margin-bottom: 15px;
+  }
+
+  .home__services .home__services__card h5 {
+    font-size: 14px;
+    font-weight: normal;
+  }
+}

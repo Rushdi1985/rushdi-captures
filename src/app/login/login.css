@@ -1,0 +1,35 @@
+.login__section__container {
+  background-color: var(--bg-login);
+  height: 100vh;
+  display: grid;
+  width: 100%;
+  place-items: center;
+}
+.login__container {
+  background-color: var(--bg-white);
+  width: 75vw;
+
+  gap: 20px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.login__container .contact__form h2 {
+  text-align: center;
+}
+.login__container .login__btn,
+button {
+  background-color: var(--bg-black);
+  color: var(--color-white);
+  width: 100%;
+}
+
+@media only screen and (max-width: 980px) {
+  .login__container {
+    grid-template-columns: 1fr;
+    padding: 30px 0;
+  }
+  .login__container .login__image {
+    display: none;
+  }
+}

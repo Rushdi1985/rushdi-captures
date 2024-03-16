@@ -1,0 +1,10 @@
+.hero__cloudinary .upload__btn {
+  background-color: var(--bg-black);
+
+  text-align: center;
+}
+.hero__cloudinary .btn__width {
+  margin-top: 20px;
+  color: var(--color-white);
+  text-align: center;
+}

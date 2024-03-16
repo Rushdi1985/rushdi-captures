@@ -1,0 +1,27 @@
+.tooltip-container {
+  position: relative;
+}
+
+.icon {
+  cursor: pointer;
+}
+
+.tooltip {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: var(--bg-white);
+  color: var(--color-black);
+  padding: 5px;
+  border-radius: 3px;
+  font-size: 14px;
+  opacity: 0.9;
+  white-space: nowrap;
+  z-index: 1;
+  display: none;
+}
+
+.tooltip-container:hover .tooltip {
+  display: block;
+}

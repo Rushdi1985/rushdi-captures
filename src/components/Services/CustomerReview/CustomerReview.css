@@ -1,0 +1,54 @@
+.customer__review__container .quote,
+.portfolio__cards hr {
+  color: var(--color-black);
+  margin-bottom: 20px;
+  text-align: center;
+  width: 100%;
+}
+.customer__review__container__swiper {
+  position: relative !important;
+  overflow-x: hidden;
+}
+.swiper__slide {
+  /* width: 40% !important; */
+  margin: 50px 0;
+  padding: 0 60px;
+}
+.swiper__slide .title {
+  color: var(--color-dark-gray);
+  font-size: 18px;
+  text-align: center;
+}
+.swiper__slide p {
+  font-size: 20px;
+  line-height: 1.8em;
+}
+.slider-controler .swiper-button-next {
+  right: 1% !important;
+  transform: translateX(100px) !important;
+}
+
+.slider-controler .swiper-button-prev {
+  transform: translateX(-100px) !important;
+  left: 1% !important;
+}
+.slider-controler .slider-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  cursor: pointer;
+  opacity: 0;
+  transition: all 0.3s ease-in-out;
+  background: transparent;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+}
+.customer__review__container__swiper:hover .slider-controler .slider-arrow {
+  transform: translateX(0) !important;
+  opacity: 1 !important     ;
+}
+
+.slider-controler .slider-arrow::after {
+  content: "";
+}

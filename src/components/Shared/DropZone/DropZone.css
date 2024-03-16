@@ -1,0 +1,30 @@
+.dropzone__container {
+  text-align: center;
+}
+.dropzone,
+.dropzone__image {
+  width: 100%;
+  max-width: 800px;
+  min-height: 300px;
+  border: 1px dashed red;
+  border-width: 3px;
+  border-collapse: separate;
+  color: slategray;
+  opacity: 0.5;
+  display: flex;
+  align-items: center;
+  margin: 10px auto;
+  justify-content: center;
+  object-fit: cover;
+  cursor: pointer;
+}
+/* {
+width: 90%;
+height: 400px;
+} */
+/* 
+.dropzone__reset__button{
+    margin-top: 10px;
+    background-color: var(--bg-black);
+    color: var(--color-white);
+} */

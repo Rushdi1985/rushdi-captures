@@ -1,0 +1,26 @@
+.about__hero__container h2 {
+  font-size: 75px;
+  text-align: center;
+  color: var(--color-dark-gray);
+}
+.about__hero__container .about__hero {
+  background-color: var(--bg-dark-gray);
+  padding: 80px;
+  color: var(--color-black);
+}
+.about__hero__container .about__hero p {
+  margin: 40px 0;
+  text-align: justify;
+}
+.about__hero__container .about__hero .btn__width:has(button) {
+  text-align: center;
+}
+
+@media only screen and (max-width: 980px) {
+  .about__hero__container h2 {
+    font-size: 40px;
+  }
+  .about__hero__container .about__hero {
+    padding: 40px;
+  }
+}

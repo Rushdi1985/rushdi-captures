@@ -1,0 +1,18 @@
+.hero {
+  width: 80%;
+  min-height: calc(100vh - 60px);
+  /* display: grid;
+    place-items: center; */
+  margin: 20px auto;
+  /* border: 1px dashed red;   */
+  text-align: center;
+}
+
+.hero h1 {
+  font-size: 70px;
+  margin-bottom: 20px;
+}
+
+.dashboard_hero_img {
+  margin: 20px auto;
+}

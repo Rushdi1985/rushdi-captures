@@ -1,0 +1,10 @@
+.gallery-section {
+  display: block;
+  margin-top: 89.5vh;
+}
+
+@media screen and (max-width: 639px) {
+  .gallery-section {
+    margin-top: 94vh;
+  }
+}
