@@ -1,6 +1,5 @@
-
-import { getCookie } from 'cookies-next';
-export const token = getCookie("token")||"";
+import { getCookie } from "cookies-next";
+export const token = getCookie("token") || "";
 
 export const authHeaders = {
   "Content-Type": "application/json",

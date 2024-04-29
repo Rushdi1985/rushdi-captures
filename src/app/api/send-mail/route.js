@@ -35,7 +35,7 @@ export async function POST(request) {
         
         <p>Thank you for stopping by. I look forward to assisting you.</p>
         
-        <p>Sincerely,<br>Rushdi Ashique<br>Mobile & WhatsApp: +880-1713-279557<br><br><a href="https://rushdi-photography.vercel.app/">Rushdi-Captures</a></p>
+        <p>Sincerely,<br>Rushdi Ashique<br>Mobile & WhatsApp: +880-1713-279557<br><br><a href="https://www.rushdicaptures.com/">Rushdi-Captures</a></p>
         </div>
       </body>
       </html>

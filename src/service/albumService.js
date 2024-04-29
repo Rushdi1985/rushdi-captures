@@ -13,8 +13,8 @@ export const getAlbum = async (id) => {
         tags: ["album"],
       },
     });
-    if(!response.ok) {
-      throw new Error('Failed to fetch data');
+    if (!response.ok) {
+      throw new Error("Failed to fetch data");
     }
     const data = await response.json();
     return data;
@@ -25,7 +25,6 @@ export const getAlbum = async (id) => {
 
 export const getImages = async (imageTable) => {
   try {
-    
     const res = await fetch(`${baseURL}/api/gallery/album/${imageTable}`, {
       headers: {
         "Content-Type": "application/json",
@@ -42,6 +41,6 @@ export const getImages = async (imageTable) => {
     const data = await res.json();
     return data;
   } catch (error) {
-    console.log("error from getImages", error);            
+    console.log("error from getImages", error);
   }
 };
