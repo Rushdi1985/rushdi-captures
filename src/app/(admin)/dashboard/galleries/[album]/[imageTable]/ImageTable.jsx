@@ -15,7 +15,7 @@ import {
   FormControlLabel,
   TextField,
 } from "@mui/material";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import Lightbox from "yet-another-react-lightbox";
 import "yet-another-react-lightbox/styles.css";
@@ -25,7 +25,6 @@ import cloudinaryUpload from "@/components/Shared/ImageUpload/ImageUpload";
 import usePhotoLoader from "@/components/Shared/PhotoLoader/PhotoLoader";
 import { authHeaders } from "@/constants/getCookies";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect } from "react";
 import toast from "react-hot-toast";
 import { FaBackward } from "react-icons/fa";
 import PhotoAlbum from "react-photo-album";
@@ -116,7 +115,7 @@ const ImageTable = ({ data: { data, albumTitle }, isAdmin = true }) => {
     <Container>
       {" "}
       <Title styles={{ textAlign: "center", marginTop: "10px" }}>
-        {albumTitle?.concat(" Photos") || "photos"}
+        {albumTitle}
       </Title>
       <Button
         variant="contained"

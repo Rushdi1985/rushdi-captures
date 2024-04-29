@@ -59,7 +59,7 @@ const Album = ({ data: { data, galleryTitle }, isAdmin = true }) => {
     <div>
       {" "}
       <Title styles={{ textAlign: "center", marginTop: "10px" }}>
-        {galleryTitle?.concat(" Albums") || "Album Page"}
+        {galleryTitle}
       </Title>
       <Button
         variant="contained"
