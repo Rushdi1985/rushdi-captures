@@ -13,6 +13,7 @@ const Navbar = () => {
   const pathname = usePathname();
   const navigationLinks = [
     { href: "/", text: "Home" },
+    { href: "/about", text: "About" },
     { href: "/galleries", text: "Galleries" },
     // { href: "/portfolio", text: "Portfolio" },
     {
@@ -20,7 +21,6 @@ const Navbar = () => {
       text: "Stories",
     },
     { href: "/contact", text: "Contact" },
-    { href: "/about", text: "About" },
     // { href: "/landing", text: "Landing" },
     // { href: "/services", text: "Services" },
   ];
@@ -68,7 +68,12 @@ const Navbar = () => {
   return (
     <nav style={navbarStyle} className="nav__container">
       <Link href={"/"} className="logo">
-        <Image src="/assets/logo.svg" alt="logo" width={50} height={50} />
+        <Image
+          src="/assets/logo_white.png"
+          alt="logo"
+          width={150}
+          height={62}
+        />
       </Link>
       <div className="list__main" onClick={() => setIsHidden((prev) => !prev)}>
         <ul className={"list__container extra " + hiddenClass}>
