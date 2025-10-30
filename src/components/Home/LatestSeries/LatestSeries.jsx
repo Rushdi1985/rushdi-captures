@@ -10,12 +10,21 @@ const LatestSeries = async () => {
   const res = await getFeaturedPortfolio();
 
   const data = res?.data;
+
+  if (!data) {
+    return null;
+  }
+
+  const supplemental = Array.isArray(data?.otherPhotos)
+    ? data.otherPhotos
+    : [];
   const multipleSrc = [
     data?.featured1,
     data?.featured2,
     data?.featured3,
-    ...data?.otherPhotos,
-  ];
+    ...supplemental,
+  ].filter(Boolean);
+
   return (
     <Container className={"latest__main__container"}>
       <div className="latest__series__container">
@@ -35,7 +44,10 @@ const LatestSeries = async () => {
         </div>
         <div className="latest__series_2">
           <p>{limitText(data?.description1, 500)}</p>
-          <Link aria-label="View More" href={"/stories/" + data?.slug}>
+          <Link
+            aria-label="View More"
+            href={data?.slug ? `/stories/${data.slug}` : "/stories"}
+          >
             <Button
               text={"View More"}
               btnStyles={{ backgroundColor: "white", color: "black" }}

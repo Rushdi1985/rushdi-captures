@@ -1,4 +1,5 @@
 import { authHeaders, baseURL } from "@/constants/getCookies";
+import { fetchWithFallback } from "./request";
 
 export const postGallery = async (props) => {
   try {
@@ -15,8 +16,9 @@ export const postGallery = async (props) => {
 };
 // http://localhost:3000/api/services/testing
 export const singleStory = async (slug) => {
-  try {
-    const res = await fetch(`${baseURL}/api/story/${slug}`, {
+  return fetchWithFallback(
+    `${baseURL}/api/story/${slug}`,
+    {
       method: "GET",
       headers: {
         "Content-type": "application/json",
@@ -26,39 +28,27 @@ export const singleStory = async (slug) => {
         tags: ["story"],
       },
       // cache:"no-store"
-    });
-
-    if (!res.ok) {
-      throw new Error("Failed to fetch data");
-    }
-    const data = await res.json();
-    return data;
-  } catch (error) {
-    console.log("error from singleStory", error);     
-  }
+    },
+    () => ({ success: false, data: null }),
+    "singleStory"
+  );
 };
 export const getGalleries = async (page = 1, size = 3) => {
-  try {
-    const response = await fetch(
-      `${baseURL}/api/gallery?page=${page}&size=${size}`,
-      {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        next: {
-          revalidate: 3600,
-          tags: ["gallery"],
-        },
-        // cache: "no-store",
-      }
-    );
-    if (!response.ok) {
-      throw new Error("Failed to fetch data");
-    }
-    const data = await response.json();
-    return data;
-  } catch (error) {
-    console.log("error from getGalleries", error);
-  }
+  const query = new URLSearchParams({ page: String(page), size: String(size) });
+  return fetchWithFallback(
+    `${baseURL}/api/gallery?${query.toString()}`,
+    {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      next: {
+        revalidate: 3600,
+        tags: ["gallery"],
+      },
+      // cache: "no-store",
+    },
+    () => ({ success: false, data: [], count: 0 }),
+    "getGalleries"
+  );
 };

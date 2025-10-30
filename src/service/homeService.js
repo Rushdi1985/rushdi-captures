@@ -1,22 +1,19 @@
 import { authHeaders, baseURL } from "@/constants/getCookies";
+import { fetchWithFallback } from "./request";
 
 export const getHeroImage = async () => {
-  try {
-    const response = await fetch(`${baseURL}/api/home/hero/img`, {
+  return fetchWithFallback(
+    `${baseURL}/api/home/hero/img`,
+    {
       headers: {
         "Content-Type": "application/json",
       },
       method: "GET",
       next: { revalidate: 3600, tags: ["hero"] },
-    });
-    if (!response.ok) {
-      throw new Error("Failed to fetch data");
-    }
-    const data = await response.json();
-    return data;
-  } catch (error) {
-    console.log("error from getHeroImage", error);
-  }
+    },
+    () => ({ success: false, image: null }),
+    "getHeroImage"
+  );
 };
 
 export const updateSeries = async ({ _id, ...data }) => {
@@ -34,27 +31,30 @@ export const updateSeries = async ({ _id, ...data }) => {
 };
 
 export const getStories = async (page, size, exceptSlug) => {
-  try {
-    const response = await fetch(
-      `${baseURL}/api/story?page=${page}&size=${size}&exceptSlug=${exceptSlug}`,
-      {
-        headers: {
-          "Content-Type": "application/json",
-        },
-        method: "GET",
-        next: {
-          tags: ["story"],
-        },
-      }
-    );
-    if (!response.ok) {
-      throw new Error("Failed to fetch data");
-    }
-    const data = await response.json();
-    return data;
-  } catch (error) {
-    console.log("error from getStories", error);
-  }
+  const query = new URLSearchParams();
+  if (page) query.set("page", page);
+  if (size) query.set("size", size);
+  if (exceptSlug) query.set("exceptSlug", exceptSlug);
+
+  const queryString = query.toString();
+  const endpoint = queryString
+    ? `${baseURL}/api/story?${queryString}`
+    : `${baseURL}/api/story`;
+
+  return fetchWithFallback(
+    endpoint,
+    {
+      headers: {
+        "Content-Type": "application/json",
+      },
+      method: "GET",
+      next: {
+        tags: ["story"],
+      },
+    },
+    () => ({ success: false, data: [], count: 0 }),
+    "getStories"
+  );
 };
 
 export const postStory = async (data) => {
@@ -72,8 +72,9 @@ export const postStory = async (data) => {
 };
 
 export const getFeaturedPortfolio = async () => {
-  try {
-    const response = await fetch(`${baseURL}/api/home/featured-galleries`, {
+  return fetchWithFallback(
+    `${baseURL}/api/home/featured-galleries`,
+    {
       headers: {
         "Content-Type": "application/json",
       },
@@ -83,20 +84,16 @@ export const getFeaturedPortfolio = async () => {
         tags: ["story"],
       },
       // cache: "no-store",
-    });
-    if (!response.ok) {
-      throw new Error("Failed to fetch data");
-    }
-    const data = await response.json();
-    return data;
-  } catch (error) {
-    console.log("error from getFeaturedPortfolio", error);
-  }
+    },
+    () => ({ success: false, data: null }),
+    "getFeaturedPortfolio"
+  );
 };
 
 export const getCarouselImages = async () => {
-  try {
-    const response = await fetch(`${baseURL}/api/craousal`, {
+  return fetchWithFallback(
+    `${baseURL}/api/craousal`,
+    {
       headers: {
         "Content-Type": "application/json",
       },
@@ -106,20 +103,16 @@ export const getCarouselImages = async () => {
         tags: ["imageTable"],
       },
       // cache: "no-store",
-    });
-    if (!response.ok) {
-      throw new Error("Failed to fetch data");
-    }
-    const data = await response.json();
-    return data;
-  } catch (error) {
-    console.log("error from getFeaturedPortfolio", error);
-  }
+    },
+    () => ({ success: false, data: [] }),
+    "getCarouselImages"
+  );
 };
 
 export const getHighlights = async () => {
-  try {
-    const response = await fetch(`${baseURL}/api/home/highlights`, {
+  return fetchWithFallback(
+    `${baseURL}/api/home/highlights`,
+    {
       headers: {
         "Content-Type": "application/json",
       },
@@ -128,22 +121,16 @@ export const getHighlights = async () => {
         revalidate: 60,
         tags: ["home-highlights"],
       },
-    });
-
-    if (!response.ok) {
-      throw new Error("Failed to fetch data");
-    }
-
-    const data = await response.json();
-    return data;
-  } catch (error) {
-    console.log("error from getHighlights", error);
-  }
+    },
+    () => ({ success: false, data: [] }),
+    "getHighlights"
+  );
 };
 
 export const getHomeReviews = async () => {
-  try {
-    const response = await fetch(`${baseURL}/api/home/reviews`, {
+  return fetchWithFallback(
+    `${baseURL}/api/home/reviews`,
+    {
       headers: {
         "Content-Type": "application/json",
       },
@@ -152,15 +139,8 @@ export const getHomeReviews = async () => {
         revalidate: 60,
         tags: ["home-reviews"],
       },
-    });
-
-    if (!response.ok) {
-      throw new Error("Failed to fetch data");
-    }
-
-    const data = await response.json();
-    return data;
-  } catch (error) {
-    console.log("error from getHomeReviews", error);
-  }
+    },
+    () => ({ success: false, data: [] }),
+    "getHomeReviews"
+  );
 };

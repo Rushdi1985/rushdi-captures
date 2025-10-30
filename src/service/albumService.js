@@ -1,8 +1,10 @@
 import { baseURL } from "@/constants/getCookies";
+import { fetchWithFallback } from "./request";
 
 export const getAlbum = async (id) => {
-  try {
-    const response = await fetch(`${baseURL}/api/gallery/album?id=${id}`, {
+  return fetchWithFallback(
+    `${baseURL}/api/gallery/album?id=${id}`,
+    {
       headers: {
         "Content-Type": "application/json",
       },
@@ -12,20 +14,16 @@ export const getAlbum = async (id) => {
         revalidate: 3600,
         tags: ["album"],
       },
-    });
-    if (!response.ok) {
-      throw new Error("Failed to fetch data");
-    }
-    const data = await response.json();
-    return data;
-  } catch (error) {
-    console.log("error from getAlbum", error);
-  }
+    },
+    () => ({ success: false, data: [], galleryTitle: "" }),
+    "getAlbum"
+  );
 };
 
 export const getImages = async (imageTable) => {
-  try {
-    const res = await fetch(`${baseURL}/api/gallery/album/${imageTable}`, {
+  return fetchWithFallback(
+    `${baseURL}/api/gallery/album/${imageTable}`,
+    {
       headers: {
         "Content-Type": "application/json",
       },
@@ -34,13 +32,8 @@ export const getImages = async (imageTable) => {
         revalidate: 3600,
         tags: ["imageTable"],
       },
-    });
-    // if(!res.ok) {
-    //   throw new Error('Failed to fetch data');
-    // }
-    const data = await res.json();
-    return data;
-  } catch (error) {
-    console.log("error from getImages", error);
-  }
+    },
+    () => ({ success: false, data: [] }),
+    "getImages"
+  );
 };
