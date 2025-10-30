@@ -1,31 +1,35 @@
-// import CustomTable from "@/components/Dashboard/Portfolio/CustomTable";
-const CustomTable = dynamic(
-  () => import("@/components/Dashboard/Portfolio/CustomTable"),
-  {
-    loading: () => <FullScreenLoading />,
-  }
-);
-import FullScreenLoading from "@/components/Shared/Loader/FullScreenLoading";
+import AdminSectionHeader from "@/components/Dashboard/Layout/AdminSectionHeader";
+import StoriesBoard from "@/components/Dashboard/Stories/StoriesBoard";
 import { getStories } from "@/service/homeService";
-import dynamic from "next/dynamic";
-
-// import Button from 'mui-material/Button';
+import { Button, Container } from "@mui/material";
+import Link from "next/link";
+import { LuSparkles } from "react-icons/lu";
 
 const DashboardPortfolioPage = async () => {
-  const columns = [
-    { id: "title", label: "Title" },
-    { id: "description1", label: "Description1" },
-    { id: "description2", label: "Description2" },
-    { id: "description3", label: "Description3" },
-    { id: "featured1", label: "Featured 1" },
-    { id: "featured2", label: "Featured 2" },
-    { id: "featured3", label: "Featured 3" },
-    { id: "location", label: "Location" },
-    { id: "homeFeatured", label: "Home Featured" },
-  ];
-
   const data = await getStories();
-  return <>{<CustomTable data={data} columns={columns} />}</>;
+  const stories = data?.data ?? [];
+
+  return (
+    <Container sx={{ pb: 6 }}>
+      <AdminSectionHeader
+        title="Stories & Features"
+        subtitle="Curate breathtaking narratives with supporting imagery. Keep your stories updated and feature the best ones on the homepage."
+        action={
+          <Button
+            component={Link}
+            href="/dashboard/stories/add"
+            variant="contained"
+            size="large"
+            sx={{ textTransform: "none", borderRadius: 999, px: 3 }}
+            startIcon={<LuSparkles size={18} />}
+          >
+            New story
+          </Button>
+        }
+      />
+      <StoriesBoard stories={stories} />
+    </Container>
+  );
 };
 
 export default DashboardPortfolioPage;

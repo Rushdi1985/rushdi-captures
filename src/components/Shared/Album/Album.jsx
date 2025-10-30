@@ -1,175 +1,223 @@
 "use client";
+
+import AlbumAdminCard from "@/components/Dashboard/Galleries/AlbumAdminCard";
+import AdminSectionHeader from "@/components/Dashboard/Layout/AdminSectionHeader";
+import EmptyState from "@/components/Shared/EmptyState/EmptyState";
 import PortfolioCard from "@/components/Home/HomePortfolio/PortfolioCard";
-import Container from "@/components/Shared/Container/Container";
-import Title from "@/components/Shared/Title/Title";
 import { authHeaders } from "@/constants/getCookies";
 import {
   Box,
   Button,
-  Checkbox,
+  Container,
   Dialog,
   DialogActions,
   DialogContent,
-  DialogContentText,
   DialogTitle,
-  FormControlLabel,
+  Grid,
+  Stack,
+  Switch,
   TextField,
+  Typography,
 } from "@mui/material";
+import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import toast from "react-hot-toast";
-import { FaBackward } from "react-icons/fa";
+import { LuArrowLeft, LuSparkles } from "react-icons/lu";
 
-const Album = ({ data: { data, galleryTitle }, isAdmin = true }) => {
-  const [isEditModal, setIsEditModal] = useState(null);
+const Album = ({ data: { data = [], galleryTitle }, isAdmin = true }) => {
+  const { album: galleryId } = useParams();
+  const router = useRouter();
 
-  const { album } = useParams();
-  const { refresh, back } = useRouter();
+  const [createOpen, setCreateOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [newAlbum, setNewAlbum] = useState({
+    title: "",
+    description: "",
+    featured: false,
+  });
 
-  const handleChange = (e) => {
-    setIsEditModal({
-      ...isEditModal,
-      [e.target.name]: e.target.value,
-    });
-  };
+  const albums = useMemo(() => data ?? [], [data]);
 
-  const handleSubmit = async () => {
-    if (!isEditModal) return;
+  const handleCreate = async () => {
+    if (!newAlbum.title.trim()) {
+      toast.error("Album title is required");
+      return;
+    }
+
     try {
-      const res = await fetch("/api/gallery/album", {
+      setLoading(true);
+      const response = await fetch("/api/gallery/album", {
         method: "POST",
-        body: JSON.stringify({ ...isEditModal, galleryId: album }),
         headers: authHeaders,
+        body: JSON.stringify({
+          ...newAlbum,
+          galleryId,
+        }),
       });
-      const data = await res.json();
+      const result = await response.json();
 
-      if (res.ok) {
-        toast.success("Album created successfully");
-        setIsEditModal(null);
-        refresh();
-      } else {
-        toast.error(data.error ? data.error : "Something went wrong");
+      if (!response.ok || !result?.success) {
+        throw new Error(result?.error || "Unable to create album");
       }
+
+      toast.success("Album created");
+      setCreateOpen(false);
+      setNewAlbum({
+        title: "",
+        description: "",
+        featured: false,
+      });
+      router.refresh();
     } catch (error) {
-      toast.error(error?.message);
+      toast.error(error.message || "Something went wrong");
+    } finally {
+      setLoading(false);
     }
   };
 
-  return (
-    <div>
-      {" "}
-      <Title styles={{ textAlign: "center", marginTop: "10px" }}>
-        {galleryTitle}
-      </Title>
-      <Button
-        variant="contained"
-        startIcon={<FaBackward />}
-        sx={{
-          m: 1,
-          position: "fixed",
-          top: "60px",
-          left: "80px",
-          width: "fit-content",
-        }}
-        onClick={() => back()}
-        color="success"
-        size="small"
-        align="right"
-      >
-        {" "}
-        Back
-      </Button>
-      {isAdmin && (
-        <>
-          <Button
-            variant="contained"
-            sx={{
-              m: 1,
-              position: "fixed",
-              top: "60px",
-              right: "0",
-              width: "fit-content",
-            }}
-            onClick={() => setIsEditModal(true)}
-            color="success"
-            size="small"
-            align="right"
-          >
-            {" "}
-            Add New Album
-          </Button>
-        </>
-      )}
-      <Container>
-        <Box className="portfolio__cards">
-          {data &&
-            data?.map((item, index) => (
-              <PortfolioCard
-                key={index}
-                item={item}
-                isAdmin={isAdmin}
-                href={`/${isAdmin ? "dashboard/" : ""}galleries/${album}/${
-                  item._id
-                }`}
-              />
+  if (!isAdmin) {
+    return (
+      <Container sx={{ py: { xs: 4, md: 6 } }}>
+        <Stack spacing={2} mb={4}>
+          <Typography variant="h3" fontWeight={600}>
+            {galleryTitle}
+          </Typography>
+          <Typography variant="body1" color="text.secondary">
+            Explore curated albums from this gallery. Tap into each collection
+            to view the full story and imagery.
+          </Typography>
+        </Stack>
+
+        {albums.length === 0 ? (
+          <EmptyState
+            title="Albums coming soon"
+            description="This gallery does not have any albums yet. Please check back later."
+            icon={<LuSparkles />}
+          />
+        ) : (
+          <Grid container spacing={3}>
+            {albums.map((album) => (
+              <Grid item xs={12} sm={6} lg={4} key={album._id}>
+                <PortfolioCard
+                  item={{
+                    ...album,
+                    image: album.image,
+                    description1: album.description,
+                  }}
+                  href={`/galleries/${galleryId}/${album._id}`}
+                />
+              </Grid>
             ))}
-        </Box>
+          </Grid>
+        )}
       </Container>
+    );
+  }
+
+  return (
+    <Container sx={{ pb: 6 }}>
+      <AdminSectionHeader
+        title={galleryTitle || "Albums"}
+        subtitle="Organise your gallery into curated collections. Upload new imagery and highlight the best albums for the homepage."
+        action={
+          <Stack direction="row" spacing={1}>
+            <Button
+              variant="outlined"
+              startIcon={<LuArrowLeft />}
+              onClick={() => router.back()}
+              sx={{ textTransform: "none", borderRadius: 999 }}
+            >
+              Back
+            </Button>
+            <Button
+              variant="contained"
+              startIcon={<LuSparkles />}
+              onClick={() => setCreateOpen(true)}
+              sx={{ textTransform: "none", borderRadius: 999 }}
+            >
+              New album
+            </Button>
+          </Stack>
+        }
+      />
+
+      {albums.length === 0 ? (
+        <EmptyState
+          title="No albums yet"
+          description="Albums help you keep related photos together. Create your first album and start adding imagery."
+          icon={<LuSparkles />}
+        />
+      ) : (
+        <Grid container spacing={3}>
+          {albums.map((item) => (
+            <Grid item xs={12} sm={6} lg={4} key={item._id}>
+              <AlbumAdminCard album={item} galleryId={galleryId} />
+            </Grid>
+          ))}
+        </Grid>
+      )}
+
       <Dialog
-        // fullScreen={fullScreen}
-        open={!!isEditModal}
+        open={createOpen}
+        onClose={() => setCreateOpen(false)}
         fullWidth
-        onClose={() => setIsEditModal(null)}
-        aria-labelledby="alert-dialog-title"
-        aria-describedby="alert-dialog-description"
+        maxWidth="sm"
       >
-        <DialogTitle id="alert-dialog-title">
-          {"Create A New Album"}
-        </DialogTitle>
+        <DialogTitle>Create album</DialogTitle>
         <DialogContent>
-          <DialogContentText id="alert-dialog-description"></DialogContentText>
-          <TextField
-            margin="normal"
-            name="title"
-            label="Album Name"
-            fullWidth
-            value={isEditModal?.title || ""}
-            onChange={handleChange}
-          />
-          <TextField
-            margin="normal"
-            name="description"
-            label="Description"
-            fullWidth
-            value={isEditModal?.description || ""}
-            onChange={handleChange}
-            multiline
-            rows={4}
-          />
-          <FormControlLabel
-            control={
-              <Checkbox
-                defaultValue={isEditModal?.featured || false}
-                checked={!!isEditModal?.featured || false}
-                onChange={(e) =>
-                  setIsEditModal({
-                    ...isEditModal,
-                    featured: e.target.checked,
-                  })
+          <Stack spacing={2} mt={1}>
+            <TextField
+              label="Album title"
+              value={newAlbum.title}
+              onChange={(event) =>
+                setNewAlbum((prev) => ({ ...prev, title: event.target.value }))
+              }
+              required
+            />
+            <TextField
+              label="Description"
+              value={newAlbum.description}
+              onChange={(event) =>
+                setNewAlbum((prev) => ({
+                  ...prev,
+                  description: event.target.value,
+                }))
+              }
+              multiline
+              minRows={3}
+              placeholder="Optional - short note about this collection"
+            />
+            <Box display="flex" alignItems="center">
+              <Switch
+                checked={newAlbum.featured}
+                onChange={(event) =>
+                  setNewAlbum((prev) => ({
+                    ...prev,
+                    featured: event.target.checked,
+                  }))
                 }
               />
-            }
-            label="Set As Home Featured Now"
-          />
+              <Typography variant="body2">
+                Feature this album in gallery overviews
+              </Typography>
+            </Box>
+          </Stack>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setIsEditModal(null)}>Close</Button>
-          <Button variant="contained" onClick={handleSubmit} autoFocus>
-            Add New
+          <Button onClick={() => setCreateOpen(false)} disabled={loading}>
+            Cancel
+          </Button>
+          <Button
+            onClick={handleCreate}
+            variant="contained"
+            disabled={loading}
+          >
+            {loading ? "Creating..." : "Create album"}
           </Button>
         </DialogActions>
       </Dialog>
-    </div>
+    </Container>
   );
 };
 

@@ -1,97 +1,46 @@
-import React from "react";
-
+import { getHighlights } from "@/service/homeService";
+import Link from "next/link";
 import "./GalleryCardContainer.css";
 
-const GalleryCardContainer = () => {
+const GalleryCardContainer = async () => {
+  const res = await getHighlights();
+  const highlights = res?.data ?? [];
+
+  if (!highlights.length) {
+    return null;
+  }
+
   return (
-    <>
-      <div className="gallery-section-container">
-        <div className="row justify-content-center flex justify-center">
-          <div
-            className="col-lg col-md-6 item bg-img"
-            style={{ backgroundImage: 'url("/assets/photographer-3.jpg")' }}
-          >
-            <h6 className="numb">01</h6>
-            <h5>Architecture</h5>
-            <p>
-              We provide all equipment and services, etc and ensure a safe and
-              secure project site.
-            </p>
-            <a className="custom-font more main-color" href="/about">
-              Read More
-            </a>
-          </div>
-          <div
-            className="col-lg col-md-6 item bg-img"
-            style={{ backgroundImage: 'url("/assets/photographer-4.jpg")' }}
-          >
-            <h6 className="numb">02</h6>
-            <h5>Interior Design</h5>
-            <p>
-              We provide all equipment and services, etc and ensure a safe and
-              secure project site.
-            </p>
-            <a
-              className="custom-font more main-color"
-              href="/about/about-dark/"
+    <div className="gallery-section-container">
+      <div className="row justify-content-center flex justify-center">
+        {highlights.map((highlight, index) => {
+          const hasExplicitOrder =
+            typeof highlight.order === "number" && highlight.order > 0;
+          const displayIndex = hasExplicitOrder ? highlight.order : index + 1;
+          const formattedIndex = String(displayIndex).padStart(2, "0");
+
+          return (
+            <div
+              key={highlight._id ?? `${highlight.title}-${index}`}
+              className="col-lg col-md-6 item bg-img"
+              style={{ backgroundImage: `url("${highlight.image}")` }}
             >
-              Read More
-            </a>
-          </div>
-          <div
-            className="col-lg col-md-6 item bg-img"
-            style={{ backgroundImage: 'url("/assets/photographer-5.jpg")' }}
-          >
-            <h6 className="numb">03</h6>
-            <h5>3D Modeling</h5>
-            <p>
-              We provide all equipment and services, etc and ensure a safe and
-              secure project site.
-            </p>
-            <a
-              className="custom-font more main-color"
-              href="/about/about-dark/"
-            >
-              Read More
-            </a>
-          </div>
-          <div
-            className="col-lg col-md-6 item bg-img"
-            style={{ backgroundImage: 'url("/assets/photographer-6.jpg")' }}
-          >
-            <h6 className="numb">04</h6>
-            <h5>Furniture Design</h5>
-            <p>
-              We provide all equipment and services, etc and ensure a safe and
-              secure project site.
-            </p>
-            <a
-              className="custom-font more main-color"
-              href="/about/about-dark/"
-            >
-              Read More
-            </a>
-          </div>
-          <div
-            className="col-lg col-md-6 item bg-img"
-            style={{ backgroundImage: 'url("/assets/photographer-7.jpg")' }}
-          >
-            <h6 className="numb">05</h6>
-            <h5>Urban Design</h5>
-            <p>
-              We provide all equipment and services, etc and ensure a safe and
-              secure project site.
-            </p>
-            <a
-              className="custom-font more main-color"
-              href="/about/about-dark/"
-            >
-              Read More
-            </a>
-          </div>
-        </div>
+              <h6 className="numb">{formattedIndex}</h6>
+              <h5>{highlight.title}</h5>
+              <p>{highlight.description}</p>
+              {highlight.ctaLink && (
+                <Link
+                  className="custom-font more main-color"
+                  href={highlight.ctaLink}
+                >
+                  {highlight.ctaText || "Read More"}
+                </Link>
+              )}
+            </div>
+          );
+        })}
       </div>
-    </>
+    </div>
   );
 };
 

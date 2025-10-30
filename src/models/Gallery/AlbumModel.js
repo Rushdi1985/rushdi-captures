@@ -32,6 +32,9 @@ const albumSchema = new mongoose.Schema(
   }
 );
 
+albumSchema.index({ galleryId: 1, createdAt: -1 });
+albumSchema.index({ featured: 1 });
+
 const Album = mongoose.models.Album || mongoose.model("Album", albumSchema);
 
 export default Album;

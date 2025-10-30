@@ -1,85 +1,88 @@
-import PortfolioCard from "@/components/Home/HomePortfolio/PortfolioCard";
-import Container from "@/components/Shared/Container/Container";
-import Title from "@/components/Shared/Title/Title";
+import AdminSectionHeader from "@/components/Dashboard/Layout/AdminSectionHeader";
+import GalleryAdminCard from "@/components/Dashboard/Galleries/GalleryAdminCard";
+import EmptyState from "@/components/Shared/EmptyState/EmptyState";
 import { getGalleries } from "@/service/storiesData";
-import { Box, Button, Divider } from "@mui/material";
-
+import { Button, Container, Grid, Stack } from "@mui/material";
 import Link from "next/link";
+import { LuSparkles } from "react-icons/lu";
 
 export const revalidate = 0;
 
 const DashboardGalleyPage = async ({ searchParams }) => {
-  const size = 3;
-  const page = +searchParams?.page || 1;
-  const gallery = await getGalleries(page, size);
-  const { data, count } = await gallery;
-  const pages = Math.ceil(count / size);
+  const size = Number(searchParams?.size) || 9;
+  const page = Number(searchParams?.page) || 1;
+  const { data = [], count = 0 } = (await getGalleries(page, size)) ?? {};
+  const hasNext = page * size < count;
+  const hasPrev = page > 1;
 
   return (
-    <>
-      <Link
-        style={{
-          padding: "1rem 1.5rem",
-          position: "relative",
-        }}
-        href={{
-          pathname: "/dashboard/galleries/add",
-        }}
-      >
-        <Button
-          variant="contained"
-          sx={{
-            m: 1,
-            position: "fixed",
-            top: "60px",
-            right: "0",
-            width: "fit-content",
-          }}
-          color="success"
-          size="small"
-          align="right"
-        >
-          {" "}
-          Add New Gallery
-        </Button>
-      </Link>
-      <Title styles={{ textAlign: "center", marginTop: "10px" }}>
-        Dashboard Galleries
-      </Title>
-      <Divider />
-      <Container>
-        <Box className="portfolio__cards">
-          {data &&
-            data?.map((item, index) => (
-              <PortfolioCard
-                isAdmin={true}
-                key={index}
-                item={item}
-                href={`/dashboard/galleries/${item._id}`}
-              />
+    <Container sx={{ pb: 6 }}>
+      <AdminSectionHeader
+        title="Curate Your Galleries"
+        subtitle="Build immersive experiences for your visitors. Add galleries, manage albums, and keep your portfolio refreshed with the latest stories."
+        action={
+          <Button
+            component={Link}
+            href="/dashboard/galleries/add"
+            variant="contained"
+            size="large"
+            sx={{ borderRadius: 999, textTransform: "none", px: 3 }}
+            startIcon={<LuSparkles size={18} />}
+          >
+            New gallery
+          </Button>
+        }
+      />
+
+      {data.length === 0 ? (
+        <EmptyState
+          title="No galleries added yet"
+          description="Create your first gallery to start organising albums and stories. You can always edit or reorder them later."
+          actionLabel="Create a gallery"
+          actionHref="/dashboard/galleries/add"
+          icon={<LuSparkles />}
+        />
+      ) : (
+        <>
+          <Grid container spacing={3}>
+            {data.map((item) => (
+              <Grid item xs={12} sm={6} lg={4} key={item._id}>
+                <GalleryAdminCard gallery={item} />
+              </Grid>
             ))}
-        </Box>
-        {page < pages && (
-          <Link href={`/dashboard/galleries?page=${page + 1}`}>
-            <Button
-              variant="contained"
-              color="success"
-              size="large"
-              sx={{
-                textAlign: "center",
-                display: "block",
-                width: "fit-content",
-                mx: "auto",
-                mt: "1rem",
-              }}
+          </Grid>
+
+          {(hasPrev || hasNext) && (
+            <Stack
+              direction="row"
+              spacing={2}
+              justifyContent="center"
+              alignItems="center"
+              sx={{ mt: 5 }}
             >
-              load more
-            </Button>
-          </Link>
-        )}
-      </Container>
-      {/* </Box> */}
-    </>
+              <Button
+                component={Link}
+                href={`/dashboard/galleries?page=${Math.max(page - 1, 1)}&size=${size}`}
+                variant="outlined"
+                disabled={!hasPrev}
+                sx={{ textTransform: "none", borderRadius: 999 }}
+              >
+                Previous
+              </Button>
+              <Button
+                component={Link}
+                href={`/dashboard/galleries?page=${page + 1}&size=${size}`}
+                variant="contained"
+                disabled={!hasNext}
+                sx={{ textTransform: "none", borderRadius: 999 }}
+              >
+                Next page
+              </Button>
+            </Stack>
+          )}
+        </>
+      )}
+    </Container>
   );
 };
 

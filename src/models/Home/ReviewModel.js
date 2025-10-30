@@ -1,0 +1,30 @@
+import mongoose from "mongoose";
+
+const reviewSchema = new mongoose.Schema(
+  {
+    title: {
+      type: String,
+      required: [true, "Title is required"],
+      maxLength: [150, "Title max length is 150"],
+    },
+    text: {
+      type: String,
+      required: [true, "Review text is required"],
+      maxLength: [800, "Review max length is 800"],
+    },
+    order: {
+      type: Number,
+      default: 0,
+    },
+  },
+  {
+    timestamps: true,
+  }
+);
+
+reviewSchema.index({ order: 1, createdAt: 1 });
+
+const Review =
+  mongoose.models.Review || mongoose.model("Review", reviewSchema);
+
+export default Review;

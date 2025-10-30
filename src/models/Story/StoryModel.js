@@ -72,6 +72,8 @@ storiesSchema.pre("save", function (next) {
   next();
 });
 
+storiesSchema.index({ createdAt: -1 });
+
 const Stories =
   mongoose.models.Stories || mongoose.model("Stories", storiesSchema);
 export default Stories;

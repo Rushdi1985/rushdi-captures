@@ -4,10 +4,10 @@ import { handleValidationError } from "@/libs/validationError";
 import Stories from "@/models/Story/StoryModel";
 import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
-// export const dynamic = "force-dynamic";
-connectToDb();
+
 export async function POST(request) {
   try {
+    await connectToDb();
     const body = await request.json();
     const auth = await AuthUser(request);
     if (!auth?.payload?.email) {
@@ -18,8 +18,8 @@ export async function POST(request) {
     }
     const story = new Stories(body);
 
-    const data = await story.save();
-    revalidateTag('story')
+    await story.save();
+    revalidateTag("story");
     return NextResponse.json({ success: true }, { status: 200 });
   } catch (error) {
     return handleValidationError(error);
@@ -28,17 +28,33 @@ export async function POST(request) {
 export async function GET(request) {
 
   try {
-    const limit = parseInt(request.nextUrl.searchParams.get("limit"));      
-    
-    const count = await Stories.countDocuments();
- 
     const url = new URL(request.url);
-    const page = parseInt(url.searchParams.get("page")) || 1;
-    const size = parseInt(url.searchParams.get("size")) || count;
-    const exceptSlug = url.searchParams.get("exceptSlug")||null;
-    const query = exceptSlug ? { slug: { $ne: exceptSlug } } : {};                
-    const data = await Stories.find(query).select("-__v -createdAt -updatedAt").sort({ createdAt: -1 }).limit(limit||page*size); 
-    revalidateTag('story')
+    const limitParam = parseInt(url.searchParams.get("limit") || "", 10);
+    const page = Math.max(parseInt(url.searchParams.get("page") || "1", 10), 1);
+    const sizeParam = parseInt(url.searchParams.get("size") || "", 10);
+    const exceptSlug = url.searchParams.get("exceptSlug") || null;
+
+    await connectToDb();
+
+    const query = exceptSlug ? { slug: { $ne: exceptSlug } } : {};
+
+    const limit =
+      Number.isFinite(limitParam) && limitParam > 0 ? limitParam : null;
+    const size =
+      Number.isFinite(sizeParam) && sizeParam > 0 ? sizeParam : null;
+    const skip = size ? (page - 1) * size : 0;
+    const effectiveLimit = limit ?? size ?? 0;
+
+    const [count, data] = await Promise.all([
+      Stories.countDocuments(query),
+      Stories.find(query)
+        .select("-__v -createdAt -updatedAt")
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(effectiveLimit)
+        .lean(),
+    ]);
+
     return NextResponse.json({ success: true, data, count }, { status: 200 });
   } catch (error) {
     return handleValidationError(error);

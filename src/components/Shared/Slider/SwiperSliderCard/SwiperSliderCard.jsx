@@ -21,10 +21,44 @@ import "yet-another-react-lightbox/plugins/thumbnails.css";
 import Zoom from "yet-another-react-lightbox/plugins/zoom";
 import usePhotoLoader from "../../PhotoLoader/PhotoLoader";
 
-const SwiperSliderCard = ({ data }) => {
+const SwiperSliderCard = ({ data = [] }) => {
+  const slides = Array.isArray(data) ? data : [];
   const captionsRef = useRef(null);
   const [index, setIndex] = useState(-1);
-  const photos = usePhotoLoader(data);
+  const photos = usePhotoLoader(slides);
+
+  if (slides.length === 0) {
+    return null;
+  }
+
+  const breakpoints = {
+    320: {
+      slidesPerView: 1,
+      spaceBetween: 10,
+    },
+    480: {
+      slidesPerView: 2,
+      spaceBetween: 10,
+    },
+    640: {
+      slidesPerView: 3,
+      spaceBetween: 10,
+    },
+    768: {
+      slidesPerView: 5,
+      spaceBetween: 40,
+    },
+    1024: {
+      slidesPerView: 7,
+      spaceBetween: 50,
+    },
+  };
+
+  const maxSlidesPerView = Object.values(breakpoints).reduce(
+    (max, config) => Math.max(max, config.slidesPerView ?? 1),
+    1
+  );
+  const canLoop = slides.length > maxSlidesPerView;
 
   return (
     <div className="Swiper_Slider_Card">
@@ -33,40 +67,20 @@ const SwiperSliderCard = ({ data }) => {
         spaceBetween={20}
         grabCursor={true}
         centeredSlides={true}
-        loop={true}
+        loop={canLoop}
         speed={1200}
-        autoplay={{
-          delay: 5500,
-          disableOnInteraction: false,
-        }}
-        breakpoints={{
-          // when window width is >= 320px
-          320: {
-            slidesPerView: 1,
-            spaceBetween: 10,
-          },
-          // when window width is >= 480px
-          480: {
-            slidesPerView: 2,
-            spaceBetween: 10,
-          },
-          // when window width is >= 640px
-          640: {
-            slidesPerView: 3,
-            spaceBetween: 10,
-          },
-          768: {
-            slidesPerView: 5,
-            spaceBetween: 40,
-          },
-          1024: {
-            slidesPerView: 7,
-            spaceBetween: 50,
-          },
-        }}
+        autoplay={
+          canLoop
+            ? {
+                delay: 5500,
+                disableOnInteraction: false,
+              }
+            : false
+        }
+        breakpoints={breakpoints}
         modules={[Autoplay]}
       >
-        {data.map((item, idx) => (
+        {slides.map((item, idx) => (
           <SwiperSlide
             className="swiper__slide"
             key={idx}

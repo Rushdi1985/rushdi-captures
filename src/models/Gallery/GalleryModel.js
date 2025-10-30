@@ -29,6 +29,9 @@ const gallerySchema = new mongoose.Schema(
   }
 );
 
+gallerySchema.index({ createdAt: -1 });
+gallerySchema.index({ featured: 1 });
+
 const Gallery = mongoose.models.Gallery || mongoose.model("Gallery", gallerySchema);
 
 export default Gallery;

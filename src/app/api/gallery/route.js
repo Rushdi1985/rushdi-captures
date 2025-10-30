@@ -5,13 +5,12 @@ import { handleValidationError } from "@/libs/validationError";
 import Album from "@/models/Gallery/AlbumModel";
 import Gallery from "@/models/Gallery/GalleryModel";
 import ImageTable from "@/models/Gallery/ImageTable";
-import mongoose from "mongoose";
 import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
-connectToDb();
 
 export async function POST(request, response) {
   try {
+    await connectToDb();
     const auth = await AuthUser(request);
     if (!auth?.payload?.email) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -28,51 +27,58 @@ export async function POST(request, response) {
 
 export async function GET(request, response) {
   try {
-    const count = await Gallery.countDocuments();
+    await connectToDb();
     const url = new URL(request.url);
-    const page = parseInt(url.searchParams.get("page")) || 1;
-    const size = parseInt(url.searchParams.get("size")) || count;
+    const page = Math.max(parseInt(url.searchParams.get("page") || "1", 10), 1);
+
+    const totalGalleries = await Gallery.countDocuments();
+    const requestedSize = parseInt(url.searchParams.get("size") || "", 10);
+    const size =
+      Number.isFinite(requestedSize) && requestedSize > 0
+        ? requestedSize
+        : totalGalleries || 0;
+    const skip = size >= totalGalleries ? 0 : (page - 1) * size;
 
     const galleries = await Gallery.find({})
-      .limit(page * size)
+      .skip(skip)
+      .limit(size)
       .sort({ createdAt: -1 })
       .populate({
         path: "albumId",
         match: { featured: true },
+        options: { lean: true },
         populate: {
           path: "imageId",
           match: { featured: true },
-          select: "image", // Select the fields you want to retrieve
+          select: "image",
+          options: { lean: true },
         },
-        // select: "title description", // Select the fields you want to retrieve
-      });
+      })
+      .lean();
 
     if (!galleries || galleries.length === 0) {
       return NextResponse.json({ success: false, data: [] });
     }
 
-    const galleriesWithAlbums = await Promise.all(
-      galleries.map(async (gallery) => {
-        if (gallery.albumId.length > 0) {
-          return {
-            _id: gallery._id,
-            title: gallery.title,
-            description: gallery.description,
-            image: gallery.albumId?.[0].imageId?.[0]?.image || "",
-          };
-        }
+    const galleriesWithAlbums = galleries.map((gallery) => {
+      const featuredAlbum = Array.isArray(gallery.albumId)
+        ? gallery.albumId.find(Boolean)
+        : null;
+      const featuredImage = Array.isArray(featuredAlbum?.imageId)
+        ? featuredAlbum.imageId.find(Boolean)
+        : null;
 
-        return {
-          _id: gallery._id,
-          title: gallery.title,
-          description: gallery.description,
-        };
-      })
-    );
+      return {
+        _id: gallery._id,
+        title: gallery.title,
+        description: gallery.description,
+        image: featuredImage?.image || "",
+      };
+    });
 
     return NextResponse.json({
       success: true,
-      count,
+      count: totalGalleries,
       data: galleriesWithAlbums,
     });
   } catch (error) {
@@ -82,8 +88,8 @@ export async function GET(request, response) {
 }
 
 export async function DELETE(request, response) {
-  const session = await mongoose.startSession();
   try {
+    await connectToDb();
     const galleryId = new URL(request.url).searchParams.get("id");
 
     const auth = await AuthUser(request);
@@ -102,45 +108,40 @@ export async function DELETE(request, response) {
     }
 
     // Step 2: Fetch all albums associated with the gallery
-    const albums = await Album.find({ galleryId: galleryId });
-    session.startTransaction();
-    // Step 3: For each album, delete the associated images
-    for (const album of albums) {
-      for (const imageId of album.imageId) {
-        const images = await ImageTable.find({ _id: imageId });
-        for (const image of images) {
-          // Step 4: Delete the image from cloudinary
+    const albums = await Album.find({ galleryId }).select("imageId").lean();
+    const imagesToDeleteIds = albums.flatMap((album) => album.imageId || []);
 
-          await deleteFromCloudinary(image.image);
-        }
-        // Step 5: delete images by ID
-        await ImageTable.findByIdAndDelete(imageId);
-      }
+    if (imagesToDeleteIds.length > 0) {
+      const images = await ImageTable.find({ _id: { $in: imagesToDeleteIds } })
+        .select("image")
+        .lean();
+
+      await Promise.all(
+        images.map(({ image }) => deleteFromCloudinary(image))
+      );
+
+      await ImageTable.deleteMany({ _id: { $in: imagesToDeleteIds } });
     }
 
-    // Step 5: Delete all the albums
-    await Album.deleteMany({ galleryId: galleryId });
+    await Album.deleteMany({ galleryId });
 
     // Step 6: Finally, delete the gallery itself
     await Gallery.findByIdAndDelete(galleryId);
 
     revalidateTag("gallery");
-    await session.commitTransaction();
-    await session.endSession();
 
     return NextResponse.json({
       success: true,
       message: "gallery and associated data deleted",
     });
   } catch (error) {
-    await session.abortTransaction();
-    await session.endSession();
     console.log({ error });
     return handleValidationError(error);
   }
 }
 export async function PUT(request, response) {
   try {
+    await connectToDb();
     const auth = await AuthUser(request);
     if (!auth?.payload?.email) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

@@ -30,6 +30,8 @@ const imageTableSchema = new mongoose.Schema(
   }
 );
 
+imageTableSchema.index({ albumId: 1, featured: -1, createdAt: -1 });
+
 const ImageTable =
   mongoose.models.ImageTable || mongoose.model("ImageTable", imageTableSchema);
 

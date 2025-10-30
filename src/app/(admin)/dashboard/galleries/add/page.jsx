@@ -1,112 +1,137 @@
 "use client";
 
-import Title from "@/components/Shared/Title/Title";
-
-import { getGalleries, postGallery } from "@/service/storiesData";
-import { Button, Divider, TextField } from "@mui/material";
+import AdminSectionHeader from "@/components/Dashboard/Layout/AdminSectionHeader";
+import { postGallery } from "@/service/storiesData";
+import {
+  Box,
+  Button,
+  Container,
+  FormControlLabel,
+  Paper,
+  Stack,
+  Switch,
+  TextField,
+} from "@mui/material";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import toast from "react-hot-toast";
+import { LuSparkles } from "react-icons/lu";
 import "./AddPortfolio.css";
+
 const AddPortfolioPage = () => {
+  const router = useRouter();
+  const [loading, setLoading] = useState(false);
   const [values, setValues] = useState({
     title: "",
     description: "",
-    location: "",
+    featured: false,
   });
 
-  const [loading, setLoading] = useState(false);
-
-  const [isFeatured, setIsFeatured] = useState(false);
-
-  const resetForm = () => {
-    setValues({
-      title: "",
-      description: "",
-    });
-    setIsFeatured(false);
+  const handleChange = (key) => (event) => {
+    const value =
+      key === "featured" ? event.target.checked : event.target.value;
+    setValues((prev) => ({ ...prev, [key]: value }));
   };
-  const { push, refresh } = useRouter();
 
-  const handleUpload = async () => {
-    if (!values.title || !values.description) return;
-
-    const data = {
-      title: values.title,
-      description: values.description,
-      featured: isFeatured,
-    };
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    if (!values.title.trim() || !values.description.trim()) {
+      toast.error("Please add both a title and a description");
+      return;
+    }
 
     try {
       setLoading(true);
-      const result = await postGallery(data);
+      const result = await postGallery(values);
 
-      if (result.success) {
-        toast.success("Gallery added successfully");
-        resetForm();
-        getGalleries();
-        refresh("/dashboard/galleries");
-        push("/dashboard/galleries");
-      } else {
-        const error = await result.json();
-        toast.error(error?.error || "Something went wrong");
+      if (!result?.success) {
+        throw new Error(result?.error || "Unable to create the gallery");
       }
+
+      toast.success("Gallery created");
+      router.push("/dashboard/galleries");
+      router.refresh();
     } catch (error) {
-      toast.error(error?.message || "Something went wrong");
+      toast.error(error.message || "Something went wrong");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <section className="add__portfolio__page">
-      <Title
-        ish1={true}
-        text={"Add Your New Gallery"}
-        className="add__portfolio__page__title"
+    <Container sx={{ pb: 6 }}>
+      <AdminSectionHeader
+        title="Create a new gallery"
+        subtitle="Give your gallery a memorable title and description. You can attach albums and highlight it on the homepage later."
       />
 
-      <Divider variant="middle" sx={{ mt: 2, borderStyle: "dashed" }} />
-      <form>
-        {/* <input type="description" placeholder="Title" /> */}
-        <TextField
-          sx={{ width: "100%" }}
-          margin="normal"
-          required
-          fullWidth
-          label="Title"
-          variant="outlined"
-          value={values.title}
-          onChange={(e) => setValues({ ...values, title: e.target.value })}
-        />
-        <TextField
-          sx={{ width: "100%" }}
-          margin="normal"
-          required
-          fullWidth
-          label="Description"
-          variant="outlined"
-          multiline
-          value={values.description}
-          onChange={(e) =>
-            setValues({ ...values, description: e.target.value })
-          }
-          rows={4}
-        />
-
-        <Divider variant="middle" sx={{ my: 4, borderStyle: "dashed" }} />
-
-        <Button
-          variant="contained"
-          color="success"
-          size="large"
-          disabled={!values.title || !values.description || loading}
-          onClick={handleUpload}
-        >
-          {loading ? "adding..." : "add now"}
-        </Button>
-      </form>
-    </section>
+      <Paper
+        component="form"
+        onSubmit={handleSubmit}
+        elevation={0}
+        sx={{
+          p: { xs: 3, md: 4 },
+          borderRadius: 4,
+          border: "1px solid rgba(148, 163, 184, 0.25)",
+          boxShadow: "0 24px 42px rgba(15, 23, 42, 0.12)",
+          background:
+            "linear-gradient(145deg, rgba(255,255,255,0.92), rgba(248,250,252,0.96))",
+        }}
+      >
+        <Stack spacing={3}>
+          <TextField
+            label="Gallery title"
+            placeholder="Eg. Summer destination collection"
+            value={values.title}
+            onChange={handleChange("title")}
+            required
+            fullWidth
+          />
+          <TextField
+            label="Description"
+            placeholder="Share a short story behind this gallery..."
+            value={values.description}
+            onChange={handleChange("description")}
+            multiline
+            minRows={4}
+            required
+            fullWidth
+          />
+          <Box>
+            <FormControlLabel
+              control={
+                <Switch
+                  checked={values.featured}
+                  onChange={handleChange("featured")}
+                  color="secondary"
+                />
+              }
+              label="Highlight this gallery on the homepage"
+            />
+          </Box>
+          <Stack direction="row" spacing={2} justifyContent="flex-end">
+            <Button
+            onClick={() => router.back()}
+            type="button"
+            size="large"
+            sx={{ textTransform: "none", borderRadius: 999, px: 3 }}
+          >
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              variant="contained"
+              size="large"
+              sx={{ textTransform: "none", borderRadius: 999, px: 3 }}
+              startIcon={<LuSparkles size={18} />}
+              disabled={loading}
+            >
+              {loading ? "Creating..." : "Create gallery"}
+            </Button>
+          </Stack>
+        </Stack>
+      </Paper>
+    </Container>
   );
 };
 

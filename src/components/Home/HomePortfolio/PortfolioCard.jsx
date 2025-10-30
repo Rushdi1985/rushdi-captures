@@ -15,7 +15,7 @@ const PortfolioCard = ({ item, href, isAdmin = false }) => {
   return (
     <div className="portfolio__card">
       <ZoomImage
-        src={item?.featured1 || item?.image || "/assets/BannerBg.webp"}
+        src={item?.featured1 || item?.image || "/assets/photographer-5.jpg"}
         alt={item?.title}
         priority={true}
       />

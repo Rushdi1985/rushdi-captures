@@ -39,13 +39,19 @@ const LogoutButton = () => {
       disabled={loading}
       sx={{
         width: "fit-content",
+        display: "inline-flex",
+        alignItems: "center",
+        gap: 1,
+        px: 2.25,
+        borderRadius: 999,
+        boxShadow: "0 8px 24px rgba(239,68,68,0.35)",
       }}
       endIcon={
-        <BiLogOut size={20} style={{ color: "white", display: "block" }} />
+        <BiLogOut size={18} style={{ color: "white", display: "block" }} />
       }
       onClick={handleLogout}
     >
-      Logout
+      {loading ? "Signing out..." : "Logout"}
     </Button>
   );
 };

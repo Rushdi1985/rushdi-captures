@@ -5,19 +5,31 @@ import "./Banner.css";
 
 const Banner = async () => {
   const data = await getHeroImage();
+  const hero = data?.image;
 
-  return (
-    <section
-      style={{
+  const backgroundPhoto =
+    hero?.photos && hero.photos.length > 0
+      ? hero.photos[hero.photos.length - 1]
+      : "";
+
+  const style = backgroundPhoto
+    ? {
         backgroundImage: `linear-gradient(
       180deg,
       rgba(0, 0, 0, 0.5) 0%,
       rgba(0, 0, 0, 0.5) 100%
-    ), url(${data?.image?.photos[data?.image?.photos?.length - 1 || 0]})`,
-      }}
-      className="banner__section"
-    >
-      <HeroText h4="PHOTOGRAPHER" h1="RUSHDI ASHIQUE" btn="View More" />
+    ), url(${backgroundPhoto})`,
+      }
+    : {};
+
+  return (
+    <section style={style} className="banner__section">
+      <HeroText
+        h4={hero?.subtitle || "PHOTOGRAPHER"}
+        h1={hero?.title || "RUSHDI ASHIQUE"}
+        btn={hero?.ctaText || "View More"}
+        href={hero?.ctaLink || "/#gallery"}
+      />
     </section>
   );
 };

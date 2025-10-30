@@ -4,99 +4,93 @@ import { deleteFromCloudinary } from "@/libs/deleteFromCloudinary";
 import { handleValidationError } from "@/libs/validationError";
 import Album from "@/models/Gallery/AlbumModel";
 import ImageTable from "@/models/Gallery/ImageTable";
-import mongoose from "mongoose";
-
 import { revalidateTag } from "next/cache";
-
 import { NextResponse } from "next/server";
-connectToDb();
+
 export async function GET(request, { params }) {
   try {
-    const query =
-      params?.imageTable !== "undefined" ? { albumId: params.imageTable } : {};
+    await connectToDb();
+    const albumFilter =
+      params?.imageTable && params.imageTable !== "undefined"
+        ? { albumId: params.imageTable }
+        : {};
 
-    const data = await ImageTable.find(query)
-      .sort({ featured: -1, createdAt: -1 })
-      .select("-__v -createdAt -updatedAt");
-    const albumTitle = await Album.findOne({ _id: params.imageTable }).select(
-      "title"
-    );
+    const [images, albumTitle] = await Promise.all([
+      ImageTable.find(albumFilter)
+        .sort({ featured: -1, createdAt: -1 })
+        .select("-__v -createdAt -updatedAt")
+        .lean(),
+      params?.imageTable
+        ? Album.findById(params.imageTable).select("title").lean()
+        : null,
+    ]);
+
     return NextResponse.json({
       success: true,
-      data,
+      data: images,
       albumTitle: albumTitle?.title,
     });
   } catch (err) {
     return handleValidationError(err);
   }
 }
+
 export async function POST(request, { params }) {
-  const session = await mongoose.startSession();  
   try {
+    await connectToDb();
     const auth = await AuthUser(request);
     if (!auth?.payload?.email) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    session.startTransaction(); 
+    const albumId = params.imageTable;
     const bodyData = await request.json();
-    const { image, ...body } = bodyData;
+    const { image: imageUrls = [], ...body } = bodyData;
+    const featured = Boolean(body.featured);
 
-    const createdImages = [];
-
-    for (const imageUrl of image) {
-      const featured = body.featured;
-      if (!!featured) {
-        const individualAlbumImage = await ImageTable.find({
-          $and: [{ featured: true }, { albumId: params.imageTable }],
-        });
-
-        // Check if there are documents to update
-        if (individualAlbumImage.length > 0) {
-          // Extract ids from the found documents
-          const documentIds = individualAlbumImage.map((doc) => doc._id);
-
-          // Update documents to set 'featured' to false
-          await ImageTable.updateMany(
-            { _id: { $in: documentIds } },
-            { $set: { featured: false } }
-          );
-        }
-      }
-
-      const data = await ImageTable.create({
-        ...body,
-        image: imageUrl,
-        albumId: params.imageTable,
-      });
-
-      const updated = await Album.findOneAndUpdate(
-        { _id: params.imageTable },
-        { $push: { imageId: data._id } },
-        { new: true }
+    if (!Array.isArray(imageUrls) || imageUrls.length === 0) {
+      return NextResponse.json(
+        { success: false, message: "No images provided" },
+        { status: 400 }
       );
-
-      createdImages.push(data);
-      revalidateTag("imageTable");
-      revalidateTag("album");
-      revalidateTag("gallery");
-      await session.commitTransaction();  
-      await session.endSession();
     }
+
+    if (featured) {
+      await ImageTable.updateMany(
+        { albumId, featured: true },
+        { $set: { featured: false } }
+      );
+    }
+
+    const payload = imageUrls.map((imageUrl) => ({
+      ...body,
+      image: imageUrl,
+      albumId,
+      featured,
+    }));
+
+    const createdImages = await ImageTable.insertMany(payload, {
+      ordered: true,
+    });
+
+    await Album.findByIdAndUpdate(albumId, {
+      $push: { imageId: { $each: createdImages.map((img) => img._id) } },
+    });
+
+    revalidateTag("imageTable");
+    revalidateTag("album");
+    revalidateTag("gallery");
 
     return NextResponse.json({ success: true, data: createdImages });
   } catch (err) {
-    await session.abortTransaction();
-    await session.endSession(); 
     console.error({ err });
     return handleValidationError(err);
   }
 }
 
 export async function PUT(request) {
-  const queryParam = new URL(request.url).searchParams.get("id");
-
   try {
+    await connectToDb();
     const authResult = await AuthUser(request);
     const userEmail = authResult?.payload?.email;
 
@@ -104,24 +98,32 @@ export async function PUT(request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
+    const imageUrl = new URL(request.url).searchParams.get("id");
+    if (!imageUrl) {
+      return NextResponse.json(
+        { success: false, message: "Image identifier missing" },
+        { status: 400 }
+      );
+    }
+
     const updatedResult = await ImageTable.findOneAndUpdate(
-      {
-        image: queryParam,
-      },
-      {
-        featured: true,
-      },
-      {
-        new: true,
-      }
+      { image: imageUrl },
+      { featured: true },
+      { new: true }
     );
-    const data = await ImageTable.updateMany(
+
+    if (!updatedResult) {
+      return NextResponse.json(
+        { success: false, message: "Image not found" },
+        { status: 404 }
+      );
+    }
+
+    await ImageTable.updateMany(
       {
-        $and: [
-          { albumId: updatedResult?.albumId },
-          { featured: true },
-          { image: { $ne: queryParam } },
-        ],
+        albumId: updatedResult.albumId,
+        _id: { $ne: updatedResult._id },
+        featured: true,
       },
       { $set: { featured: false } }
     );
@@ -130,54 +132,56 @@ export async function PUT(request) {
     revalidateTag("imageTable");
     revalidateTag("gallery");
 
-    return NextResponse.json({ success: true, data });
+    return NextResponse.json({ success: true, data: updatedResult });
   } catch (error) {
     return handleValidationError(error);
   }
 }
 
 export async function DELETE(request) {
-  const query = new URL(request.url).searchParams.get("id");
-  const session = await mongoose.startSession();
   try {
+    await connectToDb();
     const auth = await AuthUser(request);
     if (!auth?.payload?.email) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
-    session.startTransaction();
-    const singleItem = await ImageTable.findOne({
-      image: query,
-    });
-    const pullFromAlbum = await Album.findOneAndUpdate(
-      { imageId: singleItem._id },
-      { $pull: { imageId: singleItem._id } },
-      { new: true }
-    );
-    if (pullFromAlbum) {
-      const isFeatured = await ImageTable.findOne({
-        $and: [{ featured: true }, { image: query }],
-      });
 
-      if (isFeatured) {
-        await ImageTable.updateOne({ featured: false }, { featured: true });
-      }
-      const data = await ImageTable.deleteOne({
-        image: query,
-      });
+    const imageUrl = new URL(request.url).searchParams.get("id");
 
-      await deleteFromCloudinary(query);
-      revalidateTag("album");
-      revalidateTag("imageTable");
-      revalidateTag("gallery");
-
-      return NextResponse.json({ success: true, data });
+    if (!imageUrl) {
+      return NextResponse.json(
+        { success: false, message: "Image identifier missing" },
+        { status: 400 }
+      );
     }
-    await session.commitTransaction();
-    await session.endSession();
-    return NextResponse.json({ success: false, message: "Image not found" });
+
+    const imageDoc = await ImageTable.findOne({ image: imageUrl });
+    if (!imageDoc) {
+      return NextResponse.json({ success: false, message: "Image not found" });
+    }
+
+    await Album.findByIdAndUpdate(imageDoc.albumId, {
+      $pull: { imageId: imageDoc._id },
+    });
+
+    await ImageTable.deleteOne({ _id: imageDoc._id });
+    await deleteFromCloudinary(imageUrl);
+
+    if (imageDoc.featured) {
+      await ImageTable.findOneAndUpdate(
+        { albumId: imageDoc.albumId },
+        { featured: true },
+        { sort: { featured: -1, createdAt: -1 } }
+      );
+    }
+
+    revalidateTag("album");
+    revalidateTag("imageTable");
+    revalidateTag("gallery");
+
+    return NextResponse.json({ success: true });
   } catch (err) {
-    await session.abortTransaction();
-    await session.endSession();
     return handleValidationError(err);
   }
 }
+

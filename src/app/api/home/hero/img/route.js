@@ -5,14 +5,13 @@ import Hero from "@/models/Home/HeroModel";
 import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 export const dynamic = "force-dynamic";
-export async function GET(request) {
+export async function GET() {
   try {
     await connectToDb();
 
-    const latestImage = await Hero.findOne({}, {}, { sort: { createdAt: -1 } });
+    const latestImage = await Hero.findOne({}, {}, { sort: { createdAt: -1 } }).lean();
 
     if (latestImage) {
-      revalidateTag("hero");
       return NextResponse.json(
         { success: true, image: latestImage },
         { status: 200 }
@@ -36,21 +35,51 @@ export async function PATCH(request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
     const body = await request.json();
-    if (body?.photos) {
-      const latestImage = await Hero.findOne(body?._id);        
-      if(latestImage?.photos?.length > 0){
-        await deleteFromCloudinary(latestImage?.photos.join(''));
-        await Hero.deleteMany({})
-      }
+    const { _id, photos = [], ...rest } = body ?? {};
+    const uploadedPhotos = Array.isArray(photos)
+      ? photos.filter((photo) => typeof photo === "string" && photo.trim())
+      : [];
 
-      const image = await Hero.create(body);  
-      revalidateTag("hero");
-      return NextResponse.json({ success: true, image }, { status: 200 });
+    const existingHero = _id
+      ? await Hero.findById(_id)
+      : await Hero.findOne({}, {}, { sort: { createdAt: -1 } });
+
+    if (!existingHero && uploadedPhotos.length === 0) {
+      return NextResponse.json(
+        { success: false, message: "No images provided" },
+        { status: 400 }
+      );
     }
-    return NextResponse.json(
-      { success: false, message: "No images found" },       
-    )
 
+    const nextPhotos =
+      uploadedPhotos.length > 0
+        ? uploadedPhotos
+        : existingHero?.photos ?? [];
+
+    const photosToDelete =
+      existingHero?.photos?.filter((photo) => !nextPhotos.includes(photo)) ??
+      [];
+
+    if (photosToDelete.length > 0) {
+      await Promise.all(
+        photosToDelete.map((photoUrl) => deleteFromCloudinary(photoUrl))
+      );
+    }
+
+    let image;
+    if (existingHero?._id) {
+      image = await Hero.findByIdAndUpdate(
+        existingHero._id,
+        { ...rest, photos: nextPhotos },
+        { new: true }
+      );
+    } else {
+      image = await Hero.create({ ...rest, photos: nextPhotos });
+      await Hero.deleteMany({ _id: { $ne: image._id } });
+    }
+
+    revalidateTag("hero");
+    return NextResponse.json({ success: true, image }, { status: 200 });
   } catch (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }

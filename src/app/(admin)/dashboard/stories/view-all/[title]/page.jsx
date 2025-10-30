@@ -4,11 +4,7 @@ import ImageView from "./ImageView";
 const ViewImagesPage = async ({ params: { title } }) => {
   const { data } = await singleStory(title);
 
-  return (
-    <div>
-      <ImageView data={data?.otherPhotos} />
-    </div>
-  );
+  return <ImageView data={data?.otherPhotos} story={data} />;
 };
 
 export default ViewImagesPage;
