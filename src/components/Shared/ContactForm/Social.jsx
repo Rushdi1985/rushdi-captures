@@ -28,15 +28,14 @@ const Social = () => {
         <div>
           <h5>LOCATION</h5>
           <address>
-            <p>Dhaka, Bangladesh</p>
+            <p>Ottawa, ON</p>
           </address>
         </div>
         <div>
           <h5>Phone</h5>
           <address>
             <p>
-              {/* <tel>+88 01713-2799557</tel> */}
-              <a href="tel:+88017132799557"> +88017132799557 </a>
+              <a href="tel:+16132201165"> +1 613 220 1165 </a>
             </p>
           </address>
         </div>

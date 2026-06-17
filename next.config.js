@@ -4,6 +4,8 @@ const nextConfig = {
   //   domains: ["res.cloudinary.com"],
   // },
   images: {
+    loader: "custom",
+    loaderFile: "./src/libs/cloudinaryLoader.js",
     remotePatterns: [
       {
         protocol: "https",

@@ -9,8 +9,9 @@ export async function POST(request) {
 
     const messageOption = {
       from: process.env.NODEMAILER_EMAIL,
-      to: email,
-      bcc: process.env.NODEMAILER_EMAIL,
+      to: process.env.NODEMAILER_EMAIL,
+      replyTo: email,
+      cc: email,
       subject: subject,
       text: message,
       html: `
@@ -35,7 +36,7 @@ export async function POST(request) {
         
         <p>Thank you for stopping by. I look forward to assisting you.</p>
         
-        <p>Sincerely,<br>Rushdi Ashique<br>Mobile & WhatsApp: +880-1713-279557<br><br><a href="https://www.rushdicaptures.com/">Rushdi-Captures</a></p>
+        <p>Sincerely,<br>Rushdi Ashique<br>Mobile & WhatsApp: +1 613 220 1165<br><br><a href="https://www.rushdicaptures.com/">Rushdi-Captures</a></p>
         </div>
       </body>
       </html>

@@ -14,8 +14,7 @@ const Navbar = () => {
   const navigationLinks = [
     { href: "/", text: "Home" },
     { href: "/about", text: "About" },
-    { href: "/galleries", text: "Galleries" },
-    // { href: "/portfolio", text: "Portfolio" },
+    { href: "/galleries", text: "Portfolio" },
     {
       href: "/stories",
       text: "Stories",
