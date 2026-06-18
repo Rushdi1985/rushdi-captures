@@ -8,8 +8,8 @@ const getImage = (item) =>
 
 const getDesc = (item) => item?.description || item?.description1 || "";
 
-// createdAt is omitted from the stories list payload, so this often
-// returns null — callers must guard the rendered output.
+// The stories list API now returns createdAt, so dates render; this still
+// guards against missing/invalid values for older payloads.
 const fmtDate = (d) => {
   if (!d) return null;
   const dt = new Date(d);

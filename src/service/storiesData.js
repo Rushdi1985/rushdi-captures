@@ -33,8 +33,9 @@ export const singleStory = async (slug) => {
     "singleStory"
   );
 };
-export const getGalleries = async (page = 1, size = 3) => {
+export const getGalleries = async (category = null, page = 1, size = 20) => {
   const query = new URLSearchParams({ page: String(page), size: String(size) });
+  if (category) query.append("category", category);
   return fetchWithFallback(
     `${baseURL}/api/gallery?${query.toString()}`,
     {

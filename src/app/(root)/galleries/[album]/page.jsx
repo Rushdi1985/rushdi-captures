@@ -1,29 +1,29 @@
-import Album from "@/components/Shared/Album/Album";
+import PublicAlbumList from "@/components/Portfolio/PublicAlbumList/PublicAlbumList";
 import { getAlbum } from "@/service/albumService";
 
-// export async function generateStaticParams() {
-//   const data = await getAlbum();
-//   const albumParams = data?.data;
-//   return albumParams?.map((album) => ({
-//     album: album._id,
-//   }));
-// }
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata({ params }) {
   const { album } = params;
   const res = await getAlbum(album);
-
-  const data = res?.data;
+  const title = res?.galleryTitle || "Gallery";
 
   return {
-    title: data?.title || "Album",
-    description: data?.description || "Album",
+    title: { absolute: `${title} | Rushdi Ashique — Ottawa Photographer` },
+    description: `Browse the ${title} albums by Rushdi Ashique, Ottawa photographer.`,
   };
 }
 
 const AlbumPage = async ({ params: { album } }) => {
-  const data = await getAlbum(album);
+  const result = await getAlbum(album);
 
-  return <>{<Album isAdmin={false} data={data} />}</>;
+  return (
+    <PublicAlbumList
+      albums={result?.data || []}
+      galleryTitle={result?.galleryTitle || "Portfolio"}
+      galleryId={album}
+    />
+  );
 };
 
 export default AlbumPage;

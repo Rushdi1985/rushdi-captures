@@ -17,6 +17,24 @@ const gallerySchema = new mongoose.Schema(
       default: false,
       required: true,
     },
+    category: {
+      type: String,
+      enum: [
+        "portraits",
+        "events",
+        "landscape",
+        "documentary",
+        "wedding",
+        "strangers",
+        "other",
+      ],
+      default: "other",
+      required: true,
+    },
+    coverImage: {
+      type: String,
+      default: "",
+    },
     albumId: [
       {
         type: mongoose.Schema.Types.ObjectId,
@@ -31,6 +49,7 @@ const gallerySchema = new mongoose.Schema(
 
 gallerySchema.index({ createdAt: -1 });
 gallerySchema.index({ featured: 1 });
+gallerySchema.index({ category: 1 });
 
 const Gallery = mongoose.models.Gallery || mongoose.model("Gallery", gallerySchema);
 

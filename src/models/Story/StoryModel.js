@@ -52,6 +52,18 @@ const storiesSchema = new mongoose.Schema(
       default: false,
       required: [true, "Home Featured is required"],
     },
+    category: {
+      type: String,
+      enum: [
+        "wedding",
+        "portrait",
+        "event",
+        "documentary",
+        "nature",
+        "other",
+      ],
+      default: "other",
+    },
   },
   {
     timestamps: true,

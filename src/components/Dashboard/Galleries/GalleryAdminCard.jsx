@@ -13,7 +13,11 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
+  FormControl,
   IconButton,
+  InputLabel,
+  MenuItem,
+  Select,
   Stack,
   TextField,
   Tooltip,
@@ -40,10 +44,17 @@ const GalleryAdminCard = ({ gallery }) => {
     title: gallery?.title || "",
     description: gallery?.description || "",
     featured: !!gallery?.featured,
+    category: gallery?.category || "other",
+    coverImage: gallery?.coverImage || "",
   });
 
   const coverImage = useMemo(() => {
-    return gallery?.image || gallery?.cover || "/assets/photographer-3.jpg";
+    return (
+      gallery?.coverImage ||
+      gallery?.image ||
+      gallery?.cover ||
+      "/assets/photographer-3.jpg"
+    );
   }, [gallery]);
 
   const handleEdit = async () => {
@@ -240,6 +251,36 @@ const GalleryAdminCard = ({ gallery }) => {
                 }))
               }
               required
+            />
+            <FormControl fullWidth>
+              <InputLabel id="gallery-card-category-label">Category</InputLabel>
+              <Select
+                labelId="gallery-card-category-label"
+                label="Category"
+                value={formState.category || "other"}
+                onChange={(e) =>
+                  setFormState((prev) => ({ ...prev, category: e.target.value }))
+                }
+              >
+                <MenuItem value="portraits">Portraits &amp; Families</MenuItem>
+                <MenuItem value="events">Events &amp; Concert</MenuItem>
+                <MenuItem value="landscape">Nature &amp; Landscape</MenuItem>
+                <MenuItem value="documentary">Documentary</MenuItem>
+                <MenuItem value="wedding">Wedding</MenuItem>
+                <MenuItem value="strangers">Strangers</MenuItem>
+                <MenuItem value="other">Other</MenuItem>
+              </Select>
+            </FormControl>
+            <TextField
+              label="Cover Image URL (optional)"
+              value={formState.coverImage}
+              onChange={(e) =>
+                setFormState((prev) => ({
+                  ...prev,
+                  coverImage: e.target.value,
+                }))
+              }
+              helperText="Paste a Cloudinary URL. Leave blank to auto-use the featured album image."
             />
             <Button
               variant={formState.featured ? "contained" : "outlined"}

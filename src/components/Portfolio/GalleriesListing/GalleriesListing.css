@@ -170,6 +170,122 @@
   color: rgba(234, 228, 219, 0.35);
 }
 
+/* ---- SECTION B: CATEGORY FILTER TABS ---- */
+.gl__tabs {
+  display: flex;
+  gap: 28px;
+  padding: 0 60px;
+  border-bottom: 1px solid var(--rc-border);
+  overflow-x: auto;
+}
+
+.gl__tab {
+  flex-shrink: 0;
+  padding-bottom: 12px;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--rc-muted);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+  transition: color 0.2s ease;
+  white-space: nowrap;
+}
+
+.gl__tab:hover {
+  color: var(--rc-text);
+}
+
+.gl__tabActive {
+  color: var(--rc-text);
+  border-bottom-color: var(--rc-accent);
+}
+
+/* ---- SECTION C: FILTERED GALLERY GRID ---- */
+.gl__galGrid {
+  margin-top: 3px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+}
+
+.galCard {
+  display: block;
+  text-decoration: none;
+}
+
+.galCard--disabled {
+  cursor: default;
+}
+
+.galCardImg {
+  position: relative;
+  padding-top: 75%;
+  overflow: hidden;
+  background: var(--rc-mid);
+}
+
+.galCardImg img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s ease;
+}
+
+.galCard:hover .galCardImg img {
+  transform: scale(1.05);
+}
+
+.galCardPlaceholder {
+  position: absolute;
+  inset: 0;
+  background: var(--rc-mid);
+}
+
+.galCardOverlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(20, 16, 10, 0.82) 0%,
+    transparent 55%
+  );
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 16px 18px;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.galCard:hover .galCardOverlay {
+  opacity: 1;
+}
+
+.galCardTitle {
+  font-size: 20px;
+  font-weight: 300;
+  color: #eae4db;
+  line-height: 1.1;
+}
+
+.galCardView {
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(234, 228, 219, 0.6);
+  margin-top: 5px;
+}
+
+.gl__empty {
+  padding: 80px 60px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--rc-muted);
+}
+
 /* ---- MOBILE ---- */
 @media (max-width: 768px) {
   .gl__header {
@@ -204,5 +320,28 @@
 
   .catCard1 .catName {
     font-size: 28px;
+  }
+
+  .gl__tabs {
+    padding: 0 24px;
+    gap: 20px;
+  }
+
+  .gl__galGrid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .galCardOverlay {
+    opacity: 1;
+  }
+
+  .gl__empty {
+    padding: 60px 24px;
+  }
+}
+
+@media (max-width: 480px) {
+  .gl__galGrid {
+    grid-template-columns: 1fr;
   }
 }

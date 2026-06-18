@@ -11,7 +11,7 @@ export const revalidate = 0;
 const DashboardGalleyPage = async ({ searchParams }) => {
   const size = Number(searchParams?.size) || 9;
   const page = Number(searchParams?.page) || 1;
-  const { data = [], count = 0 } = (await getGalleries(page, size)) ?? {};
+  const { data = [], count = 0 } = (await getGalleries(null, page, size)) ?? {};
   const hasNext = page * size < count;
   const hasPrev = page > 1;
 

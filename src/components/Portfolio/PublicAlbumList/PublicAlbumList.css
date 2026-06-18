@@ -1,0 +1,220 @@
+/* ============================================================
+   PublicAlbumList — public album list for a gallery
+   ============================================================ */
+
+.pal {
+  background: var(--rc-bg);
+}
+
+/* ---- SECTION A: HEADER ---- */
+.pal__header {
+  background: var(--rc-darkest);
+  padding: 40px 60px 32px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 40px;
+}
+
+.pal__breadcrumb {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.pal__breadcrumb a,
+.pal__breadcrumb span {
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: rgba(234, 228, 219, 0.3);
+  text-decoration: none;
+}
+
+.pal__breadcrumb a:hover {
+  color: var(--rc-accent);
+}
+
+.pal__breadCurrent {
+  color: rgba(234, 228, 219, 0.6) !important;
+}
+
+.pal__title {
+  font-size: 52px;
+  font-weight: 300;
+  color: #eae4db;
+  line-height: 0.95;
+  margin: 0;
+}
+
+.pal__title em {
+  font-style: italic;
+  color: rgba(234, 228, 219, 0.38);
+}
+
+.pal__divider {
+  width: 36px;
+  height: 1px;
+  background: var(--rc-accent);
+  margin-top: 14px;
+}
+
+.pal__count {
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(234, 228, 219, 0.35);
+  flex-shrink: 0;
+}
+
+/* ---- SECTION B: ALBUM GRID ---- */
+.pal__grid {
+  background: var(--rc-bg);
+  padding: 40px 60px 80px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+}
+
+.pal__card {
+  display: block;
+  text-decoration: none;
+}
+
+.pal__cardImg {
+  position: relative;
+  padding-top: 75%;
+  overflow: hidden;
+  background: var(--rc-mid);
+}
+
+.pal__cardImg img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s ease;
+}
+
+.pal__card:hover .pal__cardImg img {
+  transform: scale(1.05);
+}
+
+.pal__cardPlaceholder {
+  position: absolute;
+  inset: 0;
+  background: var(--rc-mid);
+}
+
+.pal__cardOverlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(20, 16, 10, 0.82) 0%,
+    transparent 55%
+  );
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 16px 18px;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.pal__card:hover .pal__cardOverlay {
+  opacity: 1;
+}
+
+.pal__cardOverlayTitle {
+  font-size: 20px;
+  font-weight: 300;
+  color: #eae4db;
+  line-height: 1.1;
+}
+
+.pal__cardInfo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 10px;
+}
+
+.pal__cardTitle {
+  font-size: 18px;
+  font-weight: 300;
+  color: var(--rc-text);
+}
+
+.pal__cardBadge {
+  font-size: 8px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--rc-accent);
+  border: 1px solid var(--rc-accent-light);
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+
+.pal__empty {
+  padding: 80px 60px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--rc-muted);
+}
+
+/* ---- BACK LINK ---- */
+.pal__back {
+  background: var(--rc-surface);
+  border-top: 1px solid var(--rc-border);
+  padding: 18px 60px;
+}
+
+.pal__backLink {
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--rc-accent);
+  text-decoration: none;
+  transition: opacity 0.2s ease;
+}
+
+.pal__backLink:hover {
+  opacity: 0.7;
+}
+
+/* ---- RESPONSIVE ---- */
+@media (max-width: 768px) {
+  .pal__header {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 32px 24px 24px;
+    gap: 16px;
+  }
+
+  .pal__title {
+    font-size: 40px;
+  }
+
+  .pal__grid {
+    grid-template-columns: 1fr 1fr;
+    padding: 24px 24px 60px;
+  }
+
+  .pal__cardOverlay {
+    opacity: 1;
+  }
+
+  .pal__back {
+    padding: 18px 24px;
+  }
+}
+
+@media (max-width: 480px) {
+  .pal__grid {
+    grid-template-columns: 1fr;
+  }
+}

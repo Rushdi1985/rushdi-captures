@@ -35,7 +35,7 @@ export async function PUT(request, { params }) {
     }
     const body = await request.json();
     if (body.homeFeatured) {
-      await Stories.updateMany({ homeFeatured: false });
+      await Stories.updateMany({}, { $set: { homeFeatured: false } });
     }
 
     const story = await Stories.findByIdAndUpdate(params.id, body, {

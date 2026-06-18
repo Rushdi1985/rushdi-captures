@@ -17,7 +17,14 @@ export async function POST(request, response) {
     }
     const body = await request.json();
 
-    const data = await Gallery.create(body);
+    const { title, description, featured, category, coverImage } = body;
+    const data = await Gallery.create({
+      title,
+      description,
+      featured,
+      category,
+      coverImage,
+    });
     revalidateTag("gallery");
     return NextResponse.json({ success: true, data });
   } catch (error) {
@@ -31,7 +38,11 @@ export async function GET(request, response) {
     const url = new URL(request.url);
     const page = Math.max(parseInt(url.searchParams.get("page") || "1", 10), 1);
 
-    const totalGalleries = await Gallery.countDocuments();
+    // Optional category filter (?category=). "all" or empty = no filter.
+    const category = url.searchParams.get("category");
+    const query = category && category !== "all" ? { category } : {};
+
+    const totalGalleries = await Gallery.countDocuments(query);
     const requestedSize = parseInt(url.searchParams.get("size") || "", 10);
     const size =
       Number.isFinite(requestedSize) && requestedSize > 0
@@ -39,47 +50,71 @@ export async function GET(request, response) {
         : totalGalleries || 0;
     const skip = size >= totalGalleries ? 0 : (page - 1) * size;
 
-    const galleries = await Gallery.find({})
+    // Fetch galleries lean so albumId stays the FULL array of album ids
+    // (needed to decide direct-link vs album-list navigation).
+    const galleries = await Gallery.find(query)
       .skip(skip)
       .limit(size)
       .sort({ createdAt: -1 })
-      .populate({
-        path: "albumId",
-        match: { featured: true },
-        options: { lean: true },
-        populate: {
+      .lean();
+
+    if (!galleries || galleries.length === 0) {
+      return NextResponse.json({ success: false, count: totalGalleries, data: [] });
+    }
+
+    // Build a fallback cover for galleries without an explicit coverImage,
+    // using the existing featured-album → featured-image chain.
+    const needCoverIds = galleries
+      .filter((g) => !g.coverImage)
+      .map((g) => g._id);
+
+    const coverByGallery = {};
+    if (needCoverIds.length > 0) {
+      const featuredAlbums = await Album.find({
+        galleryId: { $in: needCoverIds },
+        featured: true,
+      })
+        .select("galleryId imageId")
+        .populate({
           path: "imageId",
           match: { featured: true },
           select: "image",
           options: { lean: true },
-        },
-      })
-      .lean();
+        })
+        .lean();
 
-    if (!galleries || galleries.length === 0) {
-      return NextResponse.json({ success: false, data: [] });
+      featuredAlbums.forEach((album) => {
+        const featuredImage = Array.isArray(album.imageId)
+          ? album.imageId.find(Boolean)
+          : null;
+        const key = String(album.galleryId);
+        if (featuredImage?.image && !coverByGallery[key]) {
+          coverByGallery[key] = featuredImage.image;
+        }
+      });
     }
 
-    const galleriesWithAlbums = galleries.map((gallery) => {
-      const featuredAlbum = Array.isArray(gallery.albumId)
-        ? gallery.albumId.find(Boolean)
-        : null;
-      const featuredImage = Array.isArray(featuredAlbum?.imageId)
-        ? featuredAlbum.imageId.find(Boolean)
-        : null;
+    const data = galleries.map((gallery) => {
+      const chainImage = coverByGallery[String(gallery._id)] || "";
+      const cover = gallery.coverImage || chainImage;
 
       return {
         _id: gallery._id,
         title: gallery.title,
         description: gallery.description,
-        image: featuredImage?.image || "",
+        category: gallery.category || "other",
+        coverImage: cover,
+        image: cover, // backward compat for ImageStrip / HomePortfolio
+        albumId: Array.isArray(gallery.albumId)
+          ? gallery.albumId.map((a) => String(a))
+          : [],
       };
     });
 
     return NextResponse.json({
       success: true,
       count: totalGalleries,
-      data: galleriesWithAlbums,
+      data,
     });
   } catch (error) {
     console.error({ error });
@@ -149,6 +184,8 @@ export async function PUT(request, response) {
     const galleryId = new URL(request.url).searchParams.get("updateId");
     const body = await request.json();
 
+    // body may carry title/description/featured/category/coverImage — all are
+    // schema fields, so a partial pass-through update persists them safely.
     const gallery = await Gallery.findByIdAndUpdate(galleryId, body);
 
     if (!gallery) {

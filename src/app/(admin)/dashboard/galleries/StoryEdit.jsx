@@ -9,7 +9,11 @@ import {
   DialogContent,
   DialogContentText,
   DialogTitle,
+  FormControl,
   FormControlLabel,
+  InputLabel,
+  MenuItem,
+  Select,
   TextField,
 } from "@mui/material";
 import { useParams, usePathname, useRouter } from "next/navigation";
@@ -81,6 +85,9 @@ const StoryEdit = ({ item }) => {
           title: isEditModal.title,
           description: isEditModal.description,
           featured: isEditModal.featured,
+          // Gallery-only fields; ignored by the album schema.
+          category: isEditModal.category,
+          coverImage: isEditModal.coverImage,
         }),
         headers: authHeaders,
       });
@@ -140,6 +147,39 @@ const StoryEdit = ({ item }) => {
             value={isEditModal?.description || ""}
             onChange={handleChange}
           />
+          {!pathName.includes(params.album) && (
+            <>
+              <FormControl fullWidth margin="normal">
+                <InputLabel id="gallery-edit-category-label">
+                  Category
+                </InputLabel>
+                <Select
+                  labelId="gallery-edit-category-label"
+                  name="category"
+                  label="Category"
+                  value={isEditModal?.category || "other"}
+                  onChange={handleChange}
+                >
+                  <MenuItem value="portraits">Portraits &amp; Families</MenuItem>
+                  <MenuItem value="events">Events &amp; Concert</MenuItem>
+                  <MenuItem value="landscape">Nature &amp; Landscape</MenuItem>
+                  <MenuItem value="documentary">Documentary</MenuItem>
+                  <MenuItem value="wedding">Wedding</MenuItem>
+                  <MenuItem value="strangers">Strangers</MenuItem>
+                  <MenuItem value="other">Other</MenuItem>
+                </Select>
+              </FormControl>
+              <TextField
+                margin="normal"
+                name="coverImage"
+                label="Cover Image URL (optional)"
+                fullWidth
+                value={isEditModal?.coverImage || ""}
+                onChange={handleChange}
+                helperText="Paste a Cloudinary URL. Leave blank to auto-use the featured album image."
+              />
+            </>
+          )}
           {pathName.includes(params.album) && (
             <FormControlLabel
               control={

@@ -14,7 +14,7 @@ export async function POST(request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
     if (body.homeFeatured) {
-      await Stories.updateMany({ homeFeatured: false });
+      await Stories.updateMany({}, { $set: { homeFeatured: false } });
     }
     const story = new Stories(body);
 
@@ -48,7 +48,7 @@ export async function GET(request) {
     const [count, data] = await Promise.all([
       Stories.countDocuments(query),
       Stories.find(query)
-        .select("-__v -createdAt -updatedAt")
+        .select("-__v -updatedAt")
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(effectiveLimit)

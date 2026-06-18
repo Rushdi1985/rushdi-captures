@@ -6,8 +6,12 @@ import {
   Box,
   Button,
   Container,
+  FormControl,
   FormControlLabel,
+  InputLabel,
+  MenuItem,
   Paper,
+  Select,
   Stack,
   Switch,
   TextField,
@@ -25,6 +29,8 @@ const AddPortfolioPage = () => {
     title: "",
     description: "",
     featured: false,
+    category: "other",
+    coverImage: "",
   });
 
   const handleChange = (key) => (event) => {
@@ -96,6 +102,32 @@ const AddPortfolioPage = () => {
             minRows={4}
             required
             fullWidth
+          />
+          {/* Category */}
+          <FormControl fullWidth>
+            <InputLabel id="gallery-category-label">Category</InputLabel>
+            <Select
+              labelId="gallery-category-label"
+              value={values.category || "other"}
+              label="Category"
+              onChange={handleChange("category")}
+            >
+              <MenuItem value="portraits">Portraits &amp; Families</MenuItem>
+              <MenuItem value="events">Events &amp; Concert</MenuItem>
+              <MenuItem value="landscape">Nature &amp; Landscape</MenuItem>
+              <MenuItem value="documentary">Documentary</MenuItem>
+              <MenuItem value="wedding">Wedding</MenuItem>
+              <MenuItem value="strangers">Strangers</MenuItem>
+              <MenuItem value="other">Other</MenuItem>
+            </Select>
+          </FormControl>
+          {/* Cover Image */}
+          <TextField
+            fullWidth
+            label="Cover Image URL (optional)"
+            value={values.coverImage || ""}
+            onChange={handleChange("coverImage")}
+            helperText="Paste a Cloudinary URL. Leave blank to auto-use the featured album image."
           />
           <Box>
             <FormControlLabel

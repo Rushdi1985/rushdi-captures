@@ -4,7 +4,7 @@ import Link from "next/link";
 import "./ImageStrip.css";
 
 const ImageStrip = async () => {
-  const res = await getGalleries(1, 5);
+  const res = await getGalleries(null, 1, 5);
   const galleries = Array.isArray(res?.data) ? res.data.slice(0, 5) : [];
 
   if (galleries.length === 0) {

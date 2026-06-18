@@ -11,9 +11,13 @@ import {
   Button,
   CircularProgress,
   Container,
+  FormControl,
   Grid,
   IconButton,
+  InputLabel,
+  MenuItem,
   Paper,
+  Select,
   Stack,
   Switch,
   TextField,
@@ -32,6 +36,7 @@ const INITIAL_STORY = {
   description2: "",
   description3: "",
   location: "",
+  category: "other",
   homeFeatured: false,
 };
 
@@ -97,6 +102,7 @@ const AddStoryPage = () => {
           description2: data.description2 || "",
           description3: data.description3 || "",
           location: data.location || "",
+          category: data.category || "other",
           homeFeatured: !!data.homeFeatured,
         };
         const imagesData = {
@@ -231,6 +237,7 @@ const AddStoryPage = () => {
         description2: story.description2,
         description3: story.description3,
         location: story.location,
+        category: story.category,
         featured1,
         featured2,
         featured3,
@@ -438,6 +445,24 @@ const StoryDetails = ({ story, onChange }) => (
           helperText={`Max 100 characters (${story.location.length}/100)`}
           inputProps={{ maxLength: 100 }}
         />
+      </Grid>
+      <Grid item xs={12} md={6}>
+        <FormControl fullWidth>
+          <InputLabel id="story-category-label">Category</InputLabel>
+          <Select
+            labelId="story-category-label"
+            label="Category"
+            value={story.category || "other"}
+            onChange={onChange("category")}
+          >
+            <MenuItem value="wedding">Wedding</MenuItem>
+            <MenuItem value="portrait">Portrait</MenuItem>
+            <MenuItem value="event">Event / Concert</MenuItem>
+            <MenuItem value="documentary">Documentary</MenuItem>
+            <MenuItem value="nature">Nature</MenuItem>
+            <MenuItem value="other">Other</MenuItem>
+          </Select>
+        </FormControl>
       </Grid>
       <Grid item xs={12}>
         <TextField
