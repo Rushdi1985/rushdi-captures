@@ -1,6 +1,8 @@
 const nodemailer = require("nodemailer");
 
 import { NextResponse } from "next/server";
+import { connectToDb } from "@/libs/connectToDb";
+import Contact from "@/models/Contact/ContactModel";
 
 export async function POST(request) {
   try {
@@ -52,6 +54,14 @@ export async function POST(request) {
     });
 
     await transporter.sendMail(messageOption);
+
+    // Save the submission to the DB. Log but don't fail the request — email already sent.
+    try {
+      await connectToDb();
+      await Contact.create({ name, email, subject, message });
+    } catch (dbErr) {
+      console.warn("Contact save failed:", dbErr.message);
+    }
 
     return new NextResponse(
       JSON.stringify({ success: true, message: "Message delivered" }),

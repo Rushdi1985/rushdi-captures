@@ -6,6 +6,8 @@ import {
   LuImage,
   LuScroll,
   LuInfo,
+  LuMail,
+  LuSettings,
 } from "react-icons/lu";
 
 export const drawerData = [
@@ -61,6 +63,16 @@ export const drawerData = [
         href: "/dashboard/about",
         text: "About",
         icon: <LuInfo size={20} />,
+      },
+      {
+        href: "/dashboard/contacts",
+        text: "Contacts",
+        icon: <LuMail size={20} />,
+      },
+      {
+        href: "/dashboard/settings",
+        text: "Settings",
+        icon: <LuSettings size={20} />,
       },
     ],
   },

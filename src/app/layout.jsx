@@ -1,5 +1,6 @@
 import Footer from "@/components/Footer/Footer";
 import { open } from "@/constants/fonts";
+import { getSettings } from "@/service/settingsService";
 import { Toaster } from "react-hot-toast";
 import "./globals.css";
 
@@ -25,12 +26,15 @@ export const metadata = {
   },
 };
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
+  const settingsResult = await getSettings();
+  const settings = settingsResult?.data || {};
+
   return (
     <html lang="en">
       <body className={open.className}>
         {children}
-        <Footer />
+        <Footer settings={settings} />
         <Toaster
           containerStyle={{
             zIndex: 9999,

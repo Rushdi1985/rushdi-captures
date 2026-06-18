@@ -5,7 +5,12 @@ import sendEmail from "@/libs/sendEmail";
 import { useState } from "react";
 import "./ContactForm.css";
 
-const ContactForm = () => {
+const ContactForm = ({ settings = {} }) => {
+  const location = settings.location || "Ottawa, Ontario, Canada";
+  const phone = settings.phone || "+1 613 220 1165";
+  const email = settings.email || "rushdi.ashique@gmail.com";
+  const telHref = `tel:${phone.replace(/[^\d+]/g, "")}`;
+
   const { values, handleChange } = useContactForm();
 
   const [responseMessage, setResponseMessage] = useState({
@@ -61,23 +66,18 @@ const ContactForm = () => {
             <div className="contact__info-blocks">
               <div className="contact__info-block">
                 <span className="contact__info-key">Location</span>
-                <span className="contact__info-val">
-                  Ottawa, Ontario, Canada
-                </span>
+                <span className="contact__info-val">{location}</span>
               </div>
               <div className="contact__info-block">
                 <span className="contact__info-key">Phone</span>
-                <a className="contact__info-val" href="tel:+16132201165">
-                  +1 613 220 1165
+                <a className="contact__info-val" href={telHref}>
+                  {phone}
                 </a>
               </div>
               <div className="contact__info-block">
                 <span className="contact__info-key">Email</span>
-                <a
-                  className="contact__info-val"
-                  href="mailto:rushdi.ashique@gmail.com"
-                >
-                  rushdi.ashique@gmail.com
+                <a className="contact__info-val" href={`mailto:${email}`}>
+                  {email}
                 </a>
               </div>
             </div>

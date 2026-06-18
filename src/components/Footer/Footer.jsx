@@ -17,13 +17,30 @@ const portfolio = [
   { href: "/galleries?category=documentary", text: "Documentary" },
 ];
 
-const socials = [
-  { href: "https://www.instagram.com/", label: "ig", name: "Instagram" },
-  { href: "https://www.facebook.com/", label: "fb", name: "Facebook" },
-  { href: "https://www.linkedin.com/", label: "in", name: "LinkedIn" },
-];
+const Footer = ({ settings = {} }) => {
+  const phone = settings.phone || "+1 613 220 1165";
+  const email = settings.email || "rushdi.ashique@gmail.com";
+  const location = settings.location || "Ottawa, ON";
+  const telHref = `tel:${phone.replace(/[^\d+]/g, "")}`;
 
-const Footer = () => {
+  const socials = [
+    {
+      href: settings.instagram || "https://www.instagram.com/",
+      label: "ig",
+      name: "Instagram",
+    },
+    {
+      href: settings.facebook || "https://www.facebook.com/",
+      label: "fb",
+      name: "Facebook",
+    },
+    {
+      href: settings.linkedin || "https://www.linkedin.com/",
+      label: "in",
+      name: "LinkedIn",
+    },
+  ];
+
   return (
     <footer className="footer">
       <div className="footer__grid">
@@ -64,18 +81,15 @@ const Footer = () => {
         <div className="footer__col">
           <h4 className="footer__heading">Contact</h4>
           <ul className="footer__links">
-            <li className="footer__item">Ottawa, ON</li>
+            <li className="footer__item">{location}</li>
             <li>
-              <a href="tel:+16132201165" className="footer__link">
-                +1 613 220 1165
+              <a href={telHref} className="footer__link">
+                {phone}
               </a>
             </li>
             <li>
-              <a
-                href="mailto:rushdi.ashique@gmail.com"
-                className="footer__link"
-              >
-                rushdi.ashique@gmail.com
+              <a href={`mailto:${email}`} className="footer__link">
+                {email}
               </a>
             </li>
             <li>

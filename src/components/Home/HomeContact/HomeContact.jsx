@@ -5,7 +5,11 @@ import { motion } from "framer-motion";
 import Link from "next/link";
 import "./HomeContact.css";
 
-const HomeContact = () => {
+const HomeContact = ({ settings = {} }) => {
+  const location = settings.location || "Ottawa, ON";
+  const email = settings.email || "rushdi.ashique@gmail.com";
+  const phone = settings.phone || "+1 613 220 1165";
+
   return (
     <section className="homecontact__section">
       <motion.div
@@ -21,7 +25,7 @@ const HomeContact = () => {
           <span className="homecontact__title-italic">your moment?</span>
         </h2>
         <p className="homecontact__subtitle">
-          Ottawa, ON · rushdi.ashique@gmail.com · +1 613 220 1165
+          {location} · {email} · {phone}
         </p>
         <Link href="/contact" className="homecontact__btn">
           Schedule a Free Consultation
