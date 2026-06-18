@@ -11,10 +11,13 @@ import { FaTrash } from "react-icons/fa";
 import { MdFavorite } from "react-icons/md";
 
 export default function NextJsImage({
-  photo: { data, isAdmin, ...photo },
-  imageProps: { alt, title, sizes, className, onClick },
-  wrapperStyle,
+  context,
+  alt,
+  title,
+  sizes,
+  className,
 }) {
+  const { data, isAdmin, ...photo } = context.photo;
   const [hovered, setHovered] = useState(false);
   const { refresh } = useRouter();
   const [loading, setLoading] = useState(false);
@@ -78,7 +81,11 @@ export default function NextJsImage({
     <div
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
-      style={{ ...wrapperStyle, position: "relative" }}
+      style={{
+        position: "relative",
+        width: "100%",
+        aspectRatio: `${photo.width} / ${photo.height}`,
+      }}
       key={photo.src}
       className="image-container"
     >
@@ -88,7 +95,7 @@ export default function NextJsImage({
         placeholder={"blurDataURL" in photo ? "blur" : undefined}
         loading="lazy"
         className="image"
-        {...{ alt, title, sizes, className, onClick }}
+        {...{ alt, title, sizes, className }}
       />
       {hovered && isAdmin && (
         <>

@@ -3,7 +3,8 @@
 import { garamond } from "@/constants/fonts";
 import Link from "next/link";
 import { useState } from "react";
-import PhotoAlbum from "react-photo-album";
+import { MasonryPhotoAlbum } from "react-photo-album";
+import "react-photo-album/masonry.css";
 import Lightbox from "yet-another-react-lightbox";
 import "yet-another-react-lightbox/styles.css";
 import "./SingleGallery.css";
@@ -33,8 +34,7 @@ const SingleGallery = ({ title, description, images = [] }) => {
         {photos.length === 0 ? (
           <p className="sgal__empty">No photos in this gallery yet.</p>
         ) : (
-          <PhotoAlbum
-            layout="masonry"
+          <MasonryPhotoAlbum
             photos={photos}
             spacing={3}
             columns={(containerWidth) => {

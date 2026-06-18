@@ -27,7 +27,8 @@ import { authHeaders } from "@/constants/getCookies";
 import { useParams, useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { FaBackward } from "react-icons/fa";
-import PhotoAlbum from "react-photo-album";
+import { MasonryPhotoAlbum } from "react-photo-album";
+import "react-photo-album/masonry.css";
 import Fullscreen from "yet-another-react-lightbox/plugins/fullscreen";
 import Slideshow from "yet-another-react-lightbox/plugins/slideshow";
 import Thumbnails from "yet-another-react-lightbox/plugins/thumbnails";
@@ -156,19 +157,18 @@ const ImageTable = ({ data: { data, albumTitle }, isAdmin = true }) => {
           </Button>
         </>
       )}
-      <PhotoAlbum
+      <MasonryPhotoAlbum
         photos={photos.map((photo, index) => ({
           ...photo,
           isAdmin,
           data,
         }))}
-        renderPhoto={NextJsImage}
-        layout="masonry"
+        render={{
+          image: (props, context) => (
+            <NextJsImage {...props} context={context} />
+          ),
+        }}
         key={imageTable + 1}
-        // columns={3}
-        // targetRowHeight={150}
-        // defaultContainerWidth={500}
-        // spacing={20}
         columns={(containerWidth) => {
           if (containerWidth < 400) return 1;
           if (containerWidth < 800) return 3;
