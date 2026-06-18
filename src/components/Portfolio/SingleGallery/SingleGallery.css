@@ -1,62 +1,170 @@
+/* ============================================================
+   SingleGallery — individual gallery (album) page
+   ============================================================ */
+
 .sgal {
   background: var(--rc-bg);
 }
 
-/* ===== Page Header ===== */
-.pageHeader {
-  background: var(--rc-bg);
-  padding: 48px 60px 36px;
-  border-bottom: 1px solid var(--rc-border);
-  margin-bottom: 4px;
+/* ---- 1. DARK ATMOSPHERIC HEADER ---- */
+.sgal__header {
+  background: var(--rc-darkest);
+  position: relative;
+  overflow: hidden;
+  min-height: 240px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
 }
 
-.breadcrumb {
-  font-size: 10px;
+.sgal__headerOverlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(20, 16, 10, 0.95) 0%,
+    rgba(20, 16, 10, 0.5) 60%,
+    rgba(20, 16, 10, 0.2) 100%
+  );
+}
+
+.sgal__headerContent {
+  position: relative;
+  z-index: 2;
+  padding: 32px 60px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 40px;
+}
+
+.sgal__breadcrumb {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.sgal__breadcrumb a,
+.sgal__breadcrumb span {
+  font-size: 9px;
   letter-spacing: 0.15em;
   text-transform: uppercase;
-  color: var(--rc-muted);
-  margin-bottom: 16px;
-}
-
-.breadcrumb a {
-  color: var(--rc-muted);
+  color: rgba(234, 228, 219, 0.3);
   text-decoration: none;
 }
 
-.breadcrumb a:hover {
+.sgal__breadcrumb a:hover {
   color: var(--rc-accent);
 }
 
-.pageTitle {
-  font-family: "Cormorant Garamond", serif;
+.sgal__breadCurrent {
+  color: rgba(234, 228, 219, 0.6) !important;
+}
+
+.sgal__title {
   font-size: 52px;
   font-weight: 300;
-  color: var(--rc-text);
-  line-height: 1;
-  margin-bottom: 10px;
+  color: #eae4db;
+  line-height: 0.95;
+  margin: 0;
 }
 
-.pageDesc {
-  font-size: 13px;
-  color: var(--rc-muted);
-  line-height: 1.8;
-  max-width: 560px;
-  margin-top: 10px;
-  font-weight: 300;
+.sgal__title em {
+  font-style: italic;
+  color: rgba(234, 228, 219, 0.38);
 }
 
-.goldDivider {
+.sgal__divider {
   width: 36px;
   height: 1px;
   background: var(--rc-accent);
-  margin-top: 20px;
+  margin-top: 14px;
 }
 
-/* ===== Masonry Grid (CSS columns) ===== */
+.sgal__headerRight {
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.sgal__statNum {
+  font-size: 22px;
+  font-weight: 300;
+  color: rgba(234, 228, 219, 0.7);
+  line-height: 1;
+}
+
+.sgal__statText {
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(234, 228, 219, 0.35);
+}
+
+/* ---- 2. STATS BAR ---- */
+.sgal__statsBar {
+  background: var(--rc-surface);
+  padding: 14px 60px;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  border-bottom: 1px solid var(--rc-border);
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.statNum {
+  font-size: 22px;
+  font-weight: 300;
+  color: var(--rc-text);
+  line-height: 1;
+  display: block;
+}
+
+.statLabel {
+  font-size: 8px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--rc-muted);
+  margin-top: 2px;
+  display: block;
+}
+
+.sgal__statSep {
+  width: 1px;
+  height: 32px;
+  background: rgba(32, 26, 18, 0.1);
+  flex-shrink: 0;
+}
+
+.sgal__barDescWrap {
+  flex: 1;
+  padding-left: 16px;
+  border-left: 1px solid var(--rc-border);
+}
+
+.barDesc {
+  font-size: 12px;
+  color: var(--rc-muted);
+  line-height: 1.7;
+  font-weight: 300;
+  max-width: 560px;
+  margin: 0;
+}
+
+/* ---- 3. MASONRY PHOTO GRID ---- */
 .masonryGrid {
   columns: 3;
   column-gap: 4px;
-  padding: 0 60px 80px;
+  padding: 4px 0 0;
   background: var(--rc-bg);
 }
 
@@ -73,59 +181,136 @@
   width: 100%;
   height: auto;
   display: block;
-  transition: transform 0.5s ease, opacity 0.3s ease;
+  transition: transform 0.6s ease;
 }
 
 .masonryItem:hover img {
-  transform: scale(1.03);
-  opacity: 0.92;
+  transform: scale(1.04);
+}
+
+.masonryHover {
+  position: absolute;
+  inset: 0;
+  background: rgba(20, 16, 10, 0);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.3s ease;
+}
+
+.masonryItem:hover .masonryHover {
+  background: rgba(20, 16, 10, 0.3);
+}
+
+.expandIcon {
+  width: 36px;
+  height: 36px;
+  border: 1px solid rgba(234, 228, 219, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(234, 228, 219, 0.7);
+  font-size: 14px;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.masonryItem:hover .expandIcon {
+  opacity: 1;
 }
 
 .sgal__empty {
+  padding: 80px 60px;
+  text-align: center;
   font-size: 13px;
   color: var(--rc-muted);
-  padding: 80px 0;
-  text-align: center;
 }
 
-/* ===== Back link ===== */
-.sgal__back-wrap {
-  background: var(--rc-bg);
-  padding: 0 60px 60px;
-}
-
-.sgal__back {
-  display: inline-flex;
+/* ---- 4. GALLERY NAVIGATION ---- */
+.sgal__nav {
+  background: var(--rc-surface);
+  border-top: 1px solid var(--rc-border);
+  padding: 18px 60px;
+  display: flex;
+  justify-content: space-between;
   align-items: center;
-  gap: 8px;
-  font-size: 10px;
+  gap: 16px;
+}
+
+.sgal__navBtn {
+  font-size: 9px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--rc-accent);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: opacity 0.2s ease;
 }
 
+.sgal__navBtn:hover {
+  opacity: 0.7;
+}
+
+.sgal__navCenter {
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--rc-muted);
+  text-align: center;
+}
+
+/* ---- RESPONSIVE ---- */
 @media (max-width: 900px) {
   .masonryGrid {
     columns: 2;
-    padding: 0 20px 60px;
   }
 }
 
 @media (max-width: 768px) {
-  .pageHeader {
-    padding: 40px 28px 28px;
+  .sgal__headerContent {
+    padding: 28px 24px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
   }
-  .pageTitle {
+
+  .sgal__headerRight {
+    text-align: left;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 10px;
+  }
+
+  .sgal__title {
     font-size: 40px;
   }
-  .sgal__back-wrap {
-    padding: 0 20px 48px;
+
+  .sgal__statsBar {
+    padding: 14px 24px;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+
+  .sgal__barDescWrap {
+    flex-basis: 100%;
+    padding-left: 0;
+    border-left: none;
+  }
+
+  .sgal__nav {
+    padding: 18px 24px;
   }
 }
 
 @media (max-width: 500px) {
   .masonryGrid {
     columns: 1;
-    padding: 0 16px 40px;
+    padding: 2px 0 0;
+  }
+
+  .sgal__navCenter {
+    display: none;
   }
 }

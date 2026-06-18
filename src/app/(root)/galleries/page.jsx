@@ -1,5 +1,5 @@
 import HomeContact from "@/components/Home/HomeContact/HomeContact";
-import Portfolio from "@/components/Portfolio/Portfolio";
+import GalleriesListing from "@/components/Portfolio/GalleriesListing/GalleriesListing";
 import { getGalleries } from "@/service/storiesData";
 
 export const dynamic = "force-dynamic";
@@ -10,16 +10,13 @@ export const metadata = {
     "Browse the photography portfolio of Rushdi Ashique. Portraits, families, events, concerts, nature, landscapes and documentary photography in Ottawa.",
 };
 
-const GalleryPage = async ({ searchParams }) => {
-  const page = +searchParams?.page || 1;
-  const size = 9;
-  const fetchData = await getGalleries(page, size);
-  const { data, count } = fetchData;
-  const pages = Math.ceil(count / size);
+const GalleryPage = async () => {
+  const fetchData = await getGalleries(1, 12);
+  const { data } = fetchData;
 
   return (
     <>
-      <Portfolio items={data} pages={pages} page={page} />
+      <GalleriesListing items={data || []} />
       <HomeContact />
     </>
   );

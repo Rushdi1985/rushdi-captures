@@ -1,5 +1,5 @@
 import SingleGallery from "@/components/Portfolio/SingleGallery/SingleGallery";
-import { getImages } from "@/service/albumService";
+import { getAlbum, getImages } from "@/service/albumService";
 
 export const dynamic = "force-dynamic";
 
@@ -16,14 +16,37 @@ export async function generateMetadata({ params }) {
 }
 
 const ImageTablePage = async ({ params }) => {
-  const { imageTable } = params;
-  const { data, albumTitle } = await getImages(imageTable);
+  const { album, imageTable } = params;
+
+  const [{ data, albumTitle }, albumsRes] = await Promise.all([
+    getImages(imageTable),
+    getAlbum(album),
+  ]);
+
+  // [imageTable] is an Album id; its siblings are the other albums in the
+  // same gallery ([album] === gallery id).
+  const siblings = albumsRes?.data || [];
+  const currentIndex = siblings.findIndex(
+    (a) => a?._id === imageTable || a?._id?.toString() === imageTable
+  );
+  const current = currentIndex >= 0 ? siblings[currentIndex] : null;
+  const prevGallery = currentIndex > 0 ? siblings[currentIndex - 1] : null;
+  const nextGallery =
+    currentIndex >= 0 ? siblings[currentIndex + 1] || null : null;
+
+  const photos = (data || [])
+    .filter((item) => item?.image)
+    .map((item) => ({ image: item.image, title: item?.title || "" }));
 
   return (
     <SingleGallery
-      title={albumTitle || "Gallery"}
-      description=""
-      images={data || []}
+      title={albumTitle || current?.title || "Gallery"}
+      parentTitle={albumsRes?.galleryTitle || "Portfolio"}
+      description={current?.description || ""}
+      photos={photos}
+      prevGallery={prevGallery}
+      nextGallery={nextGallery}
+      albumParam={album}
     />
   );
 };

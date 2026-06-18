@@ -1,8 +1,8 @@
 import HomeContact from "@/components/Home/HomeContact/HomeContact";
-import OtherProjects from "@/components/Portfolio/OtherProjects/OtherProjects";
 import SinglePortfolioHero from "@/components/Portfolio/SinglePortfolio/SinglePortfolioHero";
 import { getStories } from "@/service/homeService";
 import { singleStory } from "@/service/storiesData";
+
 export async function generateStaticParams() {
   const stories = await getStories();
   const slug = stories?.data;
@@ -11,6 +11,7 @@ export async function generateStaticParams() {
     slug: item?.slug,
   }));
 }
+
 export const generateMetadata = async ({ params }) => {
   const { slug } = params;
   const { data } = await singleStory(slug);
@@ -21,15 +22,28 @@ export const generateMetadata = async ({ params }) => {
         data?.title || "Story"
       } | Rushdi Ashique — Ottawa Photographer`,
     },
-    description: data?.description1 + data?.description2 + data?.description3,
+    description:
+      (data?.description1 || "") +
+      (data?.description2 || "") +
+      (data?.description3 || ""),
   };
 };
 
-const SingleStories = ({ params: { slug } }) => {
+const SingleStories = async ({ params: { slug } }) => {
+  const [{ data }, allStories] = await Promise.all([
+    singleStory(slug),
+    getStories(),
+  ]);
+
+  const storiesList = allStories?.data || [];
+  const currentIndex = storiesList.findIndex((s) => s?.slug === slug);
+  let nextStory = storiesList[currentIndex + 1] || storiesList[0] || null;
+  // Avoid teasing the story the reader is already on (single-story case).
+  if (nextStory?.slug === slug) nextStory = null;
+
   return (
     <>
-      <SinglePortfolioHero {...{ slug }} />
-      <OtherProjects slug={slug} />
+      <SinglePortfolioHero data={data} nextStory={nextStory} />
       <HomeContact />
     </>
   );

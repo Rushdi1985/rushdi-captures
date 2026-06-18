@@ -1,68 +1,169 @@
 "use client";
 
 import { garamond } from "@/constants/fonts";
+import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import Lightbox from "yet-another-react-lightbox";
 import "yet-another-react-lightbox/styles.css";
 import "./SingleGallery.css";
 
-const SingleGallery = ({ title, description, images = [] }) => {
+// Renders a title with its last word italicised for an editorial accent.
+const renderTitle = (title) => {
+  if (!title) return null;
+  const words = title.trim().split(/\s+/);
+  if (words.length === 1) return <em>{words[0]}</em>;
+  const lastWord = words.pop();
+  return (
+    <>
+      {words.join(" ")} <em>{lastWord}</em>
+    </>
+  );
+};
+
+const SingleGallery = ({
+  title,
+  parentTitle = "Portfolio",
+  description,
+  photos = [],
+  prevGallery,
+  nextGallery,
+  albumParam,
+}) => {
   const [lightboxIndex, setLightboxIndex] = useState(-1);
 
-  const photos = (images || [])
-    .filter((item) => item?.image)
-    .map((item) => ({
-      src: item.image,
-      alt: item?.title || "",
-    }));
+  const items = (photos || [])
+    .filter((p) => p?.image)
+    .map((p) => ({ src: p.image, alt: p?.title || "" }));
+
+  const headerImage = items?.[0]?.src;
 
   return (
     <div className="sgal">
-      <header className="pageHeader">
-        <p className="breadcrumb">
-          <Link href="/">Home</Link>
-          {" / "}
-          <Link href="/galleries">Portfolio</Link>
-          {" / "}
-          <span>{title}</span>
-        </p>
-        <h1 className={`pageTitle ${garamond.className}`}>{title}</h1>
-        {description ? <p className="pageDesc">{description}</p> : null}
-        <div className="goldDivider" />
+      {/* 1. DARK ATMOSPHERIC HEADER */}
+      <header className="sgal__header">
+        {headerImage && (
+          <Image
+            src={headerImage}
+            alt={title || "Gallery"}
+            fill
+            priority
+            sizes="100vw"
+            style={{ objectFit: "cover" }}
+          />
+        )}
+        <div className="sgal__headerOverlay" />
+        <div className="sgal__headerContent">
+          <div className="sgal__headerLeft">
+            <nav className="sgal__breadcrumb">
+              <Link href="/">Home</Link>
+              <span className="sgal__breadSep">/</span>
+              <Link href="/galleries">Portfolio</Link>
+              <span className="sgal__breadSep">/</span>
+              <span className="sgal__breadCurrent">{title}</span>
+            </nav>
+            <h1 className={`sgal__title ${garamond.className}`}>
+              {renderTitle(title)}
+            </h1>
+            <div className="sgal__divider" />
+          </div>
+          <div className="sgal__headerRight">
+            {items.length > 0 && (
+              <>
+                <span className={`sgal__statNum ${garamond.className}`}>
+                  {items.length}
+                </span>
+                <span className="sgal__statText">Photographs</span>
+              </>
+            )}
+            {parentTitle && (
+              <span className="sgal__statText">{parentTitle}</span>
+            )}
+          </div>
+        </div>
       </header>
 
-      <section>
-        {photos.length === 0 ? (
-          <p className="sgal__empty">No photos in this gallery yet.</p>
-        ) : (
-          <div className="masonryGrid">
-            {photos.map((photo, index) => (
-              <div
-                key={index}
-                className="masonryItem"
-                onClick={() => setLightboxIndex(index)}
-              >
-                {/* Plain <img>: CSS columns masonry needs natural heights,
-                    and Cloudinary already serves optimized formats (f_auto). */}
-                <img src={photo.src} alt={photo.alt || ""} loading="lazy" />
+      {/* 2. STATS BAR */}
+      <div className="sgal__statsBar">
+        <div className="stat">
+          <span className={`statNum ${garamond.className}`}>
+            {items.length}
+          </span>
+          <span className="statLabel">Photos</span>
+        </div>
+
+        <span className="sgal__statSep" />
+
+        <div className="stat">
+          <span className={`statNum ${garamond.className}`}>⤢</span>
+          <span className="statLabel">Fullscreen</span>
+        </div>
+
+        {description && (
+          <>
+            <span className="sgal__statSep" />
+            <div className="sgal__barDescWrap">
+              <p className="barDesc">{description}</p>
+            </div>
+          </>
+        )}
+      </div>
+
+      {/* 3. MASONRY PHOTO GRID */}
+      {items.length === 0 ? (
+        <p className="sgal__empty">This gallery has no photos yet.</p>
+      ) : (
+        <div className="masonryGrid">
+          {items.map((photo, i) => (
+            <div
+              key={i}
+              className="masonryItem"
+              onClick={() => setLightboxIndex(i)}
+            >
+              {/* Plain <img>: CSS columns masonry needs natural heights;
+                  Cloudinary already serves optimized formats (f_auto). */}
+              <img src={photo.src} alt={photo.alt} loading="lazy" />
+              <div className="masonryHover">
+                <span className="expandIcon">⤢</span>
               </div>
-            ))}
-          </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* 4. GALLERY NAVIGATION */}
+      <nav className="sgal__nav">
+        {prevGallery ? (
+          <Link
+            href={`/galleries/${albumParam}/${prevGallery._id}`}
+            className="sgal__navBtn"
+          >
+            ← {prevGallery.title?.slice(0, 30)}
+          </Link>
+        ) : (
+          <div />
         )}
 
-        <div className="sgal__back-wrap">
-          <Link href="/galleries" className="sgal__back">
-            <span aria-hidden="true">←</span> Back to Portfolio
+        <span className="sgal__navCenter">{parentTitle}</span>
+
+        {nextGallery ? (
+          <Link
+            href={`/galleries/${albumParam}/${nextGallery._id}`}
+            className="sgal__navBtn"
+            style={{ textAlign: "right" }}
+          >
+            {nextGallery.title?.slice(0, 30)} →
           </Link>
-        </div>
-      </section>
+        ) : (
+          <div />
+        )}
+      </nav>
 
       <Lightbox
         open={lightboxIndex >= 0}
         index={lightboxIndex}
         close={() => setLightboxIndex(-1)}
-        slides={photos.map((p) => ({ src: p.src }))}
+        slides={items.map((p) => ({ src: p.src }))}
         styles={{
           container: { backgroundColor: "rgba(28, 22, 15, 0.97)" },
           button: { color: "var(--rc-accent)" },

@@ -1,4 +1,4 @@
-import Portfolio from "@/components/Portfolio/Portfolio";
+import StoriesListing from "@/components/Portfolio/StoriesListing/StoriesListing";
 import { getStories } from "@/service/homeService";
 
 export const dynamic = "force-dynamic";
@@ -9,17 +9,11 @@ export const metadata = {
     "Visual stories and photo essays by Rushdi Ashique. Documentary photography from Ottawa, Bangladesh, and beyond.",
 };
 
-const StoriesPage = async ({ searchParams }) => {
-  const page = +searchParams?.page || 1;
-  const size = 3;
-  const fetchData = await getStories(page, size);
-  const { data, count } = fetchData;
-  const pages = Math.ceil(count / size);
-  return (
-    <div>
-      <Portfolio items={data} pages={pages} page={page} type="stories" />
-    </div>
-  );
+const StoriesPage = async () => {
+  const fetchData = await getStories();
+  const { data } = fetchData;
+
+  return <StoriesListing items={data || []} />;
 };
 
 export default StoriesPage;
