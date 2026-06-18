@@ -4,8 +4,25 @@ import { Toaster } from "react-hot-toast";
 import "./globals.css";
 
 export const metadata = {
-  title: "Rushdi Ashique",
-  description: "Captures Through the eyes of Rushdi Ashique",
+  title: {
+    default: "Rushdi Ashique — Ottawa Photographer",
+    template: "%s | Rushdi Ashique",
+  },
+  description:
+    "Professional photographer based in Ottawa, Ontario. Specializing in portraits, families, events, concerts, nature, and documentary photography.",
+  keywords: [
+    "Ottawa photographer",
+    "portrait photographer Ottawa",
+    "event photographer Ottawa",
+    "documentary photography",
+    "Rushdi Ashique",
+  ],
+  openGraph: {
+    type: "website",
+    locale: "en_CA",
+    url: "https://www.rushdicaptures.com",
+    siteName: "Rushdi Ashique Photography",
+  },
 };
 
 export default function RootLayout({ children }) {

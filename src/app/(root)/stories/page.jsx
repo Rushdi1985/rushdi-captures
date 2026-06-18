@@ -3,12 +3,12 @@ import { getStories } from "@/service/homeService";
 
 export const dynamic = "force-dynamic";
 
-export async function generateMetadata() {
-  return {
-    title: "Rusdhi - Stories",
-    description: "Stories",
-  };
-}
+export const metadata = {
+  title: "Stories | Rushdi Ashique — Ottawa Photographer",
+  description:
+    "Visual stories and photo essays by Rushdi Ashique. Documentary photography from Ottawa, Bangladesh, and beyond.",
+};
+
 const StoriesPage = async ({ searchParams }) => {
   const page = +searchParams?.page || 1;
   const size = 3;

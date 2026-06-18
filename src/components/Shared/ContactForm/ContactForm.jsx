@@ -1,14 +1,9 @@
 "use client";
+import { garamond } from "@/constants/fonts";
 import useContactForm from "@/hooks/useContactForm";
 import sendEmail from "@/libs/sendEmail";
 import { useState } from "react";
-import Button from "../Button/Button";
-import Container from "../Container/Container";
-
-import Title from "../Title/Title";
 import "./ContactForm.css";
-import Input from "./Input";
-import Social from "./Social";
 
 const ContactForm = () => {
   const { values, handleChange } = useContactForm();
@@ -45,64 +40,148 @@ const ContactForm = () => {
   };
 
   return (
-    <Container className="contact__form__container">
-      <Title
-        text="LET’S MAKE SOMETHING AMAZING TOGETHER"
-        className={"contact__form__title"}
-      />
-      <form className="contact__form" onSubmit={handleSubmit}>
-        <Input
-          required
-          type="text"
-          name="name"
-          id="name"
-          onChange={handleChange}
-          value={values.name}
-          placeholder={"Name"}
-        />
-        <Input
-          required
-          type="email"
-          name="email"
-          id="email"
-          placeholder="Email"
-          value={values.email}
-          onChange={handleChange}
-          // placeholder={"Email"}
-        />
-        <Input
-          required
-          type="text"
-          name="subject"
-          id="subject"
-          placeholder="Subject / Title"
-          value={values.subject}
-          onChange={handleChange}
-        />
-        <Input
-          required
-          type="text"
-          name="message"
-          id="message"
-          onChange={handleChange}
-          value={values.message}
-          isTextarea={true}
-          placeholder={"Message"}
-          rows={5}
-        />
-        <Button
-          className={"contact__form__btn"}
-          text={"Submit"}
-          type="submit"
-          disabled={messageSending}
-        />
-      </form>
-      {!!responseMessage && <>{responseMessage.message}</>}
-      {/* ---social */}
-      <div className="contact__form__social">
-        <Social />
-      </div>
-    </Container>
+    <>
+      {/* SECTION A — page hero */}
+      <section className="contact__hero">
+        <span className="contact__hero-label">Get in Touch</span>
+        <h1 className={`contact__hero-title ${garamond.className}`}>
+          Let&apos;s Connect
+        </h1>
+        <p className="contact__hero-subtitle">Tell me about your vision</p>
+      </section>
+
+      {/* SECTION B — main content */}
+      <section className="contact__main">
+        <div className="contact__grid">
+          {/* LEFT — contact info */}
+          <div className="contact__info">
+            <span className="contact__info-label">Contact Details</span>
+            <span className="contact__divider" />
+
+            <div className="contact__info-blocks">
+              <div className="contact__info-block">
+                <span className="contact__info-key">Location</span>
+                <span className="contact__info-val">
+                  Ottawa, Ontario, Canada
+                </span>
+              </div>
+              <div className="contact__info-block">
+                <span className="contact__info-key">Phone</span>
+                <a className="contact__info-val" href="tel:+16132201165">
+                  +1 613 220 1165
+                </a>
+              </div>
+              <div className="contact__info-block">
+                <span className="contact__info-key">Email</span>
+                <a
+                  className="contact__info-val"
+                  href="mailto:rushdi.ashique@gmail.com"
+                >
+                  rushdi.ashique@gmail.com
+                </a>
+              </div>
+            </div>
+
+            <div className="contact__social">
+              <a
+                className="contact__social-link"
+                href="https://instagram.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Instagram"
+              >
+                ig
+              </a>
+              <a
+                className="contact__social-link"
+                href="https://facebook.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Facebook"
+              >
+                fb
+              </a>
+              <a
+                className="contact__social-link"
+                href="https://twitter.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Twitter"
+              >
+                tw
+              </a>
+            </div>
+
+            <div className="contact__availability">
+              Currently accepting bookings for 2025–2026
+            </div>
+          </div>
+
+          {/* RIGHT — form */}
+          <form className="contact__form" onSubmit={handleSubmit}>
+            <input
+              className="contact__input"
+              required
+              type="text"
+              name="name"
+              id="name"
+              onChange={handleChange}
+              value={values.name}
+              placeholder="Name"
+            />
+            <input
+              className="contact__input"
+              required
+              type="email"
+              name="email"
+              id="email"
+              placeholder="Email"
+              value={values.email}
+              onChange={handleChange}
+            />
+            <input
+              className="contact__input"
+              required
+              type="text"
+              name="subject"
+              id="subject"
+              placeholder="Subject / Title"
+              value={values.subject}
+              onChange={handleChange}
+            />
+            <textarea
+              className="contact__input contact__textarea"
+              required
+              name="message"
+              id="message"
+              onChange={handleChange}
+              value={values.message}
+              placeholder="Message"
+              rows={5}
+            />
+            <button
+              className="contact__submit"
+              type="submit"
+              disabled={messageSending}
+            >
+              {messageSending ? "Sending…" : "Submit"}
+            </button>
+
+            {!!responseMessage.message && (
+              <p
+                className={
+                  responseMessage.isSuccessful
+                    ? "contact__msg contact__msg--success"
+                    : "contact__msg contact__msg--error"
+                }
+              >
+                {responseMessage.message}
+              </p>
+            )}
+          </form>
+        </div>
+      </section>
+    </>
   );
 };
 

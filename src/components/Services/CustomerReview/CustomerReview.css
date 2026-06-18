@@ -1,33 +1,62 @@
-.customer__review__container .quote,
-.portfolio__cards hr {
-  color: var(--color-black);
-  margin-bottom: 20px;
-  text-align: center;
-  width: 100%;
+.customer__review {
+  background: #ede8e0;
+  padding: 80px 60px;
 }
+
+.customer__review-head {
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+.customer__review-label {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: #8b6914;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+.customer__review-title {
+  font-size: 48px;
+  font-weight: 300;
+  color: #1a1a1a;
+  margin: 0;
+}
+
+.customer__review-divider {
+  display: block;
+  width: 36px;
+  height: 1px;
+  background: #8b6914;
+  margin: 18px auto 0;
+}
+
+/* ===== Swiper (keep working) ===== */
 .customer__review__container__swiper {
   position: relative !important;
   overflow-x: hidden;
 }
 .swiper__slide {
-  /* width: 40% !important; */
-  margin: 50px 0;
+  margin: 40px 0;
   padding: 0 60px;
+  text-align: center;
 }
 .swiper__slide .title {
-  color: var(--color-dark-gray);
+  color: #1a1a1a;
   font-size: 18px;
   text-align: center;
 }
 .swiper__slide p {
-  font-size: 20px;
+  font-size: 18px;
   line-height: 1.8em;
+  color: rgba(26, 26, 26, 0.7);
 }
 .slider-controler .swiper-button-next {
   right: 1% !important;
   transform: translateX(100px) !important;
 }
-
 .slider-controler .swiper-button-prev {
   transform: translateX(-100px) !important;
   left: 1% !important;
@@ -43,12 +72,24 @@
   width: 2.5rem;
   height: 2.5rem;
   border-radius: 50%;
+  color: #1a1a1a;
 }
 .customer__review__container__swiper:hover .slider-controler .slider-arrow {
   transform: translateX(0) !important;
-  opacity: 1 !important     ;
+  opacity: 1 !important;
 }
-
 .slider-controler .slider-arrow::after {
   content: "";
+}
+
+@media only screen and (max-width: 768px) {
+  .customer__review {
+    padding: 64px 28px;
+  }
+  .customer__review-title {
+    font-size: 36px;
+  }
+  .swiper__slide {
+    padding: 0 20px;
+  }
 }

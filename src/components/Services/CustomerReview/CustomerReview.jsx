@@ -1,6 +1,5 @@
-import Container from "@/components/Shared/Container/Container";
+import { garamond } from "@/constants/fonts";
 import { getHomeReviews } from "@/service/homeService";
-import { BiSolidQuoteLeft } from "react-icons/bi";
 import CustomerReviewSlider from "./CustomerReviewSlider";
 import "./CustomerReview.css";
 
@@ -13,11 +12,16 @@ const CustomerReview = async () => {
   }
 
   return (
-    <Container className={"customer__review__container"}>
-      <BiSolidQuoteLeft size={50} className="quote" />
-      <hr />
+    <section className="customer__review">
+      <div className="customer__review-head">
+        <span className="customer__review-label">Kind Words</span>
+        <h2 className={`customer__review-title ${garamond.className}`}>
+          What Clients Say
+        </h2>
+        <span className="customer__review-divider" />
+      </div>
       <CustomerReviewSlider reviews={reviews} />
-    </Container>
+    </section>
   );
 };
 

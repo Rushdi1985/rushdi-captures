@@ -1,33 +1,157 @@
-.portfolio__container {
-  text-align: center;
+/* ===== Header ===== */
+.port__header {
+  background: #f5f0eb;
+  padding: 64px 60px 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
 }
-.portfolio__cards {
-  margin-top: 40px;
+
+.port__breadcrumb {
+  font-size: 10px;
+  color: rgba(26, 26, 26, 0.4);
+  margin-bottom: 24px;
+}
+
+.port__title {
+  font-size: 60px;
+  font-weight: 300;
+  color: #1a1a1a;
+  margin: 0;
+}
+
+.port__subtitle {
+  font-size: 12px;
+  color: rgba(26, 26, 26, 0.4);
+  margin-top: 8px;
+  margin-bottom: 40px;
+}
+
+/* ===== Grid ===== */
+.port__grid {
+  background: #f5f0eb;
+  padding: 48px 60px 80px;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 60px;
-  justify-content: space-between;
+  gap: 3px;
 }
-.portfolio__container h2,
-p {
-  text-align: left;
-}
-.portfolio__container .portfolio__btn {
-  margin-top: 20px;
-  text-align: center;
 
-  background-color: var(--bg-black);
-  color: var(--color-white);
+/* ===== Card ===== */
+.port__card {
+  display: block;
+  position: relative;
+  overflow: hidden;
+}
+
+.port__card-img {
+  height: 320px;
+  position: relative;
+  overflow: hidden;
+  background: #d4c9b8;
+}
+
+.port__card-img--stories {
+  height: 240px;
+}
+
+.port__card-img img {
+  transition: transform 0.5s ease;
+}
+
+.port__card:hover .port__card-img img {
+  transform: scale(1.04);
+}
+
+.port__card-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.75) 0%,
+    transparent 60%
+  );
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 20px;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.port__card:hover .port__card-overlay {
+  opacity: 1;
+}
+
+.port__card-cat {
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #c9a96e;
+}
+
+.port__card-title {
+  font-size: 22px;
+  color: #fff;
+  margin-top: 4px;
+}
+
+/* Stories info below image */
+.port__card-info {
+  padding: 16px 0 0;
+  background: transparent;
+}
+
+.port__card-info-title {
+  font-size: 20px;
+  font-weight: 400;
+  color: #1a1a1a;
+  margin: 0 0 6px;
+}
+
+.port__card-desc {
+  font-size: 11px;
+  color: rgba(26, 26, 26, 0.45);
+  line-height: 1.7;
+}
+
+/* ===== Load More ===== */
+.port__more {
+  background: #f5f0eb;
+  text-align: center;
+  padding-bottom: 80px;
+  margin-top: 60px;
+}
+
+.port__more-btn {
+  display: inline-block;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: 13px 36px;
+  border: 1px solid #1a1a1a;
+  color: #1a1a1a;
+  background: transparent;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.port__more-btn:hover {
+  background: #1a1a1a;
+  color: #f5f0eb;
 }
 
 @media only screen and (max-width: 980px) {
-  .portfolio__cards {
+  .port__grid {
     grid-template-columns: 1fr 1fr;
   }
 }
 
 @media only screen and (max-width: 768px) {
-  .portfolio__cards {
+  .port__header {
+    padding: 48px 28px 0;
+  }
+  .port__title {
+    font-size: 44px;
+  }
+  .port__grid {
     grid-template-columns: 1fr;
+    padding: 32px 28px 64px;
   }
 }

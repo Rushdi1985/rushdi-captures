@@ -1,77 +1,84 @@
-import ZoomImage from "@/components/Home/HomePortfolio/ZoomImage";
-import Button from "@/components/Shared/Button/Button";
-import Container from "@/components/Shared/Container/Container";
-import Title from "@/components/Shared/Title/Title";
-import { garamond } from "@/constants/fonts";
 import { singleStory } from "@/service/storiesData";
+import Image from "next/image";
 import Link from "next/link";
-import { ImZoomIn } from "react-icons/im";
+import SingleStoryHeroText from "./SingleStoryHeroText";
 import "./SinglePortfolio.css";
 
 const SinglePortfolioHero = async ({ slug }) => {
   const { data } = await singleStory(slug);
 
-  const multipleSrc = [
-    data?.featured1,
-    data?.featured2,
-    data?.featured3,
-    ...data?.otherPhotos,
-  ];
+  if (!data) return null;
 
   return (
-    <Container>
-      <Title
-        ish1={true}
-        text={data?.title}
-        className={`${garamond.className} single__portfolio__title`}
-      />
-      <p className="project__description">{data?.description1}</p>
-      <div className="btn__container">
-        <address>{data?.location}</address>
-        <Link href={"/contact"}>
-          <Button text="Contact Me" className={"portfolio__btn"} />
+    <article className="story">
+      {/* HERO */}
+      <section className="story__hero">
+        {data?.featured1 && (
+          <Image
+            src={data.featured1}
+            alt={data?.title || "featured image"}
+            fill
+            priority
+            sizes="100vw"
+            style={{ objectFit: "cover", objectPosition: "center" }}
+          />
+        )}
+        <div className="story__hero-overlay" />
+        <SingleStoryHeroText location={data?.location} title={data?.title} />
+      </section>
+
+      {/* DESCRIPTION 1 */}
+      {data?.description1 && (
+        <div className="story__desc">
+          <p>{data.description1}</p>
+        </div>
+      )}
+
+      {/* PHOTO GRID */}
+      <section className="story__grid">
+        {data?.featured2 && (
+          <div className="story__grid-img">
+            <Image
+              src={data.featured2}
+              alt="featured image 2"
+              fill
+              sizes="(max-width: 982px) 100vw, 50vw"
+              style={{ objectFit: "cover" }}
+            />
+          </div>
+        )}
+        {data?.featured3 && (
+          <div className="story__grid-img">
+            <Image
+              src={data.featured3}
+              alt="featured image 3"
+              fill
+              sizes="(max-width: 982px) 100vw, 50vw"
+              style={{ objectFit: "cover" }}
+            />
+          </div>
+        )}
+      </section>
+
+      {/* DESCRIPTION 2 + 3 */}
+      {data?.description2 && (
+        <div className="story__desc">
+          <p>{data.description2}</p>
+        </div>
+      )}
+      {data?.description3 && (
+        <div className="story__desc">
+          <p>{data.description3}</p>
+        </div>
+      )}
+
+      {/* BACK LINK */}
+      <div className="story__back">
+        <Link href="/stories" className="story__back-link">
+          &larr; Back to Stories
         </Link>
       </div>
-      <div className="project__img__container">
-        <div className="project__img">
-          <ZoomImage
-            src={data?.featured1}
-            multipleSrc={multipleSrc}
-            alt={"featured image 1"}
-            sizes="(min-width: 1440px) 1080px, calc(75vw + 15px)"
-            aspectRatio="16/9"
-            priority={true}
-            maxWidth={"100%"}
-          />
-          <ImZoomIn />
-        </div>
-        <div className="project__img">
-          <ZoomImage
-            src={data?.featured2}
-            multipleSrc={multipleSrc}
-            alt="featured image 2"
-            sizes="(min-width: 1440px) 530px, (min-width: 780px) calc(35.63vw + 24px), 80vw"
-            priority={true}
-            maxWidth={"100%"}
-          />
-          <ImZoomIn />
-        </div>
-        <div className="project__img">
-          <ZoomImage
-            src={data?.featured3}
-            multipleSrc={multipleSrc}
-            alt="featured image 3"
-            aspectRatio="3/4"
-            priority={true}
-            sizes="(min-width: 1440px) 530px, (min-width: 780px) calc(35.63vw + 24px), 80vw"
-            maxWidth={"100%"}
-          />
-          <ImZoomIn />
-        </div>
-      </div>
-      <p className="project__description">{data?.description2}</p>
-      <p className="project__description">{data?.description3}</p>
-    </Container>
+    </article>
   );
 };
 

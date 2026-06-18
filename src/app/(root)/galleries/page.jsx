@@ -1,12 +1,13 @@
+import HomeContact from "@/components/Home/HomeContact/HomeContact";
 import Portfolio from "@/components/Portfolio/Portfolio";
-import ContactForm from "@/components/Shared/ContactForm/ContactForm";
 import { getGalleries } from "@/service/storiesData";
 
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Galleries - Rushdi",
-  description: "Galleries",
+  title: "Portfolio | Rushdi Ashique — Ottawa Photographer",
+  description:
+    "Browse the photography portfolio of Rushdi Ashique. Portraits, families, events, concerts, nature, landscapes and documentary photography in Ottawa.",
 };
 
 const GalleryPage = async ({ searchParams }) => {
@@ -18,10 +19,8 @@ const GalleryPage = async ({ searchParams }) => {
 
   return (
     <>
-      {/* <Suspense fallback={<LoadingSkeleton width={"25%"} itemCount={3} />}> */}
       <Portfolio items={data} pages={pages} page={page} />
-      {/* </Suspense> */}
-      <ContactForm />
+      <HomeContact />
     </>
   );
 };
