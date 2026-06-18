@@ -2,7 +2,7 @@
 import { DropZone } from "@/components/Shared/DropZone/DropZone";
 import cloudinaryUpload from "@/components/Shared/ImageUpload/ImageUpload";
 import OptimizeImage from "@/components/Shared/OptimizeImage/OptimizeImage";
-import { token } from "@/constants/getCookies";
+import { getAuthHeaders } from "@/constants/getCookies";
 import { getStories } from "@/service/homeService";
 import {
   Box,
@@ -96,10 +96,7 @@ const EditModal = ({ open, handleClose, rowData }) => {
 
       const res = await fetch(`/api/story/${editedData?._id}`, {
         method: "PUT",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
+        headers: getAuthHeaders(),
         body: JSON.stringify(editedData),
       });
       setIsImageUploaded(true);

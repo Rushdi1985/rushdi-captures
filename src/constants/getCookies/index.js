@@ -1,10 +1,13 @@
 import { getCookie } from "cookies-next";
-export const token = getCookie("token") || "";
 
-export const authHeaders = {
-  "Content-Type": "application/json",
-  Authorization: `Bearer ${token}`,
+export const getAuthHeaders = () => {
+  const token = getCookie("token") || "";
+  return {
+    "Content-Type": "application/json",
+    Authorization: `Bearer ${token}`,
+  };
 };
+export const authHeaders = getAuthHeaders();
 
 const resolveBaseURL = () => {
   if (typeof window !== "undefined") {

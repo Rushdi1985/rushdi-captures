@@ -1,5 +1,8 @@
 import Portfolio from "@/components/Portfolio/Portfolio";
 import { getStories } from "@/service/homeService";
+
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata() {
   return {
     title: "Rusdhi - Stories",

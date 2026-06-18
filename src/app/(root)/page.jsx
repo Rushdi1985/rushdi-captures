@@ -5,6 +5,8 @@ import HomePortfolio from "@/components/Home/HomePortfolio/HomePortfolio";
 import ImageStrip from "@/components/Home/ImageStrip/ImageStrip";
 import LatestSeries from "@/components/Home/LatestSeries/LatestSeries";
 
+export const dynamic = "force-dynamic";
+
 export const metadata = {
   title: "Home - Rushdi",
   description: "Photography Home",

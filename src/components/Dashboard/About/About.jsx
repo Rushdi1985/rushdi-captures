@@ -3,7 +3,7 @@
 import { DropZone } from "@/components/Shared/DropZone/DropZone";
 import cloudinaryUpload from "@/components/Shared/ImageUpload/ImageUpload";
 import OptimizeImage from "@/components/Shared/OptimizeImage/OptimizeImage";
-import { token } from "@/constants/getCookies";
+import { getAuthHeaders } from "@/constants/getCookies";
 import { isEmptyObject } from "@/libs/isEmptyObject";
 import { getAbout } from "@/service/aboutService";
 import { Box, Button, DialogActions, Divider, TextField } from "@mui/material";
@@ -49,10 +49,7 @@ const About = ({ data }) => {
 
       const res = await fetch(`/api/about?id=${data?._id}`, {
         method: "PUT",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
+        headers: getAuthHeaders(),
         body: JSON.stringify({ ...updateData, color }),
       });
       const resData = await res.json();

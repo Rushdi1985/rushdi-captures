@@ -2,6 +2,8 @@ import Portfolio from "@/components/Portfolio/Portfolio";
 import ContactForm from "@/components/Shared/ContactForm/ContactForm";
 import { getGalleries } from "@/service/storiesData";
 
+export const dynamic = "force-dynamic";
+
 export const metadata = {
   title: "Galleries - Rushdi",
   description: "Galleries",
