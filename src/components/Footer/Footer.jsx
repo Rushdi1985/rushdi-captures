@@ -1,25 +1,109 @@
+import { garamond } from "@/constants/fonts";
 import Link from "next/link";
 import "./Footer.css";
+
+const navigate = [
+  { href: "/", text: "Home" },
+  { href: "/galleries", text: "Portfolio" },
+  { href: "/stories", text: "Stories" },
+  { href: "/about", text: "About" },
+  { href: "/contact", text: "Contact" },
+];
+
+const portfolio = [
+  { href: "/galleries?category=portraits", text: "Portraits & Families" },
+  { href: "/galleries?category=events", text: "Events & Concert" },
+  { href: "/galleries?category=landscape", text: "Nature & Landscape" },
+  { href: "/galleries?category=documentary", text: "Documentary" },
+];
+
+const socials = [
+  { href: "https://www.instagram.com/", label: "ig", name: "Instagram" },
+  { href: "https://www.facebook.com/", label: "fb", name: "Facebook" },
+  { href: "https://www.linkedin.com/", label: "in", name: "LinkedIn" },
+];
+
 const Footer = () => {
   return (
-    <footer>
-      {" "}
-      <div className="bg_footer_sm">
-        <div className="container">
-          <small>
-            © {new Date().getFullYear()} Designed and Developed By{" "}
-            <Link
-              href="https://www.canopus-lab.com/"
-              target="_blank"
-              aria-label="Canopus Lab"
-              className="company-link company-name"
-            >
-              {/* <div className="company-name"> */}
-              <span className="text_blue_light_gradient">Canopus</span>{" "}
-              <span className="text-red-gradient">Lab</span>
-              {/* </div> */}
-            </Link>
+    <footer className="footer">
+      <div className="footer__grid">
+        <div className="footer__col footer__brand">
+          <p className={`footer__logo ${garamond.className}`}>Rushdi Ashique</p>
+          <p className="footer__tagline">
+            Photography &amp; visual storytelling based in Ottawa, Ontario,
+            Canada.
+          </p>
+        </div>
+
+        <div className="footer__col">
+          <h4 className="footer__heading">Navigate</h4>
+          <ul className="footer__links">
+            {navigate.map(({ href, text }) => (
+              <li key={text}>
+                <Link href={href} className="footer__link">
+                  {text}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="footer__col">
+          <h4 className="footer__heading">Portfolio</h4>
+          <ul className="footer__links">
+            {portfolio.map(({ href, text }) => (
+              <li key={text}>
+                <Link href={href} className="footer__link">
+                  {text}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="footer__col">
+          <h4 className="footer__heading">Contact</h4>
+          <ul className="footer__links">
+            <li className="footer__item">Ottawa, ON</li>
+            <li>
+              <a href="tel:+16132201165" className="footer__link">
+                +1 613 220 1165
+              </a>
+            </li>
+            <li>
+              <a
+                href="mailto:rushdi.ashique@gmail.com"
+                className="footer__link"
+              >
+                rushdi.ashique@gmail.com
+              </a>
+            </li>
+            <li>
+              <Link href="/contact" className="footer__link footer__link--accent">
+                Book a Session
+              </Link>
+            </li>
+          </ul>
+        </div>
+
+        <div className="footer__bottom">
+          <small className="footer__copy">
+            © 2025 Rushdi Ashique. All rights reserved.
           </small>
+          <div className="footer__social">
+            {socials.map(({ href, label, name }) => (
+              <a
+                key={label}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={name}
+                className="footer__social-circle"
+              >
+                {label}
+              </a>
+            ))}
+          </div>
         </div>
       </div>
     </footer>

@@ -1,97 +1,90 @@
 "use client";
 
-import Image from "next/image";
+import { garamond } from "@/constants/fonts";
+import { motion } from "framer-motion";
 import Link from "next/link";
-import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { BiMenu } from "react-icons/bi";
+import { useEffect, useState } from "react";
+import { BiMenu, BiX } from "react-icons/bi";
 import "./Navbar.css";
 
-const Navbar = () => {
-  const [isHidden, setIsHidden] = useState(false);
-  const hiddenClass = !isHidden ? "hidden" : "";
-  const pathname = usePathname();
-  const navigationLinks = [
-    { href: "/", text: "Home" },
-    { href: "/about", text: "About" },
-    { href: "/galleries", text: "Portfolio" },
-    {
-      href: "/stories",
-      text: "Stories",
-    },
-    { href: "/contact", text: "Contact" },
-    // { href: "/landing", text: "Landing" },
-    // { href: "/services", text: "Services" },
-  ];
+const navigationLinks = [
+  { href: "/", text: "Home" },
+  { href: "/galleries", text: "Portfolio" },
+  { href: "/stories", text: "Stories" },
+  { href: "/about", text: "About" },
+  { href: "/contact", text: "Contact" },
+];
 
-  const [scrollPosition, setScrollPosition] = useState(0);
+const Navbar = () => {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const pathname = usePathname();
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrollPosition(window.scrollY);
-    };
-
+    const handleScroll = () => setScrolled(window.scrollY > 80);
+    handleScroll();
     window.addEventListener("scroll", handleScroll);
-
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-    };
+    return () => window.removeEventListener("scroll", handleScroll);
   }, []);
-
-  const navbarStyle = {
-    position: "sticky",
-    top: 0,
-    left: 0,
-    right: 0,
-    backgroundColor:
-      scrollPosition > 150 ? "rgba(0, 0, 0, 0.7)" : "transparent",
-    // backdropFilter: "blur(1px)",
-    backgroundClip: "padding-box",
-    zIndex: 999,
-  };
 
   useEffect(() => {
     const handleClickOutside = (event) => {
       const navContainer = document.querySelector(".nav__container");
       if (navContainer && !navContainer.contains(event.target)) {
-        setIsHidden(false);
+        setMenuOpen(false);
       }
     };
     window.addEventListener("click", handleClickOutside);
-
-    return () => {
-      window.removeEventListener("click", handleClickOutside);
-    };
+    return () => window.removeEventListener("click", handleClickOutside);
   }, []);
 
+  const isActive = (href) =>
+    href === "/" ? pathname === "/" : pathname.startsWith(href);
+
   return (
-    <nav style={navbarStyle} className="nav__container">
-      <Link href={"/"} className="logo">
-        <Image
-          src="/assets/logo_white.png"
-          alt="logo"
-          width={150}
-          height={62}
-        />
+    <nav className={`nav__container ${scrolled ? "nav--scrolled" : ""}`}>
+      <Link
+        href="/"
+        className={`nav__logo ${garamond.className}`}
+        onClick={() => setMenuOpen(false)}
+      >
+        Rushdi Ashique
       </Link>
-      <div className="list__main" onClick={() => setIsHidden((prev) => !prev)}>
-        <ul className={"list__container extra " + hiddenClass}>
-          {navigationLinks.map(({ href, text }) => {
-            const isActive = href === pathname;
-            return (
-              <li key={text} className={isActive ? "active" : ""}>
-                <Link href={href}>{text}</Link>
-              </li>
-            );
-          })}
+
+      <motion.div
+        className={`nav__menu ${menuOpen ? "nav__menu--open" : ""}`}
+        initial={{ opacity: 0, y: -8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, delay: 0.1 }}
+      >
+        <ul className="nav__links">
+          {navigationLinks.map(({ href, text }) => (
+            <li key={text}>
+              <Link
+                href={href}
+                className={`nav__link ${isActive(href) ? "nav__link--active" : ""}`}
+                onClick={() => setMenuOpen(false)}
+              >
+                {text}
+              </Link>
+            </li>
+          ))}
         </ul>
-      </div>
-      <BiMenu
-        className="toggleIcon"
-        size={30}
-        color="#fff"
-        onClick={() => setIsHidden((prev) => !prev)}
-      />
+
+        <Link href="/contact" className="nav__book" onClick={() => setMenuOpen(false)}>
+          Book a Session
+        </Link>
+      </motion.div>
+
+      <button
+        type="button"
+        className="nav__toggle"
+        aria-label="Toggle menu"
+        onClick={() => setMenuOpen((prev) => !prev)}
+      >
+        {menuOpen ? <BiX size={26} /> : <BiMenu size={26} />}
+      </button>
     </nav>
   );
 };

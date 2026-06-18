@@ -1,35 +1,46 @@
-import HeroText from "@/components/Shared/HeroText/HeroText";
-
 import { getHeroImage } from "@/service/homeService";
+import Image from "next/image";
+import BannerContent from "./BannerContent";
 import "./Banner.css";
 
 const Banner = async () => {
-  const data = await getHeroImage();
-  const hero = data?.image;
+  const res = await getHeroImage();
+  const hero = res?.image;
 
   const backgroundPhoto =
     hero?.photos && hero.photos.length > 0
       ? hero.photos[hero.photos.length - 1]
       : "";
 
-  const style = backgroundPhoto
-    ? {
-        backgroundImage: `linear-gradient(
-      180deg,
-      rgba(0, 0, 0, 0.5) 0%,
-      rgba(0, 0, 0, 0.5) 100%
-    ), url(${backgroundPhoto})`,
-      }
-    : {};
+  const title = hero?.title || "Rushdi Ashique";
+  const subtitle =
+    hero?.subtitle ||
+    "Photography & visual storytelling — capturing emotion, light, and the human condition.";
 
   return (
-    <section style={style} className="banner__section">
-      <HeroText
-        h4={hero?.subtitle || "PHOTOGRAPHER"}
-        h1={hero?.title || "RUSHDI ASHIQUE"}
-        btn={hero?.ctaText || "View More"}
-        href={hero?.ctaLink || "/#gallery"}
-      />
+    <section className="banner__section">
+      {backgroundPhoto ? (
+        <Image
+          src={backgroundPhoto}
+          alt={title}
+          fill
+          priority
+          sizes="100vw"
+          className="banner__image"
+          style={{ objectFit: "cover", objectPosition: "center 30%" }}
+        />
+      ) : (
+        <div className="banner__placeholder" />
+      )}
+
+      <div className="banner__overlay" />
+
+      <BannerContent title={title} subtitle={subtitle} />
+
+      <div className="banner__scroll">
+        <span>Scroll</span>
+        <span className="banner__scroll-line" />
+      </div>
     </section>
   );
 };

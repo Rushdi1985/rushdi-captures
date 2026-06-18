@@ -1,28 +1,58 @@
-import Container from "@/components/Shared/Container/Container";
-import Title from "@/components/Shared/Title/Title";
-
-import Button from "@/components/Shared/Button/Button";
 import { getGalleries } from "@/service/storiesData";
+import { garamond } from "@/constants/fonts";
 import Link from "next/link";
+import PortfolioGrid from "./PortfolioGrid";
 import "./HomePortfolio.css";
-import PortfolioCard from "./PortfolioCard";
+
+const categories = [
+  {
+    label: "Portraits",
+    title: "Portraits & Families",
+    href: "/galleries?category=portraits",
+  },
+  {
+    label: "Events",
+    title: "Events & Concert",
+    href: "/galleries?category=events",
+  },
+  {
+    label: "Nature",
+    title: "Nature & Landscape",
+    href: "/galleries?category=landscape",
+  },
+  {
+    label: "Story",
+    title: "Documentary",
+    href: "/galleries?category=documentary",
+  },
+];
 
 const HomePortfolio = async () => {
-  const res = await getGalleries();
-  const data = res?.data;
-  const count = res?.count;
+  const res = await getGalleries(1, 4);
+  const galleries = Array.isArray(res?.data) ? res.data : [];
+
+  const cards = categories.map((category, index) => ({
+    ...category,
+    image: galleries[index]?.image || "",
+  }));
 
   return (
-    <Container className={"home__portfolio__container"}>
-      <Title text="Galleries" styles={{ textAlign: "center" }} />
-      <div className="portfolio__cards">
-        {data?.length > 0 &&
-          data.map((item) => <PortfolioCard key={item?._id} item={item} />)}
+    <section className="portfolio__section">
+      <div className="portfolio__header">
+        <div>
+          <p className="portfolio__eyebrow">Work</p>
+          <h2 className={`portfolio__title ${garamond.className}`}>
+            <span>Selected</span>
+            <span className="portfolio__title-italic">Portfolio</span>
+          </h2>
+        </div>
+        <Link href="/galleries" className="portfolio__viewall">
+          View All
+        </Link>
       </div>
-      <Link href={"/galleries"}>
-        <Button text="View More" className={"portfolio__btn"} />
-      </Link>
-    </Container>
+
+      <PortfolioGrid cards={cards} />
+    </section>
   );
 };
 

@@ -1,0 +1,114 @@
+.homeabout__section {
+  display: grid;
+  grid-template-columns: 45fr 55fr;
+  background-color: #f5f0eb;
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.homeabout__image {
+  position: relative;
+  height: 320px;
+  overflow: hidden;
+}
+
+.homeabout__placeholder {
+  position: absolute;
+  inset: 0;
+  background-color: #d4c9b8;
+}
+
+.homeabout__content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 64px 52px;
+}
+
+.homeabout__label {
+  font-size: 10px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: #8b6914;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.homeabout__name {
+  font-size: 46px;
+  font-weight: 300;
+  line-height: 1.05;
+  color: #1a1a1a;
+}
+
+.homeabout__name span {
+  display: block;
+}
+
+.homeabout__name-italic {
+  font-style: italic;
+  color: #8b6914;
+}
+
+.homeabout__bio {
+  font-size: 12px;
+  line-height: 1.9;
+  font-weight: 300;
+  color: rgba(26, 26, 26, 0.45);
+  max-width: 340px;
+  margin: 18px 0 28px;
+}
+
+.homeabout__stats {
+  display: flex;
+  gap: 28px;
+}
+
+.homeabout__stat {
+  border-left: 1px solid rgba(139, 105, 20, 0.3);
+  padding-left: 16px;
+}
+
+.homeabout__stat-num {
+  display: block;
+  font-size: 36px;
+  font-weight: 300;
+  line-height: 1.1;
+  color: #1a1a1a;
+}
+
+.homeabout__stat-label {
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(26, 26, 26, 0.35);
+}
+
+.homeabout__more {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #8b6914;
+  margin-top: 24px;
+  transition: gap 0.3s ease;
+}
+
+.homeabout__more::after {
+  content: "→";
+}
+
+.homeabout__more:hover {
+  gap: 12px;
+}
+
+@media only screen and (max-width: 900px) {
+  .homeabout__section {
+    grid-template-columns: 1fr;
+  }
+
+  .homeabout__content {
+    padding: 48px 28px;
+  }
+}

@@ -1,3 +1,132 @@
+/* =====================================================
+   Home — Selected Portfolio (redesign, namespaced .hp__)
+======================================================= */
+.portfolio__section {
+  background-color: #f5f0eb;
+  padding: 80px 60px;
+}
+
+.portfolio__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 44px;
+}
+
+.portfolio__eyebrow {
+  font-size: 10px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: #8b6914;
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+
+.portfolio__title {
+  font-size: 50px;
+  font-weight: 300;
+  line-height: 1;
+  color: #1a1a1a;
+}
+
+.portfolio__title span {
+  display: block;
+}
+
+.portfolio__title-italic {
+  font-style: italic;
+  color: rgba(26, 26, 26, 0.3);
+}
+
+.portfolio__viewall {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #8b6914;
+  white-space: nowrap;
+  transition: gap 0.3s ease;
+}
+
+.portfolio__viewall::after {
+  content: "→";
+}
+
+.portfolio__viewall:hover {
+  gap: 12px;
+}
+
+.portfolio__grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 3px;
+}
+
+.hp__card {
+  display: block;
+}
+
+.hp__card-image {
+  position: relative;
+  height: 240px;
+  overflow: hidden;
+  background-color: #d4c9b8;
+}
+
+.hp__card-placeholder {
+  position: absolute;
+  inset: 0;
+  background-color: #d4c9b8;
+}
+
+.hp__card-img {
+  transition: transform 0.5s ease;
+}
+
+.hp__card:hover .hp__card-img {
+  transform: scale(1.04);
+}
+
+.hp__card-info {
+  padding: 14px 0 0;
+}
+
+.hp__card-label {
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #8b6914;
+  margin-bottom: 6px;
+}
+
+.hp__card-title {
+  font-size: 20px;
+  font-weight: 400;
+  color: #1a1a1a;
+}
+
+@media only screen and (max-width: 980px) {
+  .portfolio__section {
+    padding: 64px 28px;
+  }
+
+  .portfolio__grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .portfolio__title {
+    font-size: 40px;
+  }
+}
+
+@media only screen and (max-width: 520px) {
+  .portfolio__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .portfolio__cards {
   margin-top: 40px;
   display: grid;

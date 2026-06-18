@@ -1,27 +1,104 @@
-.latest__main__container {
-  background-color: var(--bg-black);
-}
-.latest__series__container {
-  width: 100%;
+.latest__section {
   display: grid;
-  grid-template-columns: 1.1fr 0.8fr;
-  gap: 40px;
+  grid-template-columns: 1fr 1fr;
+  min-height: 400px;
+  background-color: #ede8e0;
+}
 
+.latest__image {
   position: relative;
-  white-space: wrap;
-}
-.latest__series_1 .title {
-  margin-bottom: 15px;
-}
-.latest__series_2 p {
-  color: var(--color-white);
-}
-.latest__series_2 button {
-  margin: 30px 0;
+  overflow: hidden;
+  min-height: 400px;
 }
 
-@media only screen and (max-width: 980px) {
-  .latest__series__container {
+.latest__img {
+  object-fit: cover;
+}
+
+.latest__placeholder {
+  position: absolute;
+  inset: 0;
+  background-color: #d4c9b8;
+}
+
+.latest__badge {
+  position: absolute;
+  top: 24px;
+  left: 24px;
+  z-index: 1;
+  background-color: #1a1a1a;
+  color: #f5f0eb;
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: 5px 12px;
+}
+
+.latest__content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 64px 52px;
+}
+
+.latest__label {
+  font-size: 10px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: #8b6914;
+  font-weight: 600;
+}
+
+.latest__divider {
+  display: block;
+  width: 36px;
+  height: 1px;
+  background-color: #8b6914;
+  margin: 18px 0;
+}
+
+.latest__title {
+  font-size: 40px;
+  font-weight: 300;
+  line-height: 1.15;
+  color: #1a1a1a;
+}
+
+.latest__desc {
+  font-size: 12px;
+  line-height: 1.95;
+  font-weight: 300;
+  color: rgba(26, 26, 26, 0.45);
+  margin: 16px 0 28px;
+}
+
+.latest__btn {
+  display: inline-block;
+  width: fit-content;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: 11px 22px;
+  border: 1px solid #1a1a1a;
+  color: #1a1a1a;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.latest__btn:hover {
+  background-color: #1a1a1a;
+  color: #f5f0eb;
+}
+
+@media only screen and (max-width: 900px) {
+  .latest__section {
     grid-template-columns: 1fr;
+  }
+
+  .latest__image {
+    min-height: 320px;
+  }
+
+  .latest__content {
+    padding: 48px 28px;
   }
 }

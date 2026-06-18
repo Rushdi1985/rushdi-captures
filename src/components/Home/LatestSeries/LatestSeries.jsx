@@ -1,68 +1,49 @@
-import Button from "@/components/Shared/Button/Button";
-import Container from "@/components/Shared/Container/Container";
-import Title from "@/components/Shared/Title/Title";
+import { garamond } from "@/constants/fonts";
 import { limitText } from "@/libs/limitText";
 import { getFeaturedPortfolio } from "@/service/homeService";
+import Image from "next/image";
 import Link from "next/link";
-import ZoomImage from "../HomePortfolio/ZoomImage";
 import "./LatestSeries.css";
+
 const LatestSeries = async () => {
   const res = await getFeaturedPortfolio();
-
   const data = res?.data;
 
   if (!data) {
     return null;
   }
 
-  const supplemental = Array.isArray(data?.otherPhotos)
-    ? data.otherPhotos
-    : [];
-  const multipleSrc = [
-    data?.featured1,
-    data?.featured2,
-    data?.featured3,
-    ...supplemental,
-  ].filter(Boolean);
+  const image = data?.featured1 || data?.featured2 || data?.featured3 || "";
+  const href = data?.slug ? `/stories/${data.slug}` : "/stories";
 
   return (
-    <Container className={"latest__main__container"}>
-      <div className="latest__series__container">
-        <div className="latest__series_1">
-          <Title
-            text={"Latest Story : " + data?.title}
-            styles={{ color: "white" }}
+    <section className="latest__section">
+      <div className="latest__image">
+        {image ? (
+          <Image
+            src={image}
+            alt={data?.title || ""}
+            fill
+            sizes="(max-width: 900px) 100vw, 50vw"
+            className="latest__img"
+            style={{ objectFit: "cover", objectPosition: "center" }}
           />
-          <ZoomImage
-            sizes="(min-width: 1440px) 624px, (min-width: 1000px) calc(40vw + 56px), (min-width: 940px) 700px, calc(74.19vw + 17px)"
-            aspectRatio="1/1"
-            src={data?.featured1}
-            multipleSrc={multipleSrc}
-            // src={"/assets/photographer-3.jpg"}
-            alt={""}
-          />
-        </div>
-        <div className="latest__series_2">
-          <p>{limitText(data?.description1, 500)}</p>
-          <Link
-            aria-label="View More"
-            href={data?.slug ? `/stories/${data.slug}` : "/stories"}
-          >
-            <Button
-              text={"View More"}
-              btnStyles={{ backgroundColor: "white", color: "black" }}
-            />
-          </Link>
-          <ZoomImage
-            src={data?.featured2}
-            multipleSrc={multipleSrc}
-            // src={"/assets/photographer-4.jpg"}
-            alt={""}
-            sizes="(min-width: 1440px) 438px, (min-width: 1000px) calc(28.1vw + 39px), (min-width: 940px) 700px, calc(74.19vw + 17px)"
-          />
-        </div>
+        ) : (
+          <span className="latest__placeholder" />
+        )}
+        <span className="latest__badge">Latest Story</span>
       </div>
-    </Container>
+
+      <div className="latest__content">
+        <p className="latest__label">Featured</p>
+        <span className="latest__divider" />
+        <h2 className={`latest__title ${garamond.className}`}>{data?.title}</h2>
+        <p className="latest__desc">{limitText(data?.description1, 280)}</p>
+        <Link href={href} className="latest__btn">
+          Read the Story
+        </Link>
+      </div>
+    </section>
   );
 };
 

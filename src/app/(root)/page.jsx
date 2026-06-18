@@ -1,11 +1,9 @@
-import GalleryHomeSection from "@/components/Gallery/GalleryHomeSection";
-import AboutHome from "@/components/Home/AboutHome/AboutHome";
 import Banner from "@/components/Home/Banner/Banner";
+import HomeAbout from "@/components/Home/HomeAbout/HomeAbout";
+import HomeContact from "@/components/Home/HomeContact/HomeContact";
 import HomePortfolio from "@/components/Home/HomePortfolio/HomePortfolio";
-import HomeServices from "@/components/Home/HomeServices/HomeServices";
+import ImageStrip from "@/components/Home/ImageStrip/ImageStrip";
 import LatestSeries from "@/components/Home/LatestSeries/LatestSeries";
-import ContactForm from "@/components/Shared/ContactForm/ContactForm";
-import Container from "@/components/Shared/Container/Container";
 
 export const metadata = {
   title: "Home - Rushdi",
@@ -16,17 +14,11 @@ const HomePage = () => {
   return (
     <>
       <Banner />
-      {/* Image Slider */}
-      <GalleryHomeSection />
-      {/* Galleries */}
+      <ImageStrip />
       <HomePortfolio />
       <LatestSeries />
-      <Container>
-        {/* Stories */}
-        <HomeServices />
-      </Container>
-      <AboutHome />
-      <ContactForm />
+      <HomeAbout />
+      <HomeContact />
     </>
   );
 };

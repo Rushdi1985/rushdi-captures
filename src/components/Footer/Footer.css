@@ -1,30 +1,109 @@
-/* Footer Small Screens Styles */
-.bg_footer_sm {
-  background-color: var(--bg-black);
-  color: var(--color-white);
-  padding: 1rem 0;
+.footer {
+  background-color: #111111;
+  padding: 48px 60px 28px;
 }
-.bg_footer_sm .container {
+
+.footer__grid {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1fr 1fr;
+  gap: 32px;
+}
+
+.footer__logo {
+  font-size: 20px;
+  letter-spacing: 0.12em;
+  color: #f5f0eb;
+  margin-bottom: 10px;
+}
+
+.footer__tagline {
+  font-size: 11px;
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.22);
+  max-width: 190px;
+}
+
+.footer__heading {
+  font-size: 9px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: #8b6914;
+  margin-bottom: 14px;
+  font-weight: 600;
+}
+
+.footer__links {
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.footer__link,
+.footer__item {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.28);
+  transition: color 0.2s ease;
+}
+
+.footer__link:hover {
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.footer__link--accent {
+  color: #8b6914;
+}
+
+.footer__bottom {
+  grid-column: 1 / -1;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  padding-top: 18px;
+  margin-top: 16px;
+  display: flex;
+  justify-content: space-between;
   align-items: center;
-  height: 100%;
-  text-transform: uppercase;
-}
-.current-year {
-  font-weight: bold;
 }
 
-.company-link {
-  text-decoration: none;
+.footer__copy {
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.18);
 }
 
-.company-name {
-  text-transform: uppercase;
-  transition: transform 0.3s ease-in-out;
+.footer__social {
+  display: flex;
+  gap: 12px;
 }
 
-.company-name:hover {
-  font-weight: bold;
-  transform: scale(1.9);
+.footer__social-circle {
+  width: 28px;
+  height: 28px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  color: rgba(255, 255, 255, 0.25);
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.footer__social-circle:hover {
+  border-color: rgba(255, 255, 255, 0.4);
+  color: rgba(255, 255, 255, 0.6);
+}
+
+@media only screen and (max-width: 768px) {
+  .footer {
+    padding: 40px 28px 24px;
+  }
+
+  .footer__grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+  }
+
+  .footer__bottom {
+    flex-direction: column;
+    gap: 16px;
+    align-items: flex-start;
+  }
 }
