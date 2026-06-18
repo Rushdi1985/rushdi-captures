@@ -1,5 +1,5 @@
 .footer {
-  background-color: #111111;
+  background-color: #1A160F;
   padding: 48px 60px 28px;
 }
 
@@ -12,7 +12,7 @@
 .footer__logo {
   font-size: 20px;
   letter-spacing: 0.12em;
-  color: #f5f0eb;
+  color: var(--rc-bg);
   margin-bottom: 10px;
 }
 
@@ -27,7 +27,7 @@
   font-size: 9px;
   letter-spacing: 0.25em;
   text-transform: uppercase;
-  color: #8b6914;
+  color: var(--rc-accent);
   margin-bottom: 14px;
   font-weight: 600;
 }
@@ -50,7 +50,7 @@
 }
 
 .footer__link--accent {
-  color: #8b6914;
+  color: var(--rc-accent);
 }
 
 .footer__bottom {

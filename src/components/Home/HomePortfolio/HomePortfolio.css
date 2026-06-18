@@ -2,7 +2,7 @@
    Home — Selected Portfolio (redesign, namespaced .hp__)
 ======================================================= */
 .portfolio__section {
-  background-color: #f5f0eb;
+  background-color: var(--rc-bg);
   padding: 80px 60px;
 }
 
@@ -17,7 +17,7 @@
   font-size: 10px;
   letter-spacing: 0.28em;
   text-transform: uppercase;
-  color: #8b6914;
+  color: var(--rc-accent);
   margin-bottom: 10px;
   font-weight: 600;
 }
@@ -26,7 +26,7 @@
   font-size: 50px;
   font-weight: 300;
   line-height: 1;
-  color: #1a1a1a;
+  color: var(--rc-dark);
 }
 
 .portfolio__title span {
@@ -35,7 +35,7 @@
 
 .portfolio__title-italic {
   font-style: italic;
-  color: rgba(26, 26, 26, 0.3);
+  color: rgba(32, 26, 18, 0.3);
 }
 
 .portfolio__viewall {
@@ -45,7 +45,7 @@
   font-size: 10px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: #8b6914;
+  color: var(--rc-accent);
   white-space: nowrap;
   transition: gap 0.3s ease;
 }
@@ -97,14 +97,14 @@
   font-size: 9px;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: #8b6914;
+  color: var(--rc-accent);
   margin-bottom: 6px;
 }
 
 .hp__card-title {
   font-size: 20px;
   font-weight: 400;
-  color: #1a1a1a;
+  color: var(--rc-dark);
 }
 
 @media only screen and (max-width: 980px) {

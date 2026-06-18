@@ -1,0 +1,81 @@
+.sgal {
+  background: var(--rc-bg);
+}
+
+/* ===== Header ===== */
+.sgal__header {
+  background: var(--rc-bg);
+  padding: 48px 60px 0;
+}
+
+.sgal__breadcrumb {
+  font-size: 10px;
+  color: var(--rc-muted);
+  margin-bottom: 20px;
+}
+
+.sgal__title {
+  font-size: 56px;
+  font-weight: 300;
+  color: var(--rc-text);
+  line-height: 1;
+  margin: 0;
+}
+
+.sgal__desc {
+  font-size: 13px;
+  color: var(--rc-muted);
+  margin-top: 10px;
+  max-width: 600px;
+  line-height: 1.8;
+}
+
+.sgal__divider {
+  display: block;
+  width: 36px;
+  height: 1px;
+  background: var(--rc-accent);
+  margin-top: 20px;
+}
+
+/* ===== Grid ===== */
+.sgal__grid {
+  background: var(--rc-bg);
+  padding: 40px 60px 80px;
+}
+
+.sgal__grid img {
+  cursor: pointer;
+}
+
+.sgal__empty {
+  font-size: 13px;
+  color: var(--rc-muted);
+  padding: 80px 0;
+  text-align: center;
+}
+
+/* ===== Back link ===== */
+.sgal__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 48px;
+  margin-bottom: 60px;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--rc-accent);
+}
+
+@media only screen and (max-width: 768px) {
+  .sgal__header {
+    padding: 40px 28px 0;
+  }
+  .sgal__title {
+    font-size: 40px;
+  }
+  .sgal__grid {
+    padding: 32px 28px 64px;
+  }
+}

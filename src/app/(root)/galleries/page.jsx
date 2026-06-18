@@ -5,7 +5,7 @@ import { getGalleries } from "@/service/storiesData";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Portfolio | Rushdi Ashique — Ottawa Photographer",
+  title: { absolute: "Portfolio | Rushdi Ashique — Ottawa Photographer" },
   description:
     "Browse the photography portfolio of Rushdi Ashique. Portraits, families, events, concerts, nature, landscapes and documentary photography in Ottawa.",
 };

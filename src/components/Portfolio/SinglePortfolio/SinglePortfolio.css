@@ -1,5 +1,5 @@
 .story {
-  background: #f5f0eb;
+  background: var(--rc-bg);
 }
 
 /* ===== HERO ===== */
@@ -11,7 +11,7 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  background: #1a1a1a;
+  background: var(--rc-dark);
 }
 
 .story__hero-overlay {
@@ -46,7 +46,7 @@
 
 /* ===== DESCRIPTION ===== */
 .story__desc {
-  background: #f5f0eb;
+  background: var(--rc-bg);
   padding: 64px 60px;
   max-width: 820px;
   margin: 0 auto;
@@ -55,13 +55,13 @@
 .story__desc p {
   font-size: 15px;
   line-height: 2;
-  color: rgba(26, 26, 26, 0.6);
+  color: rgba(32, 26, 18, 0.6);
   font-weight: 300;
 }
 
 /* ===== PHOTO GRID ===== */
 .story__grid {
-  background: #f5f0eb;
+  background: var(--rc-bg);
   padding: 0 60px 60px;
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -72,13 +72,13 @@
   position: relative;
   width: 100%;
   aspect-ratio: 3 / 4;
-  background: #ede8e0;
+  background: var(--rc-surface);
   overflow: hidden;
 }
 
 /* ===== BACK LINK ===== */
 .story__back {
-  background: #f5f0eb;
+  background: var(--rc-bg);
   padding: 0 60px 80px;
   max-width: 820px;
   margin: 0 auto;
@@ -91,7 +91,7 @@
   font-size: 10px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: #8b6914;
+  color: var(--rc-accent);
 }
 
 @media only screen and (max-width: 982px) {

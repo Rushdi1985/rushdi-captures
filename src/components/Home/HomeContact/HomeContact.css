@@ -1,6 +1,6 @@
 .homecontact__section {
   width: 100%;
-  background-color: #1a1a1a;
+  background-color: #2C2318;
   padding: 88px 60px;
   text-align: center;
 }
@@ -14,7 +14,7 @@
   font-size: 10px;
   letter-spacing: 0.28em;
   text-transform: uppercase;
-  color: rgba(245, 240, 235, 0.4);
+  color: rgba(234, 228, 219, 0.4);
   margin-bottom: 16px;
   font-weight: 600;
 }
@@ -23,7 +23,7 @@
   font-size: 56px;
   font-weight: 300;
   line-height: 1.08;
-  color: #f5f0eb;
+  color: var(--rc-bg);
 }
 
 .homecontact__title span {
@@ -32,13 +32,13 @@
 
 .homecontact__title-italic {
   font-style: italic;
-  color: rgba(245, 240, 235, 0.35);
+  color: rgba(234, 228, 219, 0.35);
 }
 
 .homecontact__subtitle {
   font-size: 11px;
   letter-spacing: 0.06em;
-  color: rgba(245, 240, 235, 0.3);
+  color: rgba(234, 228, 219, 0.3);
   margin: 24px 0 32px;
 }
 
@@ -48,14 +48,14 @@
   letter-spacing: 0.22em;
   text-transform: uppercase;
   padding: 13px 32px;
-  border: 1px solid rgba(245, 240, 235, 0.3);
-  color: #f5f0eb;
+  border: 1px solid rgba(234, 228, 219, 0.3);
+  color: var(--rc-bg);
   background: transparent;
   transition: background-color 0.3s ease;
 }
 
 .homecontact__btn:hover {
-  background-color: rgba(245, 240, 235, 0.08);
+  background-color: rgba(234, 228, 219, 0.08);
 }
 
 @media only screen and (max-width: 768px) {

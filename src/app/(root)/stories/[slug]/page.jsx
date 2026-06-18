@@ -1,6 +1,6 @@
+import HomeContact from "@/components/Home/HomeContact/HomeContact";
 import OtherProjects from "@/components/Portfolio/OtherProjects/OtherProjects";
 import SinglePortfolioHero from "@/components/Portfolio/SinglePortfolio/SinglePortfolioHero";
-import ContactForm from "@/components/Shared/ContactForm/ContactForm";
 import { getStories } from "@/service/homeService";
 import { singleStory } from "@/service/storiesData";
 export async function generateStaticParams() {
@@ -16,7 +16,11 @@ export const generateMetadata = async ({ params }) => {
   const { data } = await singleStory(slug);
 
   return {
-    title: data?.title,
+    title: {
+      absolute: `${
+        data?.title || "Story"
+      } | Rushdi Ashique — Ottawa Photographer`,
+    },
     description: data?.description1 + data?.description2 + data?.description3,
   };
 };
@@ -26,7 +30,7 @@ const SingleStories = ({ params: { slug } }) => {
     <>
       <SinglePortfolioHero {...{ slug }} />
       <OtherProjects slug={slug} />
-      <ContactForm />
+      <HomeContact />
     </>
   );
 };

@@ -1,26 +1,31 @@
-import ImageTable from "@/app/(admin)/dashboard/galleries/[album]/[imageTable]/ImageTable";
+import SingleGallery from "@/components/Portfolio/SingleGallery/SingleGallery";
 import { getImages } from "@/service/albumService";
-// export async function generateStaticParams() {
-//   const { data: images } = await getImages();
 
-//   return images?.map((user) => ({
-//     album: user?.albumId.join(""),
-//     imageTable: user?._id,
-//   }));
-// }
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata({ params }) {
   const { imageTable } = params;
-  const { data } = await getImages(imageTable);
+  const { albumTitle } = await getImages(imageTable);
+  const title = albumTitle || "Gallery";
   return {
-    title: data?.title || "Image Table",
-    description: data?.description || "Image Table",
+    title: { absolute: `${title} | Rushdi Ashique — Ottawa Photographer` },
+    description: `Photography gallery${
+      albumTitle ? ` — ${albumTitle}` : ""
+    } by Rushdi Ashique, Ottawa photographer.`,
   };
 }
+
 const ImageTablePage = async ({ params }) => {
   const { imageTable } = params;
-  const data = await getImages(imageTable);
+  const { data, albumTitle } = await getImages(imageTable);
 
-  return <>{<ImageTable data={data} isAdmin={false} />}</>;
+  return (
+    <SingleGallery
+      title={albumTitle || "Gallery"}
+      description=""
+      images={data || []}
+    />
+  );
 };
 
 export default ImageTablePage;

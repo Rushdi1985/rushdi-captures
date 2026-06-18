@@ -5,7 +5,7 @@ import CustomerReview from "@/components/Services/CustomerReview/CustomerReview"
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "About | Rushdi Ashique — Ottawa Photographer",
+  title: { absolute: "About | Rushdi Ashique — Ottawa Photographer" },
   description:
     "Learn about Rushdi Ashique, a professional photographer based in Ottawa, Ontario, Canada. Specializing in portraits, events, nature, and documentary photography.",
 };

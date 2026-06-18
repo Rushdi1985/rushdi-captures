@@ -11,12 +11,23 @@
 }
 
 :root {
+  --rc-bg: #EAE4DB;
+  --rc-surface: #DDD5CA;
+  --rc-mid: #CEC5B8;
+  --rc-accent: #9E7A42;
+  --rc-text: #201C16;
+  --rc-dark: #24201A;
+  --rc-darkest: #2C2318;
+  --rc-muted: rgba(32, 26, 18, 0.48);
+  --rc-border: rgba(32, 26, 18, 0.07);
+  --rc-accent-light: rgba(158, 122, 66, 0.4);
+
   --font-garamond: "Cormorant Garamond", sans-serif;
   --font-poppins: "Poppins", sans-serif;
   --font-open_sans: "Open Sans", sans-serif;
 
   --bg-white: #fff;
-  --bg-black: rgb(17, 16, 16);
+  --bg-black: #24201A;
   --bg-dark-gray: var(--color-dark-gray);
   --bg-card-hover: #f9f9f9;
   --bg-login: #f2f2f2;
@@ -30,7 +41,7 @@
 body {
   font-size: 14px;
   color: var(--color-body-text);
-  background-color: var(--bg-black);
+  background-color: var(--rc-bg);
   line-height: 1.7em;
   font-weight: 500;
   -webkit-font-smoothing: antialiased;

@@ -5,7 +5,7 @@
   overflow: hidden;
   display: flex;
   align-items: center;
-  background-color: #f5f0eb;
+  background-color: var(--rc-bg);
 }
 
 .banner__image {
@@ -25,9 +25,9 @@
   z-index: 1;
   background: linear-gradient(
     105deg,
-    rgba(245, 240, 235, 0.88) 0%,
-    rgba(245, 240, 235, 0.75) 40%,
-    rgba(245, 240, 235, 0.2) 70%,
+    rgba(234, 228, 219, 0.88) 0%,
+    rgba(234, 228, 219, 0.75) 40%,
+    rgba(234, 228, 219, 0.2) 70%,
     transparent 100%
   );
 }
@@ -46,7 +46,7 @@
   font-size: 10px;
   letter-spacing: 0.3em;
   text-transform: uppercase;
-  color: #8b6914;
+  color: var(--rc-accent);
   font-weight: 600;
   margin-bottom: 28px;
 }
@@ -55,14 +55,14 @@
   display: inline-block;
   width: 28px;
   height: 1px;
-  background-color: #8b6914;
+  background-color: var(--rc-accent);
 }
 
 .banner__title {
   font-size: 88px;
   font-weight: 300;
   line-height: 0.88;
-  color: #1a1a1a;
+  color: var(--rc-dark);
   letter-spacing: 0.01em;
   margin-bottom: 26px;
 }
@@ -73,14 +73,14 @@
 
 .banner__title-italic {
   font-style: italic;
-  color: rgba(26, 26, 26, 0.38);
+  color: rgba(32, 26, 18, 0.38);
 }
 
 .banner__tagline {
   font-size: 13px;
   line-height: 1.9;
   font-weight: 300;
-  color: rgba(26, 26, 26, 0.5);
+  color: var(--rc-muted);
   max-width: 360px;
   margin-bottom: 36px;
 }
@@ -99,8 +99,8 @@
   font-size: 10px;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  background-color: #1a1a1a;
-  color: #f5f0eb;
+  background-color: var(--rc-dark);
+  color: var(--rc-bg);
   padding: 13px 28px;
   border-radius: 0;
   transition: opacity 0.3s ease;
@@ -121,7 +121,7 @@
   font-size: 10px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: rgba(26, 26, 26, 0.4);
+  color: rgba(32, 26, 18, 0.4);
   transition: color 0.3s ease;
 }
 
@@ -130,7 +130,7 @@
 }
 
 .banner__cta-secondary:hover {
-  color: #1a1a1a;
+  color: var(--rc-dark);
 }
 
 .banner__scroll {
@@ -149,13 +149,13 @@
   font-size: 9px;
   letter-spacing: 0.25em;
   text-transform: uppercase;
-  color: rgba(26, 26, 26, 0.3);
+  color: rgba(32, 26, 18, 0.3);
 }
 
 .banner__scroll-line {
   width: 1px;
   height: 36px;
-  background: linear-gradient(to bottom, rgba(139, 105, 20, 0.5), transparent);
+  background: linear-gradient(to bottom, rgba(158, 122, 66, 0.5), transparent);
 }
 
 @media only screen and (max-width: 768px) {
@@ -170,9 +170,9 @@
   .banner__overlay {
     background: linear-gradient(
       180deg,
-      rgba(245, 240, 235, 0.92) 0%,
-      rgba(245, 240, 235, 0.72) 50%,
-      rgba(245, 240, 235, 0.35) 100%
+      rgba(234, 228, 219, 0.92) 0%,
+      rgba(234, 228, 219, 0.72) 50%,
+      rgba(234, 228, 219, 0.35) 100%
     );
   }
 }

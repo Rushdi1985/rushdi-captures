@@ -4,7 +4,7 @@ import React from "react";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Contact | Rushdi Ashique — Ottawa Photographer",
+  title: { absolute: "Contact | Rushdi Ashique — Ottawa Photographer" },
   description:
     "Book a photography session or free consultation with Rushdi Ashique in Ottawa, Ontario. Portraits, events, nature, and documentary photography.",
 };

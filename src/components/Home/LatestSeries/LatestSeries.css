@@ -2,7 +2,7 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   min-height: 400px;
-  background-color: #ede8e0;
+  background-color: var(--rc-surface);
 }
 
 .latest__image {
@@ -26,8 +26,8 @@
   top: 24px;
   left: 24px;
   z-index: 1;
-  background-color: #1a1a1a;
-  color: #f5f0eb;
+  background-color: var(--rc-dark);
+  color: var(--rc-bg);
   font-size: 9px;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -45,7 +45,7 @@
   font-size: 10px;
   letter-spacing: 0.28em;
   text-transform: uppercase;
-  color: #8b6914;
+  color: var(--rc-accent);
   font-weight: 600;
 }
 
@@ -53,7 +53,7 @@
   display: block;
   width: 36px;
   height: 1px;
-  background-color: #8b6914;
+  background-color: var(--rc-accent);
   margin: 18px 0;
 }
 
@@ -61,14 +61,14 @@
   font-size: 40px;
   font-weight: 300;
   line-height: 1.15;
-  color: #1a1a1a;
+  color: var(--rc-dark);
 }
 
 .latest__desc {
   font-size: 12px;
   line-height: 1.95;
   font-weight: 300;
-  color: rgba(26, 26, 26, 0.45);
+  color: var(--rc-muted);
   margin: 16px 0 28px;
 }
 
@@ -79,14 +79,14 @@
   letter-spacing: 0.2em;
   text-transform: uppercase;
   padding: 11px 22px;
-  border: 1px solid #1a1a1a;
-  color: #1a1a1a;
+  border: 1px solid var(--rc-dark);
+  color: var(--rc-dark);
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 .latest__btn:hover {
-  background-color: #1a1a1a;
-  color: #f5f0eb;
+  background-color: var(--rc-dark);
+  color: var(--rc-bg);
 }
 
 @media only screen and (max-width: 900px) {
