@@ -42,14 +42,25 @@
 }
 
 .port__card-img {
-  height: 320px;
   position: relative;
+  width: 100%;
+  padding-top: 66%; /* 3:2 aspect ratio — consistent for listing */
   overflow: hidden;
-  background: #d4c9b8;
+  background: var(--rc-mid);
 }
 
 .port__card-img--stories {
-  height: 240px;
+  padding-top: 72%;
+}
+
+.port__card-img > span, /* next/image wrapper */
+.port__card-img > img {
+  position: absolute !important;
+  top: 0;
+  left: 0;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover;
 }
 
 .port__card-img img {

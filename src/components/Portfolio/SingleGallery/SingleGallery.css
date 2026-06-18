@@ -2,50 +2,83 @@
   background: var(--rc-bg);
 }
 
-/* ===== Header ===== */
-.sgal__header {
+/* ===== Page Header ===== */
+.pageHeader {
   background: var(--rc-bg);
-  padding: 48px 60px 0;
+  padding: 48px 60px 36px;
+  border-bottom: 1px solid var(--rc-border);
+  margin-bottom: 4px;
 }
 
-.sgal__breadcrumb {
+.breadcrumb {
   font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
   color: var(--rc-muted);
-  margin-bottom: 20px;
+  margin-bottom: 16px;
 }
 
-.sgal__title {
-  font-size: 56px;
+.breadcrumb a {
+  color: var(--rc-muted);
+  text-decoration: none;
+}
+
+.breadcrumb a:hover {
+  color: var(--rc-accent);
+}
+
+.pageTitle {
+  font-family: "Cormorant Garamond", serif;
+  font-size: 52px;
   font-weight: 300;
   color: var(--rc-text);
   line-height: 1;
-  margin: 0;
+  margin-bottom: 10px;
 }
 
-.sgal__desc {
+.pageDesc {
   font-size: 13px;
   color: var(--rc-muted);
-  margin-top: 10px;
-  max-width: 600px;
   line-height: 1.8;
+  max-width: 560px;
+  margin-top: 10px;
+  font-weight: 300;
 }
 
-.sgal__divider {
-  display: block;
+.goldDivider {
   width: 36px;
   height: 1px;
   background: var(--rc-accent);
   margin-top: 20px;
 }
 
-/* ===== Grid ===== */
-.sgal__grid {
+/* ===== Masonry Grid (CSS columns) ===== */
+.masonryGrid {
+  columns: 3;
+  column-gap: 4px;
+  padding: 0 60px 80px;
   background: var(--rc-bg);
-  padding: 40px 60px 80px;
 }
 
-.sgal__grid img {
+.masonryItem {
+  break-inside: avoid;
+  margin-bottom: 4px;
+  overflow: hidden;
   cursor: pointer;
+  display: block;
+  position: relative;
+}
+
+.masonryItem img {
+  width: 100%;
+  height: auto;
+  display: block;
+  transition: transform 0.5s ease, opacity 0.3s ease;
+}
+
+.masonryItem:hover img {
+  transform: scale(1.03);
+  opacity: 0.92;
 }
 
 .sgal__empty {
@@ -56,26 +89,43 @@
 }
 
 /* ===== Back link ===== */
+.sgal__back-wrap {
+  background: var(--rc-bg);
+  padding: 0 60px 60px;
+}
+
 .sgal__back {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin-top: 48px;
-  margin-bottom: 60px;
   font-size: 10px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--rc-accent);
 }
 
-@media only screen and (max-width: 768px) {
-  .sgal__header {
-    padding: 40px 28px 0;
+@media (max-width: 900px) {
+  .masonryGrid {
+    columns: 2;
+    padding: 0 20px 60px;
   }
-  .sgal__title {
+}
+
+@media (max-width: 768px) {
+  .pageHeader {
+    padding: 40px 28px 28px;
+  }
+  .pageTitle {
     font-size: 40px;
   }
-  .sgal__grid {
-    padding: 32px 28px 64px;
+  .sgal__back-wrap {
+    padding: 0 20px 48px;
+  }
+}
+
+@media (max-width: 500px) {
+  .masonryGrid {
+    columns: 1;
+    padding: 0 16px 40px;
   }
 }
