@@ -398,83 +398,227 @@
   color: var(--rc-accent);
 }
 
-/* ── SECTION 10: NEXT STORY TEASER ── */
-.storyNext {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  background: var(--rc-darkest);
-  min-height: 140px;
-  text-decoration: none;
-  overflow: hidden;
-}
-
-.storyNextImg {
+/* ── NEXT STORY HERO ── */
+.storyNextHero {
+  display: block;
   position: relative;
+  min-height: 420px; /* golden ratio: ~680px width / φ ≈ 420 */
+  background: var(--rc-darkest);
   overflow: hidden;
+  text-decoration: none;
+  cursor: pointer;
 }
 
-.storyNextImg img {
+.storyNextHeroImg {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.6s;
+  transition: transform 0.8s ease;
 }
 
-.storyNext:hover .storyNextImg img {
+.storyNextHero:hover .storyNextHeroImg {
   transform: scale(1.04);
 }
 
-.storyNextImgOverlay {
+/* Gradient: dark from both edges, lighter in center */
+.storyNextHeroOverlay {
   position: absolute;
   inset: 0;
-  background: rgba(20, 14, 8, 0.5);
+  background: linear-gradient(
+    to top,
+    rgba(20, 14, 8, 0.97) 0%,
+    rgba(20, 14, 8, 0.55) 45%,
+    rgba(20, 14, 8, 0.35) 100%
+  );
 }
 
-.storyNextImgLabel {
+.storyNextHeroContent {
   position: absolute;
-  top: 13px;
-  left: 21px;
-  font-size: 8px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: rgba(234, 228, 219, 0.25);
-}
-
-.storyNextBody {
-  padding: 34px;
+  inset: 0;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: space-between;
+  padding: 34px 55px;
+  z-index: 2;
 }
 
-.storyNextLabel {
+.storyNextHeroTop {
+  display: flex;
+  align-items: center;
+  gap: 21px;
+}
+
+/* Eyebrow label with decorative line */
+.storyNextEyebrow {
+  font-size: 9px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--rc-accent);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.storyNextEyebrow::after {
+  content: "";
+  display: block;
+  width: 55px; /* Fibonacci */
+  height: 1px;
+  background: rgba(158, 122, 66, 0.4);
+}
+
+.storyNextHeroBottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 34px;
+}
+
+.storyNextHeroText {
+  flex: 1;
+  max-width: 680px; /* φ × 420 ≈ 680 */
+}
+
+.storyNextHeroTitle {
+  font-size: 44px; /* between Fibonacci 34 and 55 */
+  font-weight: 300;
+  color: #eae4db;
+  line-height: 1;
+  margin-bottom: 13px;
+}
+
+.storyNextHeroTitle em {
+  font-style: italic;
+  color: rgba(234, 228, 219, 0.42);
+}
+
+.storyNextHeroExcerpt {
+  font-size: 13px;
+  color: rgba(234, 228, 219, 0.45);
+  line-height: 1.75;
+  font-weight: 300;
+  max-width: 480px;
+}
+
+.storyNextHeroRead {
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--rc-accent);
+  white-space: nowrap;
+  padding-bottom: 4px;
+  border-bottom: 1px solid rgba(158, 122, 66, 0.35);
+  transition: border-color 0.2s;
+}
+
+.storyNextHero:hover .storyNextHeroRead {
+  border-color: var(--rc-accent);
+}
+
+/* ── MORE STORIES ROW ── */
+.storyMoreSection {
+  background: var(--rc-bg);
+  padding: 55px 55px 89px;
+  border-top: 1px solid var(--rc-border);
+}
+
+.storyMoreHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 34px;
+}
+
+.storyMoreLabel {
+  font-size: 9px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--rc-accent);
+  font-weight: 600;
+}
+
+.storyMoreAll {
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--rc-muted);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.storyMoreAll:hover {
+  color: var(--rc-accent);
+}
+
+.storyMoreGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+}
+
+.storyMoreCard {
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  background: var(--rc-bg);
+  transition: background 0.2s;
+}
+
+.storyMoreCard:hover {
+  background: var(--rc-surface);
+}
+
+/* Golden ratio landscape image */
+.storyMoreCardImg {
+  position: relative;
+  padding-top: 61.8%;
+  overflow: hidden;
+  background: var(--rc-surface);
+}
+
+.storyMoreCardImg img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s ease;
+}
+
+.storyMoreCard:hover .storyMoreCardImg img {
+  transform: scale(1.04);
+}
+
+.storyMoreCardBody {
+  padding: 21px 0 34px;
+}
+
+.storyMoreCardCat {
   font-size: 8px;
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--rc-accent);
+  display: block;
   margin-bottom: 8px;
 }
 
-.storyNextTitle {
-  font-size: 26px;
+.storyMoreCardTitle {
+  font-size: 22px;
   font-weight: 300;
-  color: #eae4db;
-  line-height: 1.1;
+  color: var(--rc-text);
+  line-height: 1.15;
   margin-bottom: 13px;
 }
 
-.storyNextTitle em {
-  font-style: italic;
-  color: rgba(234, 228, 219, 0.4);
-}
-
-.storyNextRead {
+.storyMoreCardRead {
   font-size: 9px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--rc-accent);
+  display: block;
 }
 
 /* ── MOBILE ── */
@@ -520,12 +664,30 @@
     padding: 21px;
   }
 
-  .storyNext {
-    grid-template-columns: 1fr;
+  .storyNextHero {
+    min-height: 300px;
   }
 
-  .storyNextImg {
-    height: 180px;
+  .storyNextHeroContent {
+    padding: 21px;
+  }
+
+  .storyNextHeroTitle {
+    font-size: 28px;
+  }
+
+  .storyNextHeroBottom {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 13px;
+  }
+
+  .storyMoreSection {
+    padding: 34px 21px 55px;
+  }
+
+  .storyMoreGrid {
+    grid-template-columns: 1fr;
   }
 
   .storyScrollIndicator {

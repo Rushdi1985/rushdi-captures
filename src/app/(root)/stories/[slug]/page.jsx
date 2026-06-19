@@ -41,9 +41,18 @@ const SingleStories = async ({ params: { slug } }) => {
   // Avoid teasing the story the reader is already on (single-story case).
   if (nextStory?.slug === slug) nextStory = null;
 
+  // 2 more stories, excluding current and nextStory.
+  const moreStories = storiesList
+    .filter((s) => s?.slug !== slug && s?.slug !== nextStory?.slug)
+    .slice(0, 2);
+
   return (
     <>
-      <SinglePortfolioHero data={data} nextStory={nextStory} />
+      <SinglePortfolioHero
+        data={data}
+        nextStory={nextStory}
+        moreStories={moreStories}
+      />
       <HomeContact />
     </>
   );

@@ -17,7 +17,7 @@ const CAT_LABELS = {
   other: "Story",
 };
 
-const SinglePortfolioHero = ({ data, nextStory }) => {
+const SinglePortfolioHero = ({ data, nextStory, moreStories }) => {
   const router = useRouter();
   const [lightboxIndex, setLightboxIndex] = useState(-1);
 
@@ -186,31 +186,83 @@ const SinglePortfolioHero = ({ data, nextStory }) => {
         </div>
       </div>
 
-      {/* ── SECTION 10: NEXT STORY TEASER ── */}
+      {/* ── NEXT STORY — full-width cinematic ── */}
       {nextStory && (
-        <Link href={`/stories/${nextStory.slug}`} className="storyNext">
-          <div className="storyNextImg">
-            {nextStory.featured1 && <img src={nextStory.featured1} alt="" />}
-            <div className="storyNextImgOverlay" />
-            <span className="storyNextImgLabel">Up Next</span>
-          </div>
-          <div className="storyNextBody">
-            <span className="storyNextLabel">Up Next</span>
-            <h3 className={`storyNextTitle ${garamond.className}`}>
-              {nextStory.title?.includes("—") ? (
-                <>
-                  {nextStory.title.split("—")[0].trim()}
-                  <em>
-                    — {nextStory.title.split("—").slice(1).join("—").trim()}
-                  </em>
-                </>
-              ) : (
-                nextStory.title
-              )}
-            </h3>
-            <span className="storyNextRead">Read Story →</span>
+        <Link href={`/stories/${nextStory.slug}`} className="storyNextHero">
+          {nextStory.featured1 && (
+            <img
+              src={nextStory.featured1}
+              alt={nextStory.title}
+              className="storyNextHeroImg"
+            />
+          )}
+          <div className="storyNextHeroOverlay" />
+
+          <div className="storyNextHeroContent">
+            <div className="storyNextHeroTop">
+              <span className="storyNextEyebrow">Up Next</span>
+            </div>
+            <div className="storyNextHeroBottom">
+              <div className="storyNextHeroText">
+                <h3 className={`storyNextHeroTitle ${garamond.className}`}>
+                  {nextStory.title?.includes("—") ? (
+                    <>
+                      {nextStory.title.split("—")[0].trim()}
+                      <em>
+                        {" — "}
+                        {nextStory.title.split("—").slice(1).join("—").trim()}
+                      </em>
+                    </>
+                  ) : (
+                    nextStory.title
+                  )}
+                </h3>
+                {nextStory.description1 && (
+                  <p className="storyNextHeroExcerpt">
+                    {nextStory.description1.slice(0, 100)}...
+                  </p>
+                )}
+              </div>
+              <span className="storyNextHeroRead">Read Story →</span>
+            </div>
           </div>
         </Link>
+      )}
+
+      {/* ── MORE STORIES — 2 card row ── */}
+      {moreStories && moreStories.length > 0 && (
+        <div className="storyMoreSection">
+          <div className="storyMoreHeader">
+            <span className="storyMoreLabel">More Stories</span>
+            <Link href="/stories" className="storyMoreAll">
+              View All →
+            </Link>
+          </div>
+          <div className="storyMoreGrid">
+            {moreStories.map((s, i) => (
+              <Link
+                key={s._id || i}
+                href={`/stories/${s.slug}`}
+                className="storyMoreCard"
+              >
+                <div className="storyMoreCardImg">
+                  {s.featured1 && (
+                    <img src={s.featured1} alt={s.title} loading="lazy" />
+                  )}
+                </div>
+                <div className="storyMoreCardBody">
+                  {s.category && (
+                    <span className="storyMoreCardCat">{s.category}</span>
+                  )}
+                  <h4 className={`storyMoreCardTitle ${garamond.className}`}>
+                    {s.title}
+                  </h4>
+                  <span className="storyMoreCardRead">Read →</span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
       )}
 
       <Lightbox
