@@ -36,8 +36,8 @@ const StrangersGallery = ({ images = [] }) => {
       {images.length === 0 ? (
         <div className="sEmpty">
           <p>
-            No portraits yet. Add galleries with the "strangers" category in the
-            admin.
+            No portraits yet. Add galleries with the &quot;strangers&quot;
+            category in the admin.
           </p>
           <Link href="/galleries">← Back to Portfolio</Link>
         </div>
