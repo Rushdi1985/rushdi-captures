@@ -1,6 +1,8 @@
 "use client";
 
 import { authHeaders } from "@/constants/getCookies";
+import { DropZone } from "@/components/Shared/DropZone/DropZone";
+import cloudinaryUpload from "@/components/Shared/ImageUpload/ImageUpload";
 import {
   Box,
   Button,
@@ -33,6 +35,7 @@ import {
   LuTrash2,
   LuExternalLink,
   LuSparkles,
+  LuX,
 } from "react-icons/lu";
 
 const GalleryAdminCard = ({ gallery }) => {
@@ -40,6 +43,7 @@ const GalleryAdminCard = ({ gallery }) => {
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [coverFiles, setCoverFiles] = useState([]);
   const [formState, setFormState] = useState({
     title: gallery?.title || "",
     description: gallery?.description || "",
@@ -55,10 +59,19 @@ const GalleryAdminCard = ({ gallery }) => {
   const handleEdit = async () => {
     try {
       setLoading(true);
+
+      let coverImage = formState.coverImage;
+      if (coverFiles.length) {
+        const uploaded = await cloudinaryUpload(coverFiles);
+        if (uploaded?.[0]) {
+          coverImage = uploaded[0];
+        }
+      }
+
       const response = await fetch(`/api/gallery?updateId=${gallery?._id}`, {
         method: "PUT",
         headers: authHeaders,
-        body: JSON.stringify(formState),
+        body: JSON.stringify({ ...formState, coverImage }),
       });
       const result = await response.json();
 
@@ -296,17 +309,52 @@ const GalleryAdminCard = ({ gallery }) => {
                 <MenuItem value="other">Other</MenuItem>
               </Select>
             </FormControl>
-            <TextField
-              label="Cover Image URL (optional)"
-              value={formState.coverImage}
-              onChange={(e) =>
-                setFormState((prev) => ({
-                  ...prev,
-                  coverImage: e.target.value,
-                }))
-              }
-              helperText="Paste a Cloudinary URL. Leave blank to auto-use the featured album image."
-            />
+            <Box>
+              <Typography variant="subtitle2" sx={{ mb: 0.5, color: "#374151" }}>
+                Cover Image
+              </Typography>
+              <Typography
+                variant="caption"
+                sx={{ display: "block", color: "#6B7280", mb: 1.5 }}
+              >
+                This image appears on the portfolio listing page. Leave blank to
+                auto-use the featured album photo.
+              </Typography>
+              {formState.coverImage && !coverFiles.length ? (
+                <Box sx={{ position: "relative" }}>
+                  <Box
+                    component="img"
+                    src={formState.coverImage}
+                    sx={{
+                      width: "100%",
+                      height: 160,
+                      objectFit: "cover",
+                      borderRadius: 2,
+                      border: "1px solid #E8EBF0",
+                      display: "block",
+                    }}
+                  />
+                  <IconButton
+                    size="small"
+                    onClick={() =>
+                      setFormState((prev) => ({ ...prev, coverImage: "" }))
+                    }
+                    sx={{
+                      position: "absolute",
+                      top: 8,
+                      right: 8,
+                      background: "rgba(0,0,0,0.5)",
+                      color: "#fff",
+                      "&:hover": { background: "rgba(0,0,0,0.7)" },
+                    }}
+                  >
+                    <LuX size={14} />
+                  </IconButton>
+                </Box>
+              ) : (
+                <DropZone onFileUpload={setCoverFiles} multiple={false} />
+              )}
+            </Box>
             <Button
               variant={formState.featured ? "contained" : "outlined"}
               color="secondary"

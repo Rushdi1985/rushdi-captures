@@ -456,10 +456,11 @@ const StoryDetails = ({ story, onChange }) => (
             onChange={onChange("category")}
           >
             <MenuItem value="wedding">Wedding</MenuItem>
-            <MenuItem value="portrait">Portrait</MenuItem>
-            <MenuItem value="event">Event / Concert</MenuItem>
+            <MenuItem value="portraits">Portraits &amp; Families</MenuItem>
+            <MenuItem value="events">Events &amp; Concert</MenuItem>
+            <MenuItem value="landscape">Nature &amp; Landscape</MenuItem>
             <MenuItem value="documentary">Documentary</MenuItem>
-            <MenuItem value="nature">Nature</MenuItem>
+            <MenuItem value="strangers">Strangers</MenuItem>
             <MenuItem value="other">Other</MenuItem>
           </Select>
         </FormControl>

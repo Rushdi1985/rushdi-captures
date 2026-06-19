@@ -2,6 +2,22 @@ import { garamond } from "@/constants/fonts";
 import Link from "next/link";
 import "./StoriesListing.css";
 
+// Human-readable category labels. Includes backward-compat entries for the
+// old story enum values ('portrait'/'event'/'nature') so legacy data still
+// renders correctly.
+const CAT_LABELS = {
+  wedding: "Wedding",
+  portraits: "Portraits",
+  events: "Events",
+  landscape: "Landscape",
+  documentary: "Documentary",
+  strangers: "Strangers",
+  portrait: "Portraits", // backward compat for old data
+  event: "Events", // backward compat
+  nature: "Landscape", // backward compat
+  other: "",
+};
+
 // The stories list API returns createdAt, so dates render; this still
 // guards against missing/invalid values for older payloads.
 const fmtDate = (d) => {
@@ -74,8 +90,10 @@ const StoriesListing = ({ items = [] }) => {
               )}
             </div>
             <div className="storyCardBody">
-              {item.category && (
-                <span className="storyCardCat">{item.category}</span>
+              {CAT_LABELS[item.category] && (
+                <span className="storyCardCat">
+                  {CAT_LABELS[item.category]}
+                </span>
               )}
               <h3 className={`storyCardTitle ${garamond.className}`}>
                 {item.title}

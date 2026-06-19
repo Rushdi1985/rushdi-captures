@@ -8,12 +8,19 @@ import Lightbox from "yet-another-react-lightbox";
 import "yet-another-react-lightbox/styles.css";
 import "./SinglePortfolioHero.css";
 
+// Human-readable category labels. Includes backward-compat entries for the
+// old story enum values ('portrait'/'event'/'nature') so legacy data still
+// renders correctly.
 const CAT_LABELS = {
   wedding: "Wedding",
-  portrait: "Portrait",
-  event: "Event",
+  portraits: "Portraits",
+  events: "Events",
+  landscape: "Landscape",
   documentary: "Documentary",
-  nature: "Nature",
+  strangers: "Strangers",
+  portrait: "Portraits", // backward compat for old data
+  event: "Events", // backward compat
+  nature: "Landscape", // backward compat
   other: "Story",
 };
 
@@ -267,8 +274,10 @@ const SinglePortfolioHero = ({ data, nextStory, moreStories }) => {
                   )}
                 </div>
                 <div className="storyMoreCardBody">
-                  {s.category && (
-                    <span className="storyMoreCardCat">{s.category}</span>
+                  {CAT_LABELS[s.category] && (
+                    <span className="storyMoreCardCat">
+                      {CAT_LABELS[s.category]}
+                    </span>
                   )}
                   <h4 className={`storyMoreCardTitle ${garamond.className}`}>
                     {s.title}

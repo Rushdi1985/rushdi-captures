@@ -1,6 +1,8 @@
 "use client";
 
 import AdminSectionHeader from "@/components/Dashboard/Layout/AdminSectionHeader";
+import { DropZone } from "@/components/Shared/DropZone/DropZone";
+import cloudinaryUpload from "@/components/Shared/ImageUpload/ImageUpload";
 import { postGallery } from "@/service/storiesData";
 import {
   Box,
@@ -15,6 +17,7 @@ import {
   Stack,
   Switch,
   TextField,
+  Typography,
 } from "@mui/material";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -25,12 +28,12 @@ import "./AddPortfolio.css";
 const AddPortfolioPage = () => {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const [coverFiles, setCoverFiles] = useState([]);
   const [values, setValues] = useState({
     title: "",
     description: "",
     featured: false,
     category: "other",
-    coverImage: "",
   });
 
   const handleChange = (key) => (event) => {
@@ -48,7 +51,16 @@ const AddPortfolioPage = () => {
 
     try {
       setLoading(true);
-      const result = await postGallery(values);
+
+      let coverImage = "";
+      if (coverFiles.length) {
+        const uploaded = await cloudinaryUpload(coverFiles);
+        if (uploaded?.[0]) {
+          coverImage = uploaded[0];
+        }
+      }
+
+      const result = await postGallery({ ...values, coverImage });
 
       if (!result?.success) {
         throw new Error(result?.error || "Unable to create the gallery");
@@ -122,13 +134,19 @@ const AddPortfolioPage = () => {
             </Select>
           </FormControl>
           {/* Cover Image */}
-          <TextField
-            fullWidth
-            label="Cover Image URL (optional)"
-            value={values.coverImage || ""}
-            onChange={handleChange("coverImage")}
-            helperText="Paste a Cloudinary URL. Leave blank to auto-use the featured album image."
-          />
+          <Box>
+            <Typography variant="subtitle2" sx={{ mb: 0.5, color: "#374151" }}>
+              Cover Image
+            </Typography>
+            <Typography
+              variant="caption"
+              sx={{ display: "block", color: "#6B7280", mb: 1.5 }}
+            >
+              This image appears on the portfolio listing page. Leave blank to
+              auto-use the featured album photo.
+            </Typography>
+            <DropZone onFileUpload={setCoverFiles} multiple={false} />
+          </Box>
           <Box>
             <FormControlLabel
               control={

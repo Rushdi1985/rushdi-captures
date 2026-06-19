@@ -55,11 +55,12 @@ const storiesSchema = new mongoose.Schema(
     category: {
       type: String,
       enum: [
-        "wedding",
-        "portrait",
-        "event",
+        "portraits",
+        "events",
+        "landscape",
         "documentary",
-        "nature",
+        "wedding",
+        "strangers",
         "other",
       ],
       default: "other",
