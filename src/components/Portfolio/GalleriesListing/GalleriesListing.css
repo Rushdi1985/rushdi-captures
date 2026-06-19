@@ -316,13 +316,34 @@
   color: var(--rc-muted);
 }
 
+/* ---- TABLET ---- */
+@media (max-width: 1024px) {
+  .catGrid {
+    grid-template-columns: 1fr 1fr;
+    grid-auto-rows: 220px;
+  }
+
+  .catCardHero {
+    grid-row: auto;
+    grid-column: auto;
+  }
+
+  .catCardHero .catName {
+    font-size: 28px;
+  }
+
+  .gl__galGrid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
 /* ---- MOBILE ---- */
 @media (max-width: 768px) {
   .gl__header {
     flex-direction: column;
     align-items: flex-start;
-    padding: 44px 24px 28px;
-    gap: 20px;
+    padding: 34px 21px 0;
+    gap: 13px;
   }
 
   .gl__title {
@@ -340,8 +361,8 @@
   }
 
   .catCardHero {
-    grid-row: span 1;
-    grid-column: span 2;
+    grid-row: auto;
+    grid-column: auto;
   }
 
   .catCardHero .catName {
@@ -349,12 +370,19 @@
   }
 
   .gl__tabs {
-    padding: 0 24px;
-    gap: 20px;
+    padding: 0 21px;
+    gap: 21px;
+    -webkit-overflow-scrolling: touch;
+    white-space: nowrap;
+    scrollbar-width: none;
+  }
+
+  .gl__tabs::-webkit-scrollbar {
+    display: none;
   }
 
   .backLink {
-    padding: 14px 24px;
+    padding: 13px 21px;
   }
 
   .gl__galGrid {
@@ -366,14 +394,14 @@
   }
 
   .gl__empty {
-    padding: 60px 24px;
+    padding: 60px 21px;
   }
 }
 
 @media (max-width: 480px) {
   .catGrid {
     grid-template-columns: 1fr;
-    grid-auto-rows: 220px;
+    grid-auto-rows: 200px;
   }
 
   .catCardHero {

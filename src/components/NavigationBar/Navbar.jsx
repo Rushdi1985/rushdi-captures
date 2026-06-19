@@ -5,7 +5,6 @@ import { motion } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { BiMenu, BiX } from "react-icons/bi";
 import "./Navbar.css";
 
 const navigationLinks = [
@@ -38,6 +37,14 @@ const Navbar = () => {
     };
     window.addEventListener("click", handleClickOutside);
     return () => window.removeEventListener("click", handleClickOutside);
+  }, []);
+
+  useEffect(() => {
+    const handleEscape = (event) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+    window.addEventListener("keydown", handleEscape);
+    return () => window.removeEventListener("keydown", handleEscape);
   }, []);
 
   const isActive = (href) =>
@@ -80,11 +87,14 @@ const Navbar = () => {
 
       <button
         type="button"
-        className="nav__toggle"
+        className={`hamburger ${menuOpen ? "hamburgerOpen" : ""}`}
         aria-label="Toggle menu"
+        aria-expanded={menuOpen}
         onClick={() => setMenuOpen((prev) => !prev)}
       >
-        {menuOpen ? <BiX size={26} /> : <BiMenu size={26} />}
+        <span></span>
+        <span></span>
+        <span></span>
       </button>
     </nav>
   );

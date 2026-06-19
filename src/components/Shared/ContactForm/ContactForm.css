@@ -195,18 +195,25 @@ a.contact__info-val:hover {
   font-style: italic;
 }
 
-@media only screen and (max-width: 900px) {
+@media only screen and (max-width: 768px) {
   .contact__hero {
-    padding: 64px 28px;
+    padding: 55px 21px;
   }
   .contact__hero-title {
-    font-size: 44px;
+    font-size: 42px;
   }
   .contact__main {
-    padding: 64px 28px;
+    padding: 34px 21px;
   }
   .contact__grid {
     grid-template-columns: 1fr;
-    gap: 48px;
+    gap: 0;
+  }
+  .contact__info {
+    padding-bottom: 34px;
+    border-bottom: 1px solid var(--rc-border);
+  }
+  .contact__form {
+    padding-top: 34px;
   }
 }

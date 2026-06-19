@@ -159,14 +159,25 @@
 }
 
 /* Mobile */
-@media (max-width: 600px) {
+@media (max-width: 768px) {
   .sHero {
-    padding: 89px 24px 44px;
-  }
-  .sGallery {
-    columns: 1;
+    padding: 55px 21px 34px;
   }
   .sTitle {
     font-size: 55px;
+  }
+  .sSubtitle {
+    font-size: 13px;
+    margin-top: 21px;
+  }
+  .sBack {
+    font-size: 8px;
+    left: 21px;
+  }
+}
+
+@media (max-width: 600px) {
+  .sGallery {
+    columns: 1;
   }
 }

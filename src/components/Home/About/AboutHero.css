@@ -201,27 +201,53 @@
   .about__hero-title {
     font-size: 56px;
   }
-
-  .about__bio {
-    grid-template-columns: 1fr;
-    padding: 64px 28px;
-    gap: 32px;
-  }
-
-  .about__bio-photo {
-    height: 360px;
-  }
-
-  .about__bio-content {
-    padding-left: 0;
-  }
 }
 
 @media (max-width: 768px) {
+  .about__hero-content {
+    padding: 0 21px;
+  }
+
+  .about__hero-title {
+    font-size: 44px;
+  }
+
+  .about__bio {
+    grid-template-columns: 1fr;
+    padding: 0;
+    gap: 0;
+  }
+
+  .about__bio-photo {
+    height: 320px;
+    order: 1;
+  }
+
+  .about__bio-content {
+    order: 2;
+    padding: 34px 21px;
+  }
+
   .aboutProcess {
     padding: 34px 21px;
   }
+
   .aboutProcessSteps {
     grid-template-columns: 1fr;
+    gap: 21px;
+  }
+}
+
+@media (max-width: 480px) {
+  .about__hero-title {
+    font-size: 38px;
+  }
+
+  .about__bio-stats {
+    gap: 16px;
+  }
+
+  .about__bio-stat-num {
+    font-size: 28px;
   }
 }

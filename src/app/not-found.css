@@ -59,3 +59,15 @@
 .nfSecondary:hover {
   opacity: 0.7;
 }
+
+@media (max-width: 768px) {
+  .nf {
+    padding: 34px 21px;
+  }
+  .nfTitle {
+    font-size: 38px;
+  }
+  .nfLinks {
+    gap: 8px;
+  }
+}

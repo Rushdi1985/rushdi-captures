@@ -91,19 +91,41 @@
   color: rgba(255, 255, 255, 0.6);
 }
 
+@media only screen and (max-width: 1024px) {
+  .footer__grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
 @media only screen and (max-width: 768px) {
   .footer {
-    padding: 40px 28px 24px;
+    padding: 40px 21px 24px;
   }
 
   .footer__grid {
     grid-template-columns: 1fr 1fr;
-    gap: 28px;
+    gap: 24px;
   }
 
   .footer__bottom {
     flex-direction: column;
     gap: 16px;
     align-items: flex-start;
+  }
+}
+
+@media only screen and (max-width: 480px) {
+  .footer__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .footer__col {
+    padding-bottom: 21px;
+  }
+
+  .footer__bottom {
+    align-items: center;
+    text-align: center;
+    gap: 13px;
   }
 }

@@ -159,12 +159,32 @@
 }
 
 @media only screen and (max-width: 768px) {
+  .banner__section {
+    min-height: 70vh;
+  }
+
   .banner__content {
-    padding: 0 28px;
+    padding: 0 21px;
+  }
+
+  .banner__eyebrow {
+    font-size: 9px;
+    margin-bottom: 20px;
   }
 
   .banner__title {
-    font-size: 60px;
+    font-size: 48px;
+  }
+
+  .banner__tagline {
+    font-size: 12px;
+    max-width: 100%;
+  }
+
+  .banner__cta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 13px;
   }
 
   .banner__overlay {
@@ -174,5 +194,15 @@
       rgba(234, 228, 219, 0.72) 50%,
       rgba(234, 228, 219, 0.35) 100%
     );
+  }
+}
+
+@media only screen and (max-width: 480px) {
+  .banner__section {
+    min-height: 60vh;
+  }
+
+  .banner__title {
+    font-size: 38px;
   }
 }

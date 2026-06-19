@@ -276,7 +276,7 @@
   .sl__header {
     flex-direction: column;
     align-items: flex-start;
-    padding: 44px 24px 0;
+    padding: 44px 21px 0;
     gap: 20px;
   }
 
@@ -288,17 +288,33 @@
     text-align: left;
     max-width: 100%;
   }
+
+  .featuredCard {
+    min-height: 280px;
+  }
+
+  .featuredBody {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 13px;
+    padding: 21px;
+  }
+
+  .featuredTitle {
+    font-size: 28px;
+  }
+
+  .featuredRight {
+    text-align: left;
+  }
+
+  .storyCardBody {
+    padding: 16px 16px 21px;
+  }
 }
 
 @media (max-width: 600px) {
   .storyMasonry {
     columns: 1;
-  }
-  .featuredBody {
-    flex-direction: column;
-    gap: 13px;
-  }
-  .featuredRight {
-    text-align: left;
   }
 }

@@ -318,10 +318,10 @@
 
 @media (max-width: 768px) {
   .sgal__headerContent {
-    padding: 28px 24px;
+    padding: 28px 21px;
     flex-direction: column;
     align-items: flex-start;
-    gap: 18px;
+    gap: 13px;
   }
 
   .sgal__headerRight {
@@ -332,23 +332,22 @@
   }
 
   .sgal__title {
-    font-size: 40px;
+    font-size: 36px;
   }
 
   .sgal__statsBar {
-    padding: 14px 24px;
-    gap: 18px;
+    padding: 12px 21px;
+    gap: 16px;
     flex-wrap: wrap;
   }
 
   .sgal__barDescWrap {
     flex-basis: 100%;
+    width: 100%;
     padding-left: 0;
     border-left: none;
-  }
-
-  .sgal__nav {
-    padding: 18px 24px;
+    border-top: 1px solid var(--rc-border);
+    padding-top: 13px;
   }
 }
 
@@ -361,15 +360,19 @@
     flex-direction: column;
     gap: 13px;
   }
+
+  .sgal__nav {
+    padding: 16px 21px;
+  }
+
+  .sgal__navCenter {
+    display: none;
+  }
 }
 
 @media (max-width: 500px) {
   .masonryGrid {
     columns: 1;
     padding: 2px 0 0;
-  }
-
-  .sgal__navCenter {
-    display: none;
   }
 }
