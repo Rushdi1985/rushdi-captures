@@ -25,10 +25,15 @@ const galleryHref = (item) => {
   return null;
 };
 
-const GalleriesListing = ({ items = [], activeCategory = null }) => {
-  // Derive unique categories from actual gallery data
+const GalleriesListing = ({
+  items = [],
+  allGalleries = items,
+  activeCategory = null,
+}) => {
+  // Derive unique categories from the full gallery set (not just the filtered
+  // `items`) so the tabs + overview always reflect every category in the DB.
   const categoryMap = {};
-  items.forEach((gallery) => {
+  allGalleries.forEach((gallery) => {
     const cat = gallery.category;
     if (!cat || cat === "other") return;
     if (!categoryMap[cat]) {

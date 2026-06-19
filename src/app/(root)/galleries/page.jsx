@@ -13,14 +13,22 @@ export const metadata = {
 const GalleryPage = async ({ searchParams }) => {
   const category = searchParams?.category || null;
 
-  // When a category is active, list only its galleries; otherwise pull a
-  // wider set so the overview tiles can each find a matching cover image.
-  const fetchData = await getGalleries(category, 1, 60);
-  const { data } = fetchData;
+  // Always pull the full set so the filter tabs + overview tiles can see every
+  // category in the DB; the displayed grid is then narrowed to the active one.
+  const fetchData = await getGalleries(null, 1, 60);
+  const all = fetchData?.data || [];
+
+  const items = category
+    ? all.filter((g) => g?.category === category)
+    : all;
 
   return (
     <>
-      <GalleriesListing items={data || []} activeCategory={category} />
+      <GalleriesListing
+        items={items}
+        allGalleries={all}
+        activeCategory={category}
+      />
       <HomeContact />
     </>
   );
