@@ -38,7 +38,7 @@ export async function POST(request) {
     const token = await new SignJWT(tokenData)
       .setProtectedHeader({ alg })
       .setIssuedAt()
-      .setExpirationTime("2h")
+      .setExpirationTime("7d")
       .sign(secret);
     const response = NextResponse.json(
       {
@@ -47,19 +47,19 @@ export async function POST(request) {
       },
       { status: 202 }
     );
-    response.cookies.set({
-      name: "token",
-      value: `${token}`,
-      duration: "2h",
-      // httpOnly: true,
-      // secure: true,
+    response.cookies.set("token", token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
+      maxAge: 60 * 60 * 24 * 7, // 7 days in seconds
+      path: "/",
     });
     return response;
   } catch (error) {
-    console.log({error});
+    console.log({ error });
     return NextResponse.json(
-      { error: error.message },
-      { status: 500 }
-    ).redirect("/login");
+      { message: "Invalid email or password" },
+      { status: 401 }
+    );
   }
 }

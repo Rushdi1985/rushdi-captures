@@ -1,3 +1,4 @@
+import AuthUser from "@/libs/authUser";
 import { connectToDb } from "@/libs/connectToDb";
 import User from "@/models/User";
 
@@ -7,6 +8,15 @@ import { NextResponse } from "next/server";
 export async function POST(request) {
   try {
     await connectToDb();
+
+    const currentUser = await AuthUser(request);
+    if (!currentUser?.payload?.email) {
+      return NextResponse.json(
+        { message: "You must be signed in to create an account." },
+        { status: 401 }
+      );
+    }
+
     const reqBody = await request.json();
     const { username, email, password } = reqBody;
 
@@ -33,11 +43,18 @@ export async function POST(request) {
 
     const savedUser = await newUser.save();
 
-    return NextResponse.json({
-      message: "User created successfully",
-      success: true,
-      data: savedUser,
-    });
+    return NextResponse.json(
+      {
+        success: true,
+        message: "Account created successfully.",
+        user: {
+          _id: savedUser._id,
+          username: savedUser.username,
+          email: savedUser.email,
+        },
+      },
+      { status: 201 }
+    );
   } catch (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }

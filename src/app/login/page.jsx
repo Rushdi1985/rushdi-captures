@@ -1,88 +1,101 @@
-"use client";
-// import Button from "@/components/Shared/Button/Button";
-import Input from "@/components/Shared/ContactForm/Input";
-import OptimizeImage from "@/components/Shared/OptimizeImage/OptimizeImage";
-import Title from "@/components/Shared/Title/Title";
-import { Button } from "@mui/material";
-import { useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
-import toast from "react-hot-toast";
-import "./login.css";
-const LoginPage = () => {
-  const { replace } = useRouter();
-  const search = useSearchParams();
-  const from = search.get("redirectUrl") || "/dashboard";
+'use client';
+
+import { useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import Link from 'next/link';
+import './auth.css';
+
+export default function LoginPage() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const redirectUrl = searchParams.get('redirectUrl') || '/dashboard';
+
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const handleLogin = async (e) => {
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const { email, password } = e.target;
+    setError('');
+    setLoading(true);
+
     try {
-      setLoading(true);
-      const res = await fetch("/api/auth/login", {
-        method: "POST",
-        body: JSON.stringify({
-          email: email.value,
-          password: password.value,
-        }),
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
       });
-      if (res.status === 202) {
-        toast.success("Logged in successfully");
-        replace(from);
+
+      if (res.status === 202 || res.ok) {
+        router.replace(redirectUrl);
       } else {
-        const data = await res.json();
-        toast.error(data.error || "Something went wrong");
+        const data = await res.json().catch(() => ({}));
+        setError(data.message || 'Invalid email or password.');
       }
-    } catch (error) {
-      toast.error(error.message || "Something went wrong");
+    } catch {
+      setError('Connection error. Please try again.');
     } finally {
       setLoading(false);
     }
   };
-  return (
-    <section className="login__section__container">
-      <div className="login__container">
-        <OptimizeImage
-          src="/assets/login.png"
-          sizes="(min-width: 1880px) 700px, calc(36.05vw + 30px)"
-          relativeClass={"login__image"}
-        />
-        <form onSubmit={handleLogin} className="contact__form">
-          <Title text={"Admin Login"} />
-          <Input
-            type={"email"}
-            placeholder={"Email"}
-            required
-            name={"email"}
-            // onChange={handleValue}
-            // value={formValue.email}
-          />
-          <Input
-            type={"password"}
-            placeholder={"Password"}
-            required
-            name={"password"}
-            // onChange={handleValue}
-            // value={formValue.password}
-          />
-          <Button
-            disabled={loading}
-            type="submit"
-            variant="contained"
-            color="success"
-            size="large"
-          >
-            {loading ? "Login..." : "Login"}
-          </Button>
-          {/* <Button
-            type="submit"
-            text={"Login"}
-            className={"login__btn"}
-            required
-          /> */}
-        </form>
-      </div>
-    </section>
-  );
-};
 
-export default LoginPage;
+  return (
+    <div className="authPage">
+      <div className="authCard">
+        <div className="authLogo">
+          <span className="authLogoName">Rushdi Ashique</span>
+          <span className="authLogoSub">Admin Portal</span>
+        </div>
+
+        <span className="authHeading">Sign in to continue</span>
+
+        <form onSubmit={handleSubmit}>
+          {error && <div className="authError">{error}</div>}
+
+          <div className="authField">
+            <label className="authFieldLabel" htmlFor="email">
+              Email
+            </label>
+            <input
+              id="email"
+              type="email"
+              className="authInput"
+              placeholder="rushdi@example.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              autoComplete="email"
+            />
+          </div>
+
+          <div className="authField">
+            <label className="authFieldLabel" htmlFor="password">
+              Password
+            </label>
+            <input
+              id="password"
+              type="password"
+              className="authInput"
+              placeholder="••••••••"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              autoComplete="current-password"
+            />
+          </div>
+
+          <button type="submit" className="authBtn" disabled={loading}>
+            {loading ? 'Signing in...' : 'Sign In'}
+          </button>
+        </form>
+
+        <div className="authLinkRow">
+          <Link href="/forgot-password" className="authLink">
+            Forgot password?
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}

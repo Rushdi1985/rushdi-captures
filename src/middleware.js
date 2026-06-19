@@ -3,8 +3,6 @@ import { NextResponse } from "next/server";
 
 export async function middleware(request) {
   const path = request.nextUrl.pathname;
- 
-  const isPublicPath = path === "/login";
 
   try {
     const token = request.cookies.get("token")?.value || "";

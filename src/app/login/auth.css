@@ -1,0 +1,192 @@
+/* Full page */
+.authPage {
+  min-height: 100vh;
+  background: #111010;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 21px;
+}
+
+/* Card */
+.authCard {
+  background: #EAE4DB;
+  width: 100%;
+  max-width: 380px;
+  padding: 48px 40px;
+}
+
+/* Logo block */
+.authLogo {
+  text-align: center;
+  padding-bottom: 34px;
+  margin-bottom: 34px;
+  border-bottom: 1px solid rgba(32, 26, 18, 0.12);
+}
+.authLogoName {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 26px;
+  font-weight: 300;
+  color: #201C16;
+  letter-spacing: 0.08em;
+  display: block;
+}
+.authLogoSub {
+  font-size: 8px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: #9E7A42;
+  margin-top: 6px;
+  display: block;
+}
+
+/* Form heading */
+.authHeading {
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(32, 26, 18, 0.45);
+  font-weight: 500;
+  display: block;
+  margin-bottom: 28px;
+}
+
+/* Info note (grey box) */
+.authNote {
+  font-size: 12px;
+  color: rgba(32, 26, 18, 0.5);
+  padding: 13px;
+  background: #DDD5CA;
+  line-height: 1.75;
+  margin-bottom: 24px;
+}
+
+/* Field */
+.authField {
+  margin-bottom: 24px;
+}
+.authFieldLabel {
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #9E7A42;
+  font-weight: 600;
+  display: block;
+  margin-bottom: 8px;
+}
+.authInput {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(32, 26, 18, 0.15);
+  padding: 8px 0;
+  font-size: 14px;
+  color: #201C16;
+  outline: none;
+  font-family: inherit;
+  transition: border-color 0.2s ease;
+}
+.authInput:focus {
+  border-bottom-color: #9E7A42;
+}
+.authInput::placeholder {
+  color: rgba(32, 26, 18, 0.32);
+  font-size: 13px;
+}
+
+/* Submit button */
+.authBtn {
+  width: 100%;
+  padding: 13px;
+  background: #24201A;
+  color: #EAE4DB;
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 500;
+  transition: background 0.2s ease;
+  margin-top: 8px;
+}
+.authBtn:hover:not(:disabled) {
+  background: #2C2318;
+}
+.authBtn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Error */
+.authError {
+  font-size: 12px;
+  color: #a93226;
+  padding: 10px 13px;
+  background: rgba(169, 50, 38, 0.08);
+  margin-bottom: 16px;
+  line-height: 1.6;
+}
+
+/* Links */
+.authLinkRow {
+  text-align: center;
+  margin-top: 21px;
+}
+.authLink {
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #9E7A42;
+  text-decoration: none;
+}
+.authLink:hover {
+  opacity: 0.7;
+}
+
+.authBack {
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(32, 26, 18, 0.38);
+  text-decoration: none;
+  display: inline-block;
+  margin-bottom: 24px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  padding: 0;
+}
+
+/* Success state */
+.authSuccess {
+  text-align: center;
+}
+.authSuccessIcon {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 42px;
+  color: #9E7A42;
+  display: block;
+  margin-bottom: 13px;
+  line-height: 1;
+}
+.authSuccessTitle {
+  font-size: 15px;
+  color: #201C16;
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+.authSuccessText {
+  font-size: 12px;
+  color: rgba(32, 26, 18, 0.5);
+  line-height: 1.75;
+  margin-bottom: 21px;
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+  .authCard {
+    padding: 34px 21px;
+  }
+}
