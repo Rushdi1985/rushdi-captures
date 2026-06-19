@@ -1,14 +1,8 @@
 import { garamond } from "@/constants/fonts";
-import Image from "next/image";
 import Link from "next/link";
 import "./StoriesListing.css";
 
-const getImage = (item) =>
-  item?.image || item?.featured1 || "/assets/photographer-5.jpg";
-
-const getDesc = (item) => item?.description || item?.description1 || "";
-
-// The stories list API now returns createdAt, so dates render; this still
+// The stories list API returns createdAt, so dates render; this still
 // guards against missing/invalid values for older payloads.
 const fmtDate = (d) => {
   if (!d) return null;
@@ -19,9 +13,6 @@ const fmtDate = (d) => {
 
 const StoriesListing = ({ items = [] }) => {
   const featured = items?.[0];
-  const rest = items?.slice(1) || [];
-
-  const featuredDate = fmtDate(featured?.createdAt);
 
   return (
     <div className="sl">
@@ -41,70 +32,72 @@ const StoriesListing = ({ items = [] }) => {
         </p>
       </header>
 
-      {/* SECTION B — FEATURED STORY */}
+      {/* SECTION B — FEATURED STORY (items[0]) */}
       {featured && (
-        <Link href={`/stories/${featured?.slug}`} className="sl__featured">
-          <Image
-            src={getImage(featured)}
-            alt={featured?.title || ""}
-            fill
-            priority
-            sizes="100vw"
-            style={{ objectFit: "cover" }}
-          />
-          <div className="sl__featOverlay" />
-          <div className="sl__featContent">
-            <span className="sl__featBadge">Featured</span>
-            <h2 className={`sl__featTitle ${garamond.className}`}>
-              {featured?.title}
-            </h2>
-            <p className="sl__featDesc">{getDesc(featured).slice(0, 140)}…</p>
-          </div>
-          <div className="sl__featMeta">
-            {featuredDate && (
-              <span className="sl__featDate">{featuredDate}</span>
-            )}
-            <span className="sl__featLink">Read Story →</span>
+        <Link href={`/stories/${featured?.slug}`} className="featuredCard">
+          {featured?.featured1 && (
+            <img src={featured.featured1} alt="" className="featuredImg" />
+          )}
+          <div className="featuredGrad" />
+          <div className="featuredBody">
+            <div className="featuredLeft">
+              <span className="featuredBadge">Featured</span>
+              <h2 className={`featuredTitle ${garamond.className}`}>
+                {featured?.title}
+              </h2>
+            </div>
+            <div className="featuredRight">
+              {fmtDate(featured?.createdAt) && (
+                <span className="featuredDate">
+                  {fmtDate(featured?.createdAt)}
+                </span>
+              )}
+              <span className="featuredRead">Read Story →</span>
+            </div>
           </div>
         </Link>
       )}
 
-      {/* SECTION C — STORY GRID */}
-      {rest.length > 0 && (
-        <section className="sl__grid">
-          {rest.map((item, i) => {
-            const date = fmtDate(item?.createdAt);
-            return (
-              <Link
-                key={item?._id || i}
-                href={`/stories/${item?.slug}`}
-                className={`sl__card ${i % 2 !== 0 ? "sl__cardFlipped" : ""}`}
-              >
-                <div className="sl__cardImg">
-                  <Image
-                    src={getImage(item)}
-                    alt={item?.title || ""}
-                    fill
-                    sizes="(max-width: 768px) 100vw, 200px"
-                    style={{ objectFit: "cover" }}
-                  />
-                </div>
-                <div className="sl__cardBody">
-                  <div>
-                    {date && <span className="sl__cardDate">{date}</span>}
-                    <h3 className={`sl__cardTitle ${garamond.className}`}>
-                      {item?.title}
-                    </h3>
-                    <p className="sl__cardExcerpt">
-                      {getDesc(item).slice(0, 110)}…
-                    </p>
-                  </div>
-                  <span className="sl__cardRead">Read Story →</span>
-                </div>
-              </Link>
-            );
-          })}
-        </section>
+      {/* SECTION C — MASONRY GRID (items[1] onwards) */}
+      <div className="storyMasonry">
+        {items.slice(1).map((item, i) => (
+          <Link
+            key={item._id || i}
+            href={`/stories/${item.slug}`}
+            className="storyCard"
+          >
+            <div className="storyCardImg">
+              {item.featured1 ? (
+                <img src={item.featured1} alt={item.title} loading="lazy" />
+              ) : (
+                <div className="storyCardPlaceholder" />
+              )}
+            </div>
+            <div className="storyCardBody">
+              {item.category && (
+                <span className="storyCardCat">{item.category}</span>
+              )}
+              <h3 className={`storyCardTitle ${garamond.className}`}>
+                {item.title}
+              </h3>
+              {item.description1 && (
+                <p className="storyCardExcerpt">
+                  {item.description1.slice(0, 130)}
+                  {item.description1.length > 130 ? "..." : ""}
+                </p>
+              )}
+              <span className="storyCardRead">Read Story →</span>
+              {fmtDate(item.createdAt) && (
+                <span className="storyCardDate">{fmtDate(item.createdAt)}</span>
+              )}
+            </div>
+          </Link>
+        ))}
+      </div>
+
+      {/* Show message if only one story exists */}
+      {items.length <= 1 && (
+        <div className="storiesEmpty">More stories coming soon.</div>
       )}
     </div>
   );

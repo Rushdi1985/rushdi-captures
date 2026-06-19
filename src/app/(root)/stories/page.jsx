@@ -10,7 +10,7 @@ export const metadata = {
 };
 
 const StoriesPage = async () => {
-  const fetchData = await getStories();
+  const fetchData = await getStories(1, 50);
   const { data } = fetchData;
 
   return <StoriesListing items={data || []} />;
