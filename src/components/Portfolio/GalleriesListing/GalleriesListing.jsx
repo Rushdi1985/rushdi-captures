@@ -1,56 +1,18 @@
 import { garamond } from "@/constants/fonts";
-import Image from "next/image";
 import Link from "next/link";
 import "./GalleriesListing.css";
 
-// Category filter tabs shown above the content on /galleries.
-const CATEGORIES = [
-  { value: null, label: "All Work" },
-  { value: "portraits", label: "Portraits & Families" },
-  { value: "events", label: "Events & Concert" },
-  { value: "landscape", label: "Nature & Landscape" },
-  { value: "documentary", label: "Documentary" },
-  { value: "wedding", label: "Wedding" },
-  { value: "strangers", label: "Strangers" },
-];
-
-// The 4-tile asymmetric overview shown when no category filter is active.
-// Each tile links to a real category filter and borrows the cover image of
-// a gallery in that category when one exists.
-const OVERVIEW = [
-  {
-    num: "01",
-    name: "Portraits &",
-    em: "Families",
-    category: "portraits",
-    fallback: "#2C2318",
-    className: "catCard1",
-  },
-  {
-    num: "02",
-    name: "Events &",
-    em: "Concert",
-    category: "events",
-    fallback: "#24201A",
-    className: "catCard2",
-  },
-  {
-    num: "03",
-    name: "Nature &",
-    em: "Landscape",
-    category: "landscape",
-    fallback: "#2C2318",
-    className: "catCard3",
-  },
-  {
-    num: "04",
-    name: "Documentary",
-    em: "& Stories",
-    category: "documentary",
-    fallback: "#1C1510",
-    className: "catCard4",
-  },
-];
+// Human-readable labels for each category value. Any category present in the
+// gallery data but missing here falls back to showing its raw value.
+const LABELS = {
+  portraits: { main: "Portraits &", italic: "Families" },
+  events: { main: "Events &", italic: "Concert" },
+  landscape: { main: "Nature &", italic: "Landscape" },
+  documentary: { main: "Documentary", italic: "& Stories" },
+  wedding: { main: "Wedding", italic: "Celebrations" },
+  strangers: { main: "Strangers", italic: "Portraits" },
+  other: { main: "Other", italic: "Work" },
+};
 
 // Decide where a gallery card should point based on how many albums it has:
 //   1 album  → straight to the photos
@@ -64,6 +26,42 @@ const galleryHref = (item) => {
 };
 
 const GalleriesListing = ({ items = [], activeCategory = null }) => {
+  // Derive unique categories from actual gallery data
+  const categoryMap = {};
+  items.forEach((gallery) => {
+    const cat = gallery.category;
+    if (!cat || cat === "other") return;
+    if (!categoryMap[cat]) {
+      categoryMap[cat] = {
+        value: cat,
+        image: gallery.coverImage || gallery.image || null,
+        count: 0,
+      };
+    }
+    categoryMap[cat].count += 1;
+    // Use the first gallery with an image as the tile background
+    if (!categoryMap[cat].image && (gallery.coverImage || gallery.image)) {
+      categoryMap[cat].image = gallery.coverImage || gallery.image;
+    }
+  });
+
+  // Sort by count descending (most populated category gets hero spot)
+  const categoryTiles = Object.values(categoryMap).sort(
+    (a, b) => b.count - a.count
+  );
+
+  // Filter tabs derive from the same data, so a new category in the DB shows
+  // up in both the tabs and the overview grid with zero code changes.
+  const filterTabs = [
+    { value: null, label: "All Work" },
+    ...categoryTiles.map((cat) => ({
+      value: cat.value,
+      label: LABELS[cat.value]
+        ? `${LABELS[cat.value].main} ${LABELS[cat.value].italic}`.trim()
+        : cat.value,
+    })),
+  ];
+
   return (
     <div className="gl">
       {/* SECTION A — PAGE HEADER */}
@@ -84,7 +82,7 @@ const GalleriesListing = ({ items = [], activeCategory = null }) => {
 
       {/* SECTION B — CATEGORY FILTER TABS */}
       <nav className="gl__tabs">
-        {CATEGORIES.map((cat) => {
+        {filterTabs.map((cat) => {
           const isActive = cat.value === activeCategory;
           const href = cat.value
             ? `/galleries?category=${cat.value}`
@@ -103,41 +101,42 @@ const GalleriesListing = ({ items = [], activeCategory = null }) => {
 
       {/* SECTION C — CONTENT */}
       {!activeCategory ? (
-        // Overview: asymmetric category grid
-        <section className="gl__grid">
-          {OVERVIEW.map((cat) => {
-            const match = items.find((g) => g?.category === cat.category);
-            const bg = match?.coverImage || null;
-
+        // Overview: dynamic category grid derived from gallery data
+        <section className="catGrid">
+          {categoryTiles.map((cat, i) => {
+            const label = LABELS[cat.value] || { main: cat.value, italic: "" };
             return (
               <Link
-                key={cat.num}
-                href={`/galleries?category=${cat.category}`}
-                className={`catCard ${cat.className}`}
-                style={{ backgroundColor: cat.fallback }}
+                key={cat.value}
+                href={`/galleries?category=${cat.value}`}
+                className={`catCard ${i === 0 ? "catCardHero" : ""}`}
               >
-                {bg && (
-                  <Image
-                    src={bg}
-                    alt={`${cat.name} ${cat.em} category`}
-                    fill
-                    sizes="(max-width: 768px) 100vw, 50vw"
-                    style={{ objectFit: "cover" }}
-                  />
+                {cat.image && (
+                  <img src={cat.image} alt="" className="catImg" />
                 )}
                 <div className="catOverlay" />
                 <div className="catArrow">→</div>
                 <div className="catContent">
-                  <span className="catNum">{cat.num}</span>
+                  <span className="catNum">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
                   <h2 className={`catName ${garamond.className}`}>
-                    {cat.name}
-                    <em>{cat.em}</em>
+                    {label.main}
+                    {label.italic && <em>{label.italic}</em>}
                   </h2>
-                  <span className="catCount">View collection</span>
+                  <span className="catCount">
+                    {cat.count} {cat.count === 1 ? "gallery" : "galleries"}
+                  </span>
                 </div>
               </Link>
             );
           })}
+
+          {categoryTiles.length === 0 && (
+            <div className="emptyState">
+              No galleries yet. Add galleries in the admin to populate this page.
+            </div>
+          )}
         </section>
       ) : items.length === 0 ? (
         // Empty state
