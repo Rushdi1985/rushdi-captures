@@ -5,7 +5,7 @@ import {
   LuStar,
   LuImage,
   LuScroll,
-  LuInfo,
+  LuUser,
   LuMail,
   LuSettings,
 } from "react-icons/lu";
@@ -22,7 +22,7 @@ export const drawerData = [
     ],
   },
   {
-    title: "Homepage",
+    title: "Content",
     items: [
       {
         href: "/dashboard/hero",
@@ -35,9 +35,9 @@ export const drawerData = [
         icon: <LuSparkles size={20} />,
       },
       {
-        href: "/dashboard/reviews",
-        text: "Testimonials",
-        icon: <LuStar size={20} />,
+        href: "/dashboard/about",
+        text: "About",
+        icon: <LuUser size={20} />,
       },
     ],
   },
@@ -57,21 +57,26 @@ export const drawerData = [
     ],
   },
   {
-    title: "Company",
+    title: "Audience",
     items: [
-      {
-        href: "/dashboard/about",
-        text: "About",
-        icon: <LuInfo size={20} />,
-      },
       {
         href: "/dashboard/contacts",
         text: "Contacts",
         icon: <LuMail size={20} />,
       },
+    ],
+  },
+  {
+    title: "Settings",
+    items: [
+      {
+        href: "/dashboard/reviews",
+        text: "Testimonials",
+        icon: <LuStar size={20} />,
+      },
       {
         href: "/dashboard/settings",
-        text: "Settings",
+        text: "Site Settings",
         icon: <LuSettings size={20} />,
       },
     ],

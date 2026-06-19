@@ -1,10 +1,438 @@
+"use client";
+
+import {
+  Box,
+  Button,
+  Card,
+  Chip,
+  Grid,
+  Stack,
+  Table,
+  TableBody,
+  TableCell,
+  TableRow,
+  Typography,
+} from "@mui/material";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import {
+  LuCamera,
+  LuExternalLink,
+  LuImage,
+  LuMail,
+  LuPlus,
+  LuScroll,
+  LuSettings,
+} from "react-icons/lu";
 import "./DashboardHomePage.css";
 
+const timeOfDay = () => {
+  const hour = new Date().getHours();
+  if (hour < 12) return "morning";
+  if (hour < 18) return "afternoon";
+  return "evening";
+};
+
 const DashboardHomePage = () => {
+  const [stats, setStats] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetch("/api/admin/stats", {
+      headers: { "Content-Type": "application/json" },
+    })
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.success) setStats(d.data);
+      })
+      .catch(console.warn)
+      .finally(() => setLoading(false));
+  }, []);
+
+  const statCards = [
+    {
+      label: "Galleries",
+      value: stats?.galleries ?? "—",
+      icon: <LuImage />,
+      href: "/dashboard/galleries",
+      color: "#0f172a",
+    },
+    {
+      label: "Stories",
+      value: stats?.stories ?? "—",
+      icon: <LuScroll />,
+      href: "/dashboard/stories",
+      color: "#0f172a",
+    },
+    {
+      label: "Photographs",
+      value: stats?.photos ?? "—",
+      icon: <LuCamera />,
+      href: "/dashboard/galleries",
+      color: "#0f172a",
+    },
+    {
+      label: "Unread Messages",
+      value: stats?.unreadContacts ?? "—",
+      icon: <LuMail />,
+      href: "/dashboard/contacts",
+      color: stats?.unreadContacts > 0 ? "#9E7A42" : "#0f172a",
+      highlight: stats?.unreadContacts > 0,
+    },
+  ];
+
+  const quickActions = [
+    { label: "Add Gallery", href: "/dashboard/galleries/add", icon: <LuPlus /> },
+    { label: "Add Story", href: "/dashboard/stories/add", icon: <LuPlus /> },
+    {
+      label: "View Live Site",
+      href: "/",
+      target: "_blank",
+      icon: <LuExternalLink />,
+    },
+    { label: "Site Settings", href: "/dashboard/settings", icon: <LuSettings /> },
+  ];
+
   return (
-    <div className="dashboard__home">
-      <h2>Welcome to Dashboard</h2>
-    </div>
+    <Box>
+      {/* A — Welcome header */}
+      <Box sx={{ mb: 4 }}>
+        <Typography
+          variant="h4"
+          sx={{ fontWeight: 300, color: "#0f172a", mb: 0.5 }}
+        >
+          Good {timeOfDay()}, Rushdi.
+        </Typography>
+        <Typography variant="body2" sx={{ color: "#64748b" }}>
+          Here&apos;s what&apos;s happening with your site today.
+        </Typography>
+      </Box>
+
+      {/* B — Stat cards row */}
+      <Grid container spacing={2} sx={{ mb: 4 }}>
+        {statCards.map((card) => (
+          <Grid item xs={6} md={3} key={card.label}>
+            <Card
+              component={Link}
+              href={card.href}
+              elevation={0}
+              sx={{
+                p: 3,
+                borderRadius: 3,
+                border: card.highlight
+                  ? "1px solid rgba(158,122,66,0.4)"
+                  : "1px solid rgba(0,0,0,0.06)",
+                background: card.highlight
+                  ? "rgba(158,122,66,0.06)"
+                  : "#fff",
+                textDecoration: "none",
+                display: "block",
+                transition: "box-shadow 0.2s",
+                "&:hover": { boxShadow: "0 4px 20px rgba(0,0,0,0.08)" },
+              }}
+            >
+              <Box
+                sx={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "flex-start",
+                }}
+              >
+                <Box>
+                  <Typography
+                    variant="h3"
+                    sx={{
+                      fontWeight: 300,
+                      color: card.color,
+                      lineHeight: 1,
+                      mb: 0.5,
+                    }}
+                  >
+                    {loading ? "—" : card.value}
+                  </Typography>
+                  <Typography
+                    variant="caption"
+                    sx={{
+                      textTransform: "uppercase",
+                      letterSpacing: "0.1em",
+                      color: "#94a3b8",
+                      fontSize: "10px",
+                    }}
+                  >
+                    {card.label}
+                  </Typography>
+                </Box>
+                <Box
+                  sx={{
+                    color: card.color,
+                    opacity: 0.4,
+                    fontSize: "20px",
+                    mt: 0.5,
+                  }}
+                >
+                  {card.icon}
+                </Box>
+              </Box>
+            </Card>
+          </Grid>
+        ))}
+      </Grid>
+
+      {/* C — Two-column section: Quick Actions + Homepage Status */}
+      <Grid container spacing={3} sx={{ mb: 3 }}>
+        {/* Quick Actions */}
+        <Grid item xs={12} md={4}>
+          <Card
+            elevation={0}
+            sx={{
+              p: 3,
+              borderRadius: 3,
+              border: "1px solid rgba(0,0,0,0.06)",
+              background: "#fff",
+              height: "100%",
+            }}
+          >
+            <Typography
+              variant="overline"
+              sx={{
+                color: "#9E7A42",
+                letterSpacing: "0.15em",
+                mb: 2,
+                display: "block",
+                fontSize: "10px",
+              }}
+            >
+              Quick Actions
+            </Typography>
+            <Stack spacing={1.5}>
+              {quickActions.map((action) => (
+                <Button
+                  key={action.label}
+                  component={Link}
+                  href={action.href}
+                  target={action.target}
+                  variant="outlined"
+                  startIcon={action.icon}
+                  fullWidth
+                  sx={{
+                    justifyContent: "flex-start",
+                    borderColor: "rgba(0,0,0,0.1)",
+                    color: "#374151",
+                    borderRadius: 2,
+                    textTransform: "none",
+                    fontSize: "13px",
+                    fontWeight: 400,
+                    "&:hover": {
+                      borderColor: "#9E7A42",
+                      color: "#9E7A42",
+                      background: "rgba(158,122,66,0.04)",
+                    },
+                  }}
+                >
+                  {action.label}
+                </Button>
+              ))}
+            </Stack>
+          </Card>
+        </Grid>
+
+        {/* Homepage Status */}
+        <Grid item xs={12} md={8}>
+          <Card
+            elevation={0}
+            sx={{
+              p: 3,
+              borderRadius: 3,
+              border: "1px solid rgba(0,0,0,0.06)",
+              background: "#fff",
+              height: "100%",
+            }}
+          >
+            <Typography
+              variant="overline"
+              sx={{
+                color: "#9E7A42",
+                letterSpacing: "0.15em",
+                mb: 2,
+                display: "block",
+                fontSize: "10px",
+              }}
+            >
+              Homepage Status
+            </Typography>
+
+            {/* Featured Story */}
+            <Box sx={{ mb: 2, pb: 2, borderBottom: "1px solid #f1f5f9" }}>
+              <Typography
+                variant="caption"
+                sx={{ color: "#94a3b8", display: "block", mb: 0.5 }}
+              >
+                Featured Story
+              </Typography>
+              {stats?.featuredStory ? (
+                <Box
+                  sx={{ display: "flex", alignItems: "center", gap: 1.5 }}
+                >
+                  {stats.featuredStory.featured1 && (
+                    <Box
+                      component="img"
+                      src={stats.featuredStory.featured1}
+                      alt={stats.featuredStory.title}
+                      sx={{
+                        width: 48,
+                        height: 34,
+                        objectFit: "cover",
+                        borderRadius: 1,
+                      }}
+                    />
+                  )}
+                  <Box>
+                    <Typography variant="body2" sx={{ fontWeight: 500 }}>
+                      {stats.featuredStory.title}
+                    </Typography>
+                    <Link
+                      href="/dashboard/stories"
+                      style={{ fontSize: "11px", color: "#9E7A42" }}
+                    >
+                      Change featured →
+                    </Link>
+                  </Box>
+                </Box>
+              ) : (
+                <Typography variant="body2" sx={{ color: "#f59e0b" }}>
+                  No story is set as featured.
+                  <Link
+                    href="/dashboard/stories"
+                    style={{ color: "#9E7A42", marginLeft: 6 }}
+                  >
+                    Set one →
+                  </Link>
+                </Typography>
+              )}
+            </Box>
+
+            {/* Recent Galleries */}
+            <Typography
+              variant="caption"
+              sx={{ color: "#94a3b8", display: "block", mb: 1 }}
+            >
+              Recently Added Galleries
+            </Typography>
+            <Stack spacing={1}>
+              {stats?.recentGalleries?.length > 0 ? (
+                stats.recentGalleries.map((g) => (
+                  <Box
+                    key={g._id}
+                    sx={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 1.5,
+                      py: 0.5,
+                    }}
+                  >
+                    <Box
+                      sx={{
+                        width: 36,
+                        height: 26,
+                        borderRadius: 1,
+                        background: g.coverImage
+                          ? `url(${g.coverImage}) center/cover`
+                          : "#e2e8f0",
+                        flexShrink: 0,
+                      }}
+                    />
+                    <Typography
+                      variant="body2"
+                      sx={{ flex: 1, fontSize: "13px" }}
+                    >
+                      {g.title}
+                    </Typography>
+                    <Chip
+                      label={g.category || "other"}
+                      size="small"
+                      sx={{ fontSize: "10px", height: 20 }}
+                    />
+                  </Box>
+                ))
+              ) : (
+                <Typography variant="body2" sx={{ color: "#94a3b8" }}>
+                  No galleries yet.
+                </Typography>
+              )}
+            </Stack>
+          </Card>
+        </Grid>
+      </Grid>
+
+      {/* D — Recent contacts table */}
+      {stats?.recentContacts?.length > 0 && (
+        <Card
+          elevation={0}
+          sx={{
+            borderRadius: 3,
+            border: "1px solid rgba(0,0,0,0.06)",
+            background: "#fff",
+          }}
+        >
+          <Box
+            sx={{
+              p: 3,
+              pb: 1.5,
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+            }}
+          >
+            <Typography
+              variant="overline"
+              sx={{
+                color: "#9E7A42",
+                letterSpacing: "0.15em",
+                fontSize: "10px",
+              }}
+            >
+              Unread Messages
+            </Typography>
+            <Button
+              component={Link}
+              href="/dashboard/contacts"
+              size="small"
+              sx={{
+                fontSize: "11px",
+                color: "#9E7A42",
+                textTransform: "none",
+              }}
+            >
+              View all →
+            </Button>
+          </Box>
+          <Table size="small">
+            <TableBody>
+              {stats.recentContacts.map((c) => (
+                <TableRow key={c._id} hover>
+                  <TableCell sx={{ py: 1.5 }}>
+                    <Typography variant="body2" sx={{ fontWeight: 500 }}>
+                      {c.name}
+                    </Typography>
+                    <Typography variant="caption" sx={{ color: "#94a3b8" }}>
+                      {c.email}
+                    </Typography>
+                  </TableCell>
+                  <TableCell>
+                    <Typography variant="body2">{c.subject}</Typography>
+                  </TableCell>
+                  <TableCell align="right">
+                    <Typography variant="caption" sx={{ color: "#94a3b8" }}>
+                      {new Date(c.createdAt).toLocaleDateString("en-CA")}
+                    </Typography>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </Card>
+      )}
+    </Box>
   );
 };
 

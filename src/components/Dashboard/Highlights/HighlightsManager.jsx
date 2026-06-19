@@ -1,5 +1,6 @@
 "use client";
 
+import AdminSectionHeader from "@/components/Dashboard/Layout/AdminSectionHeader";
 import OptimizeImage from "@/components/Shared/OptimizeImage/OptimizeImage";
 import { DropZone } from "@/components/Shared/DropZone/DropZone";
 import cloudinaryUpload from "@/components/Shared/ImageUpload/ImageUpload";
@@ -170,20 +171,15 @@ const HighlightsManager = ({ highlights = [] }) => {
 
   return (
     <>
-      <Stack
-        direction={{ xs: "column", sm: "row" }}
-        justifyContent="space-between"
-        alignItems={{ xs: "stretch", sm: "center" }}
-        spacing={2}
-        mb={3}
-      >
-        <Typography variant="h5" fontWeight={600}>
-          Highlights
-        </Typography>
-        <Button variant="contained" onClick={() => openDialog()}>
-          Add Highlight
-        </Button>
-      </Stack>
+      <AdminSectionHeader
+        title="Highlights"
+        subtitle="Featured work shown on the homepage"
+        action={
+          <Button variant="contained" onClick={() => openDialog()}>
+            Add Highlight
+          </Button>
+        }
+      />
 
       <Grid container spacing={3}>
         {sortedHighlights.map((highlight) => (

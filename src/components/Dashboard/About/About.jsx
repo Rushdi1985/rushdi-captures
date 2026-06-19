@@ -26,8 +26,10 @@ const About = ({ data }) => {
     setColor(e.hex);
   };
   useEffect(() => {
+    if (!data) return;
     setEditedData(data);
-  }, []);
+    setColor(data?.color || "#a4a7b1");
+  }, [data]);
 
   const handleFileUpload = (acceptedFiles) => {
     setFiles(acceptedFiles);

@@ -1,5 +1,5 @@
 import About from "@/components/Dashboard/About/About";
-import Title from "@/components/Shared/Title/Title";
+import AdminSectionHeader from "@/components/Dashboard/Layout/AdminSectionHeader";
 import { getAbout } from "@/service/aboutService";
 import { Container } from "@mui/material";
 
@@ -8,9 +8,9 @@ const DashboardAboutPage = async () => {
   const data = res?.data;
   return (
     <Container>
-      <Title
-        text={"About Me"}
-        styles={{ textAlign: "center", marginBottom: "10px" }}
+      <AdminSectionHeader
+        title="About"
+        subtitle="Update your bio, profile photo, and accent colour"
       />
       {<About data={data} />}
     </Container>

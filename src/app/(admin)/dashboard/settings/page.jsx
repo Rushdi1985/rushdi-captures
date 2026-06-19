@@ -151,6 +151,36 @@ const SettingsPage = () => {
 
         <Divider />
 
+        {/* SEO Defaults */}
+        <Box>
+          <Typography variant="h6" sx={{ mb: 2 }}>
+            SEO Defaults
+          </Typography>
+          <Stack spacing={2.5}>
+            <TextField
+              label="Default Page Title"
+              value={form.seoTitle || ""}
+              onChange={handleChange("seoTitle")}
+              fullWidth
+              helperText="Used when a page has no specific title set. E.g. Rushdi Ashique — Ottawa Photographer"
+            />
+            <TextField
+              label="Default Meta Description"
+              value={form.seoDesc || ""}
+              onChange={handleChange("seoDesc")}
+              fullWidth
+              multiline
+              rows={2}
+              inputProps={{ maxLength: 160 }}
+              helperText={`${
+                (form.seoDesc || "").length
+              }/160 characters. Shown in Google search results.`}
+            />
+          </Stack>
+        </Box>
+
+        <Divider />
+
         {/* Booking */}
         <Box>
           <Typography variant="h6" sx={{ mb: 2 }}>

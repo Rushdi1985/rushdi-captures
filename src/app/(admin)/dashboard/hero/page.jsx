@@ -1,6 +1,6 @@
+import AdminSectionHeader from "@/components/Dashboard/Layout/AdminSectionHeader";
 import HeroCloudinary from "@/components/Dashboard/DashboardHomePage/HeroCloudinary/HeroCloudinary";
 import OptimizeImage from "@/components/Shared/OptimizeImage/OptimizeImage";
-import Title from "@/components/Shared/Title/Title";
 import { getHeroImage } from "@/service/homeService";
 import "./hero.css";
 const HeroPage = async () => {
@@ -9,8 +9,10 @@ const HeroPage = async () => {
   return (
     <>
       <div className="hero">
-        <Title ish1={true} text={"Hero Image"} />
-        <Title text={"Current Image"} />
+        <AdminSectionHeader
+          title="Hero Banner"
+          subtitle="Manage the main homepage photo and text"
+        />
         {data && (
           <>
             {data?.image?.photos?.[0] && (

@@ -1,5 +1,6 @@
 "use client";
 
+import AdminSectionHeader from "@/components/Dashboard/Layout/AdminSectionHeader";
 import { authHeaders } from "@/constants/getCookies";
 import {
   Button,
@@ -135,20 +136,15 @@ const ReviewsManager = ({ reviews = [] }) => {
 
   return (
     <>
-      <Stack
-        direction={{ xs: "column", sm: "row" }}
-        justifyContent="space-between"
-        alignItems={{ xs: "stretch", sm: "center" }}
-        spacing={2}
-        mb={3}
-      >
-        <Typography variant="h5" fontWeight={600}>
-          Customer Reviews
-        </Typography>
-        <Button variant="contained" onClick={() => handleOpenDialog()}>
-          Add Review
-        </Button>
-      </Stack>
+      <AdminSectionHeader
+        title="Testimonials"
+        subtitle="Client reviews shown on the About page"
+        action={
+          <Button variant="contained" onClick={() => handleOpenDialog()}>
+            Add Testimonial
+          </Button>
+        }
+      />
 
       <Grid container spacing={3}>
         {sortedReviews.map((review) => (

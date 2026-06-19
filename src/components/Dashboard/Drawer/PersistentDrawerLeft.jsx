@@ -11,22 +11,20 @@ import CssBaseline from "@mui/material/CssBaseline";
 import Divider from "@mui/material/Divider";
 import Drawer from "@mui/material/Drawer";
 import IconButton from "@mui/material/IconButton";
-import InputBase from "@mui/material/InputBase";
 import LinearProgress from "@mui/material/LinearProgress";
 import List from "@mui/material/List";
 import ListItem from "@mui/material/ListItem";
 import ListItemButton from "@mui/material/ListItemButton";
 import ListItemIcon from "@mui/material/ListItemIcon";
 import ListItemText from "@mui/material/ListItemText";
-import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
-import { alpha, useTheme } from "@mui/material/styles";
+import { useTheme } from "@mui/material/styles";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { usePathname, useRouter } from "next/navigation";
 import * as React from "react";
-import { LuChevronsLeft, LuChevronsRight, LuMenu, LuSearch, LuSparkles } from "react-icons/lu";
+import { LuChevronsLeft, LuChevronsRight, LuMenu, LuSparkles } from "react-icons/lu";
 
 const EXPANDED_SIDEBAR_WIDTH = 248;
 const COLLAPSED_SIDEBAR_WIDTH = 84;
@@ -398,28 +396,7 @@ export default function PersistentDrawerLeft({ children }) {
                 }}
               />
             </Box>
-            <Box sx={{ flexGrow: 1, display: { xs: "none", md: "block" } }}>
-              <Paper
-                component="form"
-                sx={{
-                  display: "flex",
-                  alignItems: "center",
-                  px: 2,
-                  py: 0.5,
-                  borderRadius: "16px",
-                  maxWidth: 360,
-                  backgroundColor: alpha("#0f172a", 0.45),
-                  border: "1px solid rgba(148,163,184,0.25)",
-                  color: "#e2e8f0",
-                }}
-              >
-                <LuSearch size={18} style={{ opacity: 0.7 }} />
-                <InputBase
-                  placeholder="Search modules..."
-                  sx={{ ml: 1.5, flex: 1, color: "#e2e8f0" }}
-                />
-              </Paper>
-            </Box>
+            <Box sx={{ flexGrow: 1, display: { xs: "none", md: "block" } }} />
             <Stack
               direction="row"
               spacing={1.5}
