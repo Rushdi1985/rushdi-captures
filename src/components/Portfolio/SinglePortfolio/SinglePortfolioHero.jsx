@@ -1,200 +1,214 @@
 "use client";
 
 import { garamond } from "@/constants/fonts";
-import { motion } from "framer-motion";
-import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import Lightbox from "yet-another-react-lightbox";
 import "yet-another-react-lightbox/styles.css";
 import "./SinglePortfolioHero.css";
 
-// Splits a title at " — " into a normal first part and an italic second
-// part. Falls back to rendering the whole title when no delimiter exists.
-const splitTitle = (title) => {
-  if (!title) return { main: "", em: "" };
-  const parts = title.split(" — ");
-  if (parts.length > 1) {
-    return { main: parts[0], em: parts.slice(1).join(" — ") };
-  }
-  return { main: title, em: "" };
-};
-
-const firstSentence = (text) => {
-  if (!text) return "";
-  const match = text.match(/[^.!?]+[.!?]/);
-  return (match ? match[0] : text).trim();
-};
-
-const fmtDate = (d) => {
-  if (!d) return null;
-  const dt = new Date(d);
-  if (Number.isNaN(dt.getTime())) return null;
-  return dt.toLocaleDateString("en-CA", { month: "long", year: "numeric" });
+const CAT_LABELS = {
+  wedding: "Wedding",
+  portrait: "Portrait",
+  event: "Event",
+  documentary: "Documentary",
+  nature: "Nature",
+  other: "Story",
 };
 
 const SinglePortfolioHero = ({ data, nextStory }) => {
+  const router = useRouter();
   const [lightboxIndex, setLightboxIndex] = useState(-1);
 
   if (!data) return null;
 
-  const { main: titleMain, em: titleEm } = splitTitle(data?.title);
-  const date = fmtDate(data?.createdAt);
-
-  // Pull quote: first sentence of description3 if present, else description2.
-  const quoteSource = data?.description3 || data?.description2;
-  const pullQuote = firstSentence(quoteSource);
-
-  // Masonry photos: featured3 + every otherPhoto.
+  // Full image set for the gallery + lightbox.
   const allPhotos = [
+    data?.featured2,
     data?.featured3,
     ...(Array.isArray(data?.otherPhotos) ? data.otherPhotos : []),
   ].filter(Boolean);
 
-  const nextTitle = splitTitle(nextStory?.title);
-
   return (
-    <article className="sp">
-      {/* 1. HERO */}
-      <section className="sp__hero">
+    <article className="story">
+      {/* ── SECTION 2: HERO ── */}
+      <section className="storyHero">
         {data?.featured1 && (
-          <Image
-            src={data.featured1}
-            alt={data?.title || "Story hero"}
-            fill
-            priority
-            sizes="100vw"
-            style={{ objectFit: "cover", objectPosition: "center" }}
-          />
+          <img src={data.featured1} alt="" className="storyHeroImg" />
         )}
-        <div className="sp__heroOverlay" />
-        <motion.div
-          className="sp__heroContent"
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1, ease: "easeOut" }}
-        >
-          <div className="sp__heroLeft">
-            <div className="sp__meta">
-              {data?.category && (
-                <span className="sp__catBadge">{data.category}</span>
-              )}
-              {date && <span className="sp__metaText">{date}</span>}
-              {data?.location && (
-                <span className="sp__metaText">· {data.location}</span>
-              )}
-            </div>
-            <h1 className={`sp__heroTitle ${garamond.className}`}>
-              {titleMain}
-              {titleEm && <em>{titleEm}</em>}
-            </h1>
+        <div className="storyHeroGrad" />
+
+        <button onClick={() => router.back()} className="storyBack">
+          ← Back to Stories
+        </button>
+
+        <div className="storyHeroContent">
+          <div className="storyHeroMeta">
+            {data?.category && (
+              <span className="storyHeroCat">
+                {CAT_LABELS[data.category] || data.category}
+              </span>
+            )}
+            {data?.createdAt && (
+              <span className="storyHeroDate">
+                {new Date(data.createdAt).toLocaleDateString("en-CA", {
+                  month: "long",
+                  year: "numeric",
+                })}
+              </span>
+            )}
+            {data?.location && (
+              <span className="storyHeroLoc">· {data.location}</span>
+            )}
           </div>
-          <div className="sp__scroll">
-            <span className="sp__scrollLine" />
-            <span className="sp__scrollText">Scroll</span>
-          </div>
-        </motion.div>
+
+          <h1 className={`storyHeroTitle ${garamond.className}`}>
+            {data?.title?.includes("—") ? (
+              <>
+                {data.title.split("—")[0].trim()}
+                <em>— {data.title.split("—").slice(1).join("—").trim()}</em>
+              </>
+            ) : (
+              data?.title
+            )}
+          </h1>
+        </div>
+
+        <div className="storyScrollIndicator">
+          <div className="storyScrollLine" />
+          <span className="storyScrollText">Scroll</span>
+        </div>
       </section>
 
-      {/* 2. OPENING TEXT */}
+      {/* ── SECTION 3: OPENING TEXT ── */}
       {data?.description1 && (
-        <section className="sp__opening">
-          <div className="sp__openingInner">
-            <p className="sp__openingText">{data.description1}</p>
-          </div>
+        <section className="storyOpening">
+          <p className={`storyOpeningText ${garamond.className}`}>
+            {data.description1}
+          </p>
         </section>
       )}
 
-      {/* 3. FIRST FEATURED IMAGE */}
+      {/* ── SECTION 4: FULL-BLEED IMAGE ── */}
       {data?.featured2 && (
-        <div className="sp__fullImg">
-          <Image
-            src={data.featured2}
-            alt={data?.title || ""}
-            fill
-            sizes="100vw"
-            style={{ objectFit: "cover" }}
-            className="sp__fullImgImg"
-          />
+        <section className="storyFullImg">
+          <img src={data.featured2} alt="" loading="lazy" />
           {data?.location && (
-            <span className="sp__fullImgCaption">{data.location}</span>
-          )}
-        </div>
-      )}
-
-      {/* 4. TWO-COLUMN TEXT */}
-      {data?.description2 && (
-        <section className="sp__twoCol">
-          <p className="sp__bodyText">{data.description2}</p>
-          {pullQuote && (
-            <blockquote className={`sp__pullQuote ${garamond.className}`}>
-              “{pullQuote}”
-            </blockquote>
+            <span className="storyFullImgCap">{data.location}</span>
           )}
         </section>
       )}
 
-      {/* 5. PHOTO MASONRY */}
+      {/* ── SECTION 5: BODY TEXT + PULL QUOTE ── */}
+      {data?.description2 && (
+        <section className="storyBody">
+          <div className="storyBodyGrid">
+            <p className="storyBodyText">{data.description2}</p>
+            <div className="storyBodySpacer" />
+            <blockquote className={`storyPullQuote ${garamond.className}`}>
+              {(() => {
+                const sentences = data.description2
+                  .split(/[.!?]/)
+                  .filter((s) => s.trim().length > 20);
+                return sentences[sentences.length - 1]?.trim() || "";
+              })()}
+            </blockquote>
+          </div>
+        </section>
+      )}
+
+      {/* ── SECTION 6: DECORATIVE DIVIDER ── */}
       {allPhotos.length > 0 && (
-        <div className="sp__photoGrid">
-          {allPhotos.map((src, i) => (
-            <div
-              key={i}
-              className="sp__photoItem"
-              onClick={() => setLightboxIndex(i)}
-            >
-              {/* Plain <img>: CSS columns masonry needs natural heights;
-                  Cloudinary already serves optimized formats (f_auto). */}
-              <img src={src} alt="" loading="lazy" />
-            </div>
-          ))}
+        <div className="storyDivider">
+          <div className="storyDividerLine" />
+          <span className={`storyDividerIcon ${garamond.className}`}>✦</span>
+          <div className="storyDividerLine" />
         </div>
       )}
 
-      {/* 6. CLOSING TEXT + END STRIP */}
-      <div className="sp__closingWrap">
-        {data?.description3 && (
-          <div className="sp__closingText">
-            <p>{data.description3}</p>
+      {/* ── SECTION 7: IMAGE GALLERY ── */}
+      {allPhotos.length > 0 && (
+        <section className="storyGallerySection">
+          <div className="storyGalleryHeader">
+            <span className="storyGalleryLabel">From this story</span>
+            <span className="storyGalleryCount">
+              {allPhotos.length} photograph{allPhotos.length !== 1 ? "s" : ""}
+              {" · click to enlarge"}
+            </span>
           </div>
-        )}
 
-        <div className="sp__endStrip">
-          <Link href="/stories" className="sp__back">
-            <span aria-hidden="true">←</span> Back to Stories
-          </Link>
-          <div className="sp__share">
-            <span className="sp__shareLabel">Share</span>
-            <span className="sp__shareCircle">ig</span>
-            <span className="sp__shareCircle">fb</span>
-            <span className="sp__shareCircle">lk</span>
+          <div className="storyGallery">
+            {allPhotos.map((src, i) => (
+              <div
+                key={i}
+                className="storyGalleryItem"
+                onClick={() => setLightboxIndex(i)}
+              >
+                <img src={src} alt="" loading="lazy" />
+                <div className="storyGalleryOverlay">
+                  <span className="storyGalleryExpand">⤢</span>
+                </div>
+              </div>
+            ))}
           </div>
+        </section>
+      )}
+
+      {/* ── SECTION 8: CLOSING TEXT ── */}
+      {data?.description3 && (
+        <section className="storyClosing">
+          <p className="storyClosingText">{data.description3}</p>
+        </section>
+      )}
+
+      {/* ── SECTION 9: END STRIP ── */}
+      <div className="storyEndStrip">
+        <button onClick={() => router.back()} className="storyEndBack">
+          ← Back to Stories
+        </button>
+        <div className="storyShareRow">
+          <span className="storyShareLabel">Share</span>
+          {[
+            { label: "ig", url: `https://instagram.com` },
+            { label: "fb", url: `https://facebook.com` },
+          ].map((s) => (
+            <a
+              key={s.label}
+              href={s.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="storyShareCircle"
+            >
+              {s.label}
+            </a>
+          ))}
         </div>
       </div>
 
-      {/* 7. NEXT STORY TEASER */}
+      {/* ── SECTION 10: NEXT STORY TEASER ── */}
       {nextStory && (
-        <Link href={`/stories/${nextStory.slug}`} className="sp__nextStory">
-          <div className="sp__nextImg">
-            {(nextStory.image || nextStory.featured1) && (
-              <Image
-                src={nextStory.image || nextStory.featured1}
-                alt={nextStory.title || ""}
-                fill
-                sizes="(max-width: 768px) 100vw, 50vw"
-                style={{ objectFit: "cover" }}
-              />
-            )}
-            <div className="sp__nextImgOverlay" />
-            <span className="sp__nextImgLabel">Up Next</span>
+        <Link href={`/stories/${nextStory.slug}`} className="storyNext">
+          <div className="storyNextImg">
+            {nextStory.featured1 && <img src={nextStory.featured1} alt="" />}
+            <div className="storyNextImgOverlay" />
+            <span className="storyNextImgLabel">Up Next</span>
           </div>
-          <div className="sp__nextContent">
-            <span className="sp__nextLabel">Up Next</span>
-            <h3 className={`sp__nextTitle ${garamond.className}`}>
-              {nextTitle.main}
-              {nextTitle.em && <em>{nextTitle.em}</em>}
+          <div className="storyNextBody">
+            <span className="storyNextLabel">Up Next</span>
+            <h3 className={`storyNextTitle ${garamond.className}`}>
+              {nextStory.title?.includes("—") ? (
+                <>
+                  {nextStory.title.split("—")[0].trim()}
+                  <em>
+                    — {nextStory.title.split("—").slice(1).join("—").trim()}
+                  </em>
+                </>
+              ) : (
+                nextStory.title
+              )}
             </h3>
-            <span className="sp__nextArrow">Read Story →</span>
+            <span className="storyNextRead">Read Story →</span>
           </div>
         </Link>
       )}
@@ -204,10 +218,7 @@ const SinglePortfolioHero = ({ data, nextStory }) => {
         index={lightboxIndex}
         close={() => setLightboxIndex(-1)}
         slides={allPhotos.map((src) => ({ src }))}
-        styles={{
-          container: { backgroundColor: "rgba(28, 22, 15, 0.97)" },
-          button: { color: "var(--rc-accent)" },
-        }}
+        styles={{ container: { backgroundColor: "rgba(28,22,15,0.97)" } }}
       />
     </article>
   );
