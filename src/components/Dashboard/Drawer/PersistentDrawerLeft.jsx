@@ -1,12 +1,11 @@
 "use client";
 
-import LogoutButton from "@/components/Shared/LogoutButton/LogoutButton";
+import { authHeaders } from "@/constants/getCookies";
 import { drawerData } from "@/constants";
 import { open as openFonts } from "@/constants/fonts";
 import { userData } from "@/service/userData";
-import Avatar from "@mui/material/Avatar";
 import Box from "@mui/material/Box";
-import Chip from "@mui/material/Chip";
+import Button from "@mui/material/Button";
 import CssBaseline from "@mui/material/CssBaseline";
 import Divider from "@mui/material/Divider";
 import Drawer from "@mui/material/Drawer";
@@ -17,17 +16,32 @@ import ListItem from "@mui/material/ListItem";
 import ListItemButton from "@mui/material/ListItemButton";
 import ListItemIcon from "@mui/material/ListItemIcon";
 import ListItemText from "@mui/material/ListItemText";
-import Stack from "@mui/material/Stack";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 import { useTheme } from "@mui/material/styles";
 import useMediaQuery from "@mui/material/useMediaQuery";
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import * as React from "react";
-import { LuChevronsLeft, LuChevronsRight, LuMenu, LuSparkles } from "react-icons/lu";
+import toast from "react-hot-toast";
+import { LuExternalLink, LuLogOut, LuMenu } from "react-icons/lu";
 
-const EXPANDED_SIDEBAR_WIDTH = 248;
-const COLLAPSED_SIDEBAR_WIDTH = 84;
+const EXPANDED_SIDEBAR_WIDTH = 220;
+const COLLAPSED_SIDEBAR_WIDTH = 72;
+
+const SB = {
+  bg: "#1A1614",
+  border: "rgba(234,228,219,0.05)",
+  section: "rgba(158,122,66,0.55)",
+  itemText: "rgba(234,228,219,0.45)",
+  itemHover: "rgba(234,228,219,0.06)",
+  itemActive: "rgba(158,122,66,0.12)",
+  itemTextActive: "#EAE4DB",
+  accent: "#9E7A42",
+  divider: "rgba(234,228,219,0.06)",
+  avatarBg: "rgba(158,122,66,0.15)",
+  avatarBorder: "rgba(158,122,66,0.35)",
+};
 
 const flattenRoutes = () =>
   drawerData.flatMap((section) => section.items.map((item) => item.href));
@@ -41,10 +55,13 @@ export default function PersistentDrawerLeft({ children }) {
   const [expanded, setExpanded] = React.useState(true);
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const [user, setUser] = React.useState(null);
+  const [unread, setUnread] = React.useState(0);
   const [isPending, startTransition] = React.useTransition();
 
   const collapsed = isDesktop ? !expanded : false;
+  const open = !collapsed;
   const drawerWidth = collapsed ? COLLAPSED_SIDEBAR_WIDTH : EXPANDED_SIDEBAR_WIDTH;
+  const username = user?.username;
 
   const fetchUser = React.useCallback(async (controller) => {
     try {
@@ -62,6 +79,28 @@ export default function PersistentDrawerLeft({ children }) {
     fetchUser(controller);
     return () => controller.abort();
   }, [fetchUser]);
+
+  React.useEffect(() => {
+    let active = true;
+    const fetchUnread = async () => {
+      try {
+        const res = await fetch("/api/admin/stats", {
+          headers: authHeaders,
+          cache: "no-store",
+        });
+        const json = await res.json();
+        if (active && json?.success) {
+          setUnread(json.data?.unreadContacts || 0);
+        }
+      } catch (error) {
+        // non-critical badge — ignore failures
+      }
+    };
+    fetchUnread();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   React.useEffect(() => {
     const routes = flattenRoutes();
@@ -87,26 +126,52 @@ export default function PersistentDrawerLeft({ children }) {
     [router, startTransition, isDesktop]
   );
 
+  const handleMenuToggle = React.useCallback(() => {
+    if (isDesktop) {
+      setExpanded((prev) => !prev);
+    } else {
+      setMobileOpen((prev) => !prev);
+    }
+  }, [isDesktop]);
+
+  const handleLogout = React.useCallback(async () => {
+    try {
+      const response = await fetch("/api/auth/logout", {
+        method: "POST",
+        headers: authHeaders,
+      });
+      if (response.status === 200) {
+        router.push("/login");
+      } else {
+        toast.error("Logout failed. Please try again.");
+      }
+    } catch (error) {
+      toast.error(error?.message || "Something went wrong");
+    }
+  }, [router]);
+
   const renderNavItems = () =>
     drawerData.map((section) => (
-      <Box key={section.title} sx={{ mb: 3 }}>
-        {!collapsed && (
-          <Typography
-            variant="overline"
-            sx={{
-              display: "block",
-              color: "rgba(148,163,184,0.85)",
-              letterSpacing: 1,
-              fontWeight: 600,
-              mb: 1,
-            }}
-          >
-            {section.title}
-          </Typography>
-        )}
+      <Box key={section.title}>
+        <Typography
+          sx={{
+            fontSize: "8px",
+            letterSpacing: "0.22em",
+            textTransform: "uppercase",
+            color: SB.section,
+            fontWeight: 600,
+            px: 2.5,
+            py: 0.5,
+            display: open ? "block" : "none",
+            mt: 1.5,
+            mb: 0.5,
+          }}
+        >
+          {section.title}
+        </Typography>
         <List disablePadding>
           {section.items.map((item) => {
-            const active =
+            const isActive =
               pathname === item.href || pathname.startsWith(`${item.href}/`);
 
             return (
@@ -115,61 +180,87 @@ export default function PersistentDrawerLeft({ children }) {
                 title={collapsed ? item.text : ""}
                 placement="right"
               >
-                <ListItem disablePadding sx={{ mb: 1 }}>
+                <ListItem disablePadding sx={{ display: "block" }}>
                   <ListItemButton
                     onClick={() => handleNavigate(item.href)}
-                    selected={active}
+                    selected={isActive}
                     sx={{
-                      borderRadius: "16px",
-                      py: 1.15,
-                      px: collapsed ? 1.2 : 1.8,
-                      transition: "all 0.25s ease",
-                      bgcolor: active
-                        ? "rgba(59,130,246,0.18)"
-                        : "transparent",
-                      color: active
-                        ? "#f8fafc"
-                        : "rgba(226,232,240,0.78)",
+                      px: 2,
+                      py: 0.85,
+                      mx: 1,
+                      borderRadius: "6px",
+                      borderLeft: "2px solid transparent",
+                      color: SB.itemText,
+                      gap: 1.5,
+                      minHeight: 38,
+                      justifyContent: collapsed ? "center" : "flex-start",
+                      transition: "all 0.15s ease",
                       "&:hover": {
-                        bgcolor: "rgba(59,130,246,0.2)",
-                        color: "#f8fafc",
+                        backgroundColor: SB.itemHover,
+                        color: "rgba(234,228,219,0.8)",
+                      },
+                      ...(isActive && {
+                        backgroundColor: SB.itemActive,
+                        borderLeftColor: SB.accent,
+                        color: SB.itemTextActive,
+                        "&:hover": {
+                          backgroundColor: SB.itemActive,
+                        },
+                      }),
+                      "&.Mui-selected": {
+                        backgroundColor: SB.itemActive,
+                        "&:hover": {
+                          backgroundColor: SB.itemActive,
+                        },
                       },
                     }}
                   >
                     <ListItemIcon
                       sx={{
                         minWidth: 0,
-                        mr: collapsed ? 0 : 2,
-                        justifyContent: "center",
+                        color: isActive ? SB.accent : SB.itemText,
+                        opacity: isActive ? 1 : 0.7,
+                        fontSize: "16px",
+                        "& svg": { fontSize: "16px" },
                       }}
                     >
-                      <Box
-                        sx={{
-                          width: 36,
-                          height: 36,
-                          borderRadius: "12px",
-                          background: active
-                            ? "linear-gradient(135deg, rgba(59,130,246,1) 0%, rgba(59,130,246,0.65) 100%)"
-                            : "rgba(15,23,42,0.5)",
-                          color: active
-                            ? "#ffffff"
-                            : "rgba(226,232,240,0.75)",
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                        }}
-                      >
-                        {item.icon}
-                      </Box>
+                      {item.icon}
                     </ListItemIcon>
-                    {!collapsed && (
+                    {open && (
                       <ListItemText
-                        primaryTypographyProps={{
-                          fontWeight: active ? 600 : 500,
-                        }}
                         primary={item.text}
+                        sx={{
+                          my: 0,
+                          "& .MuiListItemText-primary": {
+                            fontSize: "12px",
+                            fontWeight: isActive ? 500 : 400,
+                            color: "inherit",
+                            letterSpacing: "0.01em",
+                          },
+                        }}
                       />
                     )}
+                    {open &&
+                      item.href === "/dashboard/contacts" &&
+                      unread > 0 && (
+                        <Box
+                          sx={{
+                            ml: "auto",
+                            background: SB.accent,
+                            color: SB.bg,
+                            fontSize: "9px",
+                            fontWeight: 700,
+                            px: 0.75,
+                            py: 0.1,
+                            borderRadius: "10px",
+                            lineHeight: "16px",
+                            minWidth: "18px",
+                            textAlign: "center",
+                          }}
+                        >
+                          {unread}
+                        </Box>
+                      )}
                   </ListItemButton>
                 </ListItem>
               </Tooltip>
@@ -186,110 +277,164 @@ export default function PersistentDrawerLeft({ children }) {
         height: "100%",
         display: "flex",
         flexDirection: "column",
-        background:
-          "linear-gradient(180deg, rgba(15,23,42,0.97) 0%, rgba(30,64,175,0.82) 100%)",
-        color: "#e2e8f0",
+        backgroundColor: SB.bg,
+        color: SB.itemTextActive,
+        transition: "width 0.2s ease",
+        overflow: "hidden",
       }}
     >
+      {/* Logo / brand */}
       <Box
         sx={{
-          px: collapsed ? 2 : 3,
-          py: 3,
+          px: 2.5,
+          pt: 3,
+          pb: 2.5,
+          borderBottom: `1px solid ${SB.divider}`,
+          minHeight: 80,
           display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
+          flexDirection: "column",
+          justifyContent: "center",
         }}
       >
-        <Stack
-          direction="row"
-          spacing={1.5}
-          alignItems="center"
-          sx={{ flexGrow: 1 }}
-          justifyContent={collapsed ? "center" : "flex-start"}
+        {/* Monogram — visible when collapsed too */}
+        <Box
+          sx={{
+            width: 32,
+            height: 32,
+            border: `1px solid ${SB.accent}44`,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            color: SB.accent,
+            fontFamily: "'Cormorant Garamond', Georgia, serif",
+            fontSize: "13px",
+            letterSpacing: "0.05em",
+            mb: open ? 1.5 : 0,
+            flexShrink: 0,
+          }}
         >
+          RA
+        </Box>
+
+        {/* Name + sub — only when expanded */}
+        {open && (
+          <Box>
+            <Typography
+              sx={{
+                fontSize: "13px",
+                fontWeight: 500,
+                color: "#EAE4DB",
+                letterSpacing: "0.02em",
+                lineHeight: 1,
+                fontFamily: "Open Sans, sans-serif",
+              }}
+            >
+              Rushdi Ashique
+            </Typography>
+            <Typography
+              sx={{
+                fontSize: "8px",
+                letterSpacing: "0.25em",
+                textTransform: "uppercase",
+                color: SB.accent,
+                mt: 0.5,
+              }}
+            >
+              Admin Portal
+            </Typography>
+          </Box>
+        )}
+      </Box>
+
+      {/* Nav */}
+      <Box sx={{ flexGrow: 1, overflowY: "auto", py: 1 }}>
+        {renderNavItems()}
+      </Box>
+
+      {/* User area */}
+      <Box
+        sx={{
+          mt: "auto",
+          borderTop: `1px solid ${SB.divider}`,
+          p: 1.5,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: open ? "flex-start" : "center",
+          gap: 1.5,
+        }}
+      >
+        {/* Avatar */}
+        <Tooltip title={open ? "" : username || "Admin"} placement="right">
           <Box
             sx={{
-              width: 36,
-              height: 36,
-              borderRadius: "12px",
-              background:
-                "linear-gradient(135deg, rgba(59,130,246,0.85) 0%, rgba(96,165,250,0.65) 100%)",
+              width: 30,
+              height: 30,
+              borderRadius: "50%",
+              background: SB.avatarBg,
+              border: `1px solid ${SB.avatarBorder}`,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              color: "#0b1120",
+              fontSize: "11px",
+              fontWeight: 600,
+              color: SB.accent,
+              flexShrink: 0,
+              fontFamily: "Open Sans, sans-serif",
             }}
           >
-            <LuSparkles size={18} />
+            {username?.charAt(0)?.toUpperCase() || "A"}
           </Box>
-          {!collapsed && (
-            <Box>
-              <Typography variant="h6" fontWeight={700}>
-                Rushdi Admin
-              </Typography>
-              <Typography
-                variant="caption"
-                color="rgba(226,232,240,0.65)"
-                fontWeight={500}
-              >
-                Creative control center
-              </Typography>
-            </Box>
-          )}
-        </Stack>
-        {isDesktop && (
-          <Tooltip
-            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            placement="right"
-          >
-            <IconButton
-              onClick={() => setExpanded((prev) => !prev)}
-              sx={{ color: "#cbd5f5" }}
+        </Tooltip>
+
+        {/* Name + role — only when expanded */}
+        {open && (
+          <Box sx={{ flex: 1, minWidth: 0 }}>
+            <Typography
+              sx={{
+                fontSize: "12px",
+                fontWeight: 500,
+                color: "#EAE4DB",
+                lineHeight: 1.2,
+                whiteSpace: "nowrap",
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+              }}
             >
-              {collapsed ? <LuChevronsRight /> : <LuChevronsLeft />}
+              {username || "Admin"}
+            </Typography>
+            <Typography
+              sx={{
+                fontSize: "9px",
+                color: "rgba(234,228,219,0.3)",
+                letterSpacing: "0.04em",
+              }}
+            >
+              Administrator
+            </Typography>
+          </Box>
+        )}
+
+        {/* Logout button */}
+        {open && (
+          <Tooltip title="Sign out">
+            <IconButton
+              size="small"
+              onClick={handleLogout}
+              sx={{
+                color: "rgba(234,228,219,0.25)",
+                "&:hover": { color: "rgba(234,228,219,0.6)" },
+              }}
+            >
+              <LuLogOut size={14} />
             </IconButton>
           </Tooltip>
-        )}
-      </Box>
-      <Divider
-        sx={{
-          borderColor: "rgba(148,163,184,0.25)",
-          mx: collapsed ? 2 : 3,
-        }}
-      />
-      <Box
-        sx={{
-          flexGrow: 1,
-          overflowY: "auto",
-          mt: 2,
-          px: collapsed ? 1.5 : 3,
-        }}
-      >
-        {renderNavItems()}
-      </Box>
-      <Box sx={{ px: collapsed ? 1.5 : 3, pb: 3 }}>
-        {!collapsed && (
-          <Typography
-            variant="caption"
-            color="rgba(148,163,184,0.7)"
-            sx={{ display: "block", textAlign: "center" }}
-          >
-            Secured admin workspace
-          </Typography>
         )}
       </Box>
     </Box>
   );
 
   return (
-    <Box
-      sx={{
-        display: "flex",
-        minHeight: "100vh",
-        background:
-          "linear-gradient(135deg, rgba(15,23,42,0.98) 0%, rgba(2,6,23,0.94) 45%, rgba(15,23,42,0.98) 100%)",
-      }}
-    >
+    <Box sx={{ display: "flex", minHeight: "100vh", background: "#F8F9FA" }}>
       <CssBaseline />
       {isDesktop ? (
         <Box
@@ -300,6 +445,10 @@ export default function PersistentDrawerLeft({ children }) {
             position: "fixed",
             height: "100vh",
             zIndex: theme.zIndex.drawer,
+            backgroundColor: SB.bg,
+            borderRight: `1px solid ${SB.border}`,
+            transition: "width 0.2s ease",
+            overflow: "hidden",
           }}
         >
           {sidebarContent}
@@ -315,9 +464,10 @@ export default function PersistentDrawerLeft({ children }) {
           PaperProps={{
             sx: {
               width: EXPANDED_SIDEBAR_WIDTH,
-              background:
-                "linear-gradient(180deg, rgba(15,23,42,0.97) 0%, rgba(30,64,175,0.82) 100%)",
-              color: "#e2e8f0",
+              backgroundColor: SB.bg,
+              borderRight: `1px solid ${SB.border}`,
+              color: SB.itemTextActive,
+              overflow: "hidden",
             },
           }}
         >
@@ -332,122 +482,62 @@ export default function PersistentDrawerLeft({ children }) {
           transition: "margin-left 0.3s ease",
           display: "flex",
           flexDirection: "column",
+          minWidth: 0,
         }}
       >
+        {/* Top bar */}
         <Box
-          component="header"
           sx={{
+            height: 56,
+            background: "#fff",
+            borderBottom: "1px solid #E8EBF0",
+            display: "flex",
+            alignItems: "center",
+            px: 3.5,
+            gap: 2,
+            flexShrink: 0,
             position: "sticky",
             top: 0,
-            zIndex: (theme) => theme.zIndex.appBar,
-            borderBottom: "1px solid rgba(148,163,184,0.18)",
-            background:
-              "linear-gradient(120deg, rgba(15,23,42,0.92), rgba(37, 99, 235, 0.35))",
-            backdropFilter: "blur(20px)",
+            zIndex: 10,
           }}
         >
-          <Stack
-            direction="row"
-            alignItems="center"
-            spacing={1.5}
-            useFlexGap
-            sx={{
-              px: { xs: 1.5, md: 3 },
-              py: { xs: 1, md: 1.4 },
-              flexWrap: { xs: "wrap", md: "nowrap" },
-              width: "100%",
-              justifyContent: "flex-start",
-              columnGap: { xs: 1.25, md: 2 },
-              rowGap: { xs: 1, md: 0 },
-            }}
-          >
-            <IconButton
-              onClick={() => {
-                if (isDesktop) {
-                  setExpanded((prev) => !prev);
-                } else {
-                  setMobileOpen(true);
-                }
-              }}
-              sx={{ color: "#f8fafc", flexShrink: 0 }}
-            >
-              <LuMenu size={20} />
-            </IconButton>
-            <Box
+          {/* Menu toggle — collapses sidebar on desktop, opens drawer on mobile */}
+          <IconButton onClick={handleMenuToggle} size="small">
+            <LuMenu size={18} />
+          </IconButton>
+
+          {/* View Live Site link */}
+          <Box sx={{ ml: "auto", display: "flex", alignItems: "center", gap: 1 }}>
+            <Button
+              component={Link}
+              href="/"
+              target="_blank"
+              variant="outlined"
+              size="small"
+              startIcon={<LuExternalLink size={13} />}
               sx={{
-                display: "flex",
-                alignItems: "center",
-                gap: 1,
-                flexGrow: 1,
-                minWidth: 0,
+                fontSize: "12px",
+                color: "#374151",
+                borderColor: "#E5E7EB",
+                textTransform: "none",
+                "&:hover": { borderColor: "#9E7A42", color: "#9E7A42" },
               }}
             >
-              <Typography variant="h6" fontWeight={700} color="#f8fafc">
-                Admin Dashboard
-              </Typography>
-              <Chip
-                label="Live"
-                size="small"
-                sx={{
-                  bgcolor: "rgba(59,130,246,0.2)",
-                  color: "#dbeafe",
-                  borderRadius: "999px",
-                  fontWeight: 600,
-                }}
-              />
-            </Box>
-            <Box sx={{ flexGrow: 1, display: { xs: "none", md: "block" } }} />
-            <Stack
-              direction="row"
-              spacing={1.5}
-              alignItems="center"
-              sx={{
-                width: { xs: "100%", md: "auto" },
-                justifyContent: { xs: "flex-end", md: "flex-start" },
-                flexShrink: 0,
-                ml: { xs: 0, md: 1.5 },
-                flexWrap: "wrap",
-                rowGap: 1,
-              }}
-            >
-              <Box sx={{ display: { xs: "none", sm: "block" }, textAlign: "right" }}>
-                <Typography variant="subtitle2" color="#f8fafc" fontWeight={600}>
-                  {user?.username || "Administrator"}
-                </Typography>
-                <Typography variant="caption" color="rgba(226,232,240,0.65)">
-                  Welcome back
-                </Typography>
-              </Box>
-              <Avatar
-                sx={{
-                  bgcolor: "rgba(59,130,246,0.6)",
-                  color: "#fff",
-                  width: 36,
-                  height: 36,
-                  fontWeight: 600,
-                }}
-              >
-                {user?.username?.[0]?.toUpperCase() || "A"}
-              </Avatar>
-              <LogoutButton />
-            </Stack>
-          </Stack>
-          {isPending && (
-            <LinearProgress
-              color="secondary"
-              sx={{ height: 2, borderRadius: 999, bgcolor: "rgba(15,23,42,0.4)" }}
-            />
-          )}
+              View Site
+            </Button>
+          </Box>
         </Box>
+
+        {isPending && (
+          <LinearProgress
+            sx={{ height: 2, flexShrink: 0 }}
+          />
+        )}
+
+        {/* Page content */}
         <Box
           component="main"
-          sx={{
-            flexGrow: 1,
-            p: { xs: 3, md: 4 },
-            background: "linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%)",
-            minHeight: { xs: "calc(100vh - 120px)", lg: "100%" },
-            color: "#0f172a",
-          }}
+          sx={{ flex: 1, overflow: "auto", background: "#F8F9FA" }}
         >
           <main className={`${openFonts.className} dashboard__main`}>
             {children}

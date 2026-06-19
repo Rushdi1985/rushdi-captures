@@ -49,12 +49,7 @@ const GalleryAdminCard = ({ gallery }) => {
   });
 
   const coverImage = useMemo(() => {
-    return (
-      gallery?.coverImage ||
-      gallery?.image ||
-      gallery?.cover ||
-      "/assets/photographer-3.jpg"
-    );
+    return gallery?.coverImage || gallery?.image || gallery?.cover || "";
   }, [gallery]);
 
   const handleEdit = async () => {
@@ -108,41 +103,61 @@ const GalleryAdminCard = ({ gallery }) => {
   return (
     <>
       <Card
+        elevation={0}
         sx={{
           height: "100%",
           display: "flex",
           flexDirection: "column",
-          borderRadius: 3,
           overflow: "hidden",
-          boxShadow: "0 18px 32px rgba(15, 23, 42, 0.12)",
           transition: "transform 0.3s ease, box-shadow 0.3s ease",
           "&:hover": {
-            transform: "translateY(-6px)",
-            boxShadow: "0 24px 50px rgba(15, 23, 42, 0.16)",
+            transform: "translateY(-4px)",
+            boxShadow: "0 12px 28px rgba(26, 22, 20, 0.12)",
           },
         }}
       >
         <Box sx={{ position: "relative" }}>
-          <CardMedia
-            component="img"
-            src={coverImage}
-            alt={gallery?.title}
-            sx={{
-              height: 220,
-              objectFit: "cover",
-            }}
-          />
+          {coverImage ? (
+            <CardMedia
+              component="img"
+              height="140"
+              image={coverImage}
+              alt={gallery?.title}
+              sx={{ objectFit: "cover" }}
+            />
+          ) : (
+            <Box
+              sx={{
+                height: 140,
+                background: "#F1EFEC",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                color: "#C8BFB0",
+                fontFamily: "'Cormorant Garamond', Georgia, serif",
+                fontSize: "36px",
+                fontWeight: 300,
+              }}
+            >
+              {gallery?.title?.charAt(0) || "G"}
+            </Box>
+          )}
           {gallery?.featured && (
             <Chip
-              icon={<LuSparkles size={18} />}
+              icon={<LuSparkles size={14} />}
               label="Featured"
-              color="secondary"
+              size="small"
               sx={{
                 position: "absolute",
-                top: 16,
-                right: 16,
+                top: 12,
+                right: 12,
+                fontSize: "9px",
+                height: 20,
                 fontWeight: 600,
                 textTransform: "uppercase",
+                background: "rgba(26,22,20,0.75)",
+                color: "#EAE4DB",
+                "& .MuiChip-icon": { color: "#C9A96E" },
               }}
             />
           )}
@@ -152,9 +167,24 @@ const GalleryAdminCard = ({ gallery }) => {
             flexGrow: 1,
             display: "flex",
             flexDirection: "column",
-            gap: 1.5,
+            gap: 1,
           }}
         >
+          <Box>
+            <Chip
+              label={gallery?.category || "other"}
+              size="small"
+              sx={{
+                fontSize: "9px",
+                height: 18,
+                background: "rgba(158,122,66,0.1)",
+                color: "#9E7A42",
+                border: "1px solid rgba(158,122,66,0.25)",
+                letterSpacing: "0.05em",
+                textTransform: "uppercase",
+              }}
+            />
+          </Box>
           <Typography variant="h6" fontWeight={600}>
             {gallery?.title}
           </Typography>
@@ -164,61 +194,56 @@ const GalleryAdminCard = ({ gallery }) => {
         </CardContent>
         <CardActions
           sx={{
-            px: 3,
-            pb: 3,
             pt: 0,
-            gap: 1.5,
+            pb: 1.5,
+            px: 1.5,
+            gap: 1,
             alignItems: "center",
             justifyContent: "space-between",
             flexWrap: "nowrap",
           }}
         >
           <Stack direction="row" spacing={1} alignItems="center">
-            <Tooltip title="Manage albums">
-              <IconButton
-                component={Link}
-                href={`/dashboard/galleries/${gallery?._id}`}
-                color="primary"
-                size="large"
-              >
-                <LuLayers />
-              </IconButton>
-            </Tooltip>
-            <Tooltip title="Edit details">
-              <IconButton
-                onClick={() => setEditOpen(true)}
-                color="primary"
-                size="large"
-              >
-                <LuPencil />
-              </IconButton>
-            </Tooltip>
-            <Tooltip title="Delete gallery">
-              <IconButton
-                onClick={() => setDeleteOpen(true)}
-                color="error"
-                size="large"
-              >
-                <LuTrash2 />
-              </IconButton>
-            </Tooltip>
+            <Button
+              component={Link}
+              href={`/dashboard/galleries/${gallery?._id}`}
+              variant="outlined"
+              size="small"
+              startIcon={<LuLayers size={14} />}
+              sx={{ color: "#374151", borderColor: "#E5E7EB" }}
+            >
+              Manage
+            </Button>
+            <Button
+              onClick={() => setEditOpen(true)}
+              variant="outlined"
+              size="small"
+              startIcon={<LuPencil size={14} />}
+              sx={{ color: "#374151", borderColor: "#E5E7EB" }}
+            >
+              Edit
+            </Button>
+            <Button
+              onClick={() => setDeleteOpen(true)}
+              size="small"
+              startIcon={<LuTrash2 size={14} />}
+              sx={{ color: "#EF4444" }}
+            >
+              Delete
+            </Button>
           </Stack>
-          <Box display="flex" alignItems="center">
-            <Tooltip title="Open public gallery page">
-              <Button
-                component={Link}
-                href={`/galleries/${gallery?._id}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                variant="outlined"
-                size="small"
-                startIcon={<LuExternalLink />}
-                sx={{ textTransform: "none", borderRadius: 999 }}
-              >
-                View live
-              </Button>
-            </Tooltip>
-          </Box>
+          <Tooltip title="Open public gallery page">
+            <IconButton
+              component={Link}
+              href={`/galleries/${gallery?._id}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              size="small"
+              sx={{ color: "#9E7A42" }}
+            >
+              <LuExternalLink size={14} />
+            </IconButton>
+          </Tooltip>
         </CardActions>
       </Card>
 

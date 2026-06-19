@@ -1,8 +1,8 @@
 "use client";
 
-import { Stack, Typography } from "@mui/material";
+import { Box, Stack, Typography } from "@mui/material";
 
-const AdminSectionHeader = ({ title, subtitle, action }) => {
+const AdminSectionHeader = ({ title, subtitle, action, label }) => {
   return (
     <Stack
       direction={{ xs: "column", md: "row" }}
@@ -10,27 +10,64 @@ const AdminSectionHeader = ({ title, subtitle, action }) => {
       alignItems={{ xs: "flex-start", md: "center" }}
       justifyContent="space-between"
       sx={{
-        mb: 3,
+        position: "relative",
+        overflow: "hidden",
+        mx: 2.5,
         mt: 2,
+        mb: 0,
         p: { xs: 2, md: 3 },
-        borderRadius: 3,
-        color: "#fff",
-        boxShadow: "0 20px 40px rgba(15, 23, 42, 0.18)",
+        borderRadius: 2,
+        color: "#EAE4DB",
         background:
-          "radial-gradient(circle at top left, rgba(255,255,255,0.16), transparent 40%), linear-gradient(135deg, rgba(17,24,39,0.9), rgba(30,64,175,0.8))",
+          "linear-gradient(135deg, #1A1614 0%, #2C2318 60%, #342B1E 100%)",
       }}
     >
-      <Stack spacing={0.5}>
-        <Typography variant="h4" fontWeight={600} lineHeight={1.2}>
+      {/* Ambient light effect */}
+      <Box
+        sx={{
+          position: "absolute",
+          top: "-30px",
+          right: "-30px",
+          width: 140,
+          height: 140,
+          borderRadius: "50%",
+          background: "rgba(158,122,66,0.07)",
+          pointerEvents: "none",
+        }}
+      />
+      <Stack spacing={0.5} sx={{ position: "relative", zIndex: 1 }}>
+        {label && (
+          <Typography
+            variant="overline"
+            sx={{ color: "rgba(158,122,66,0.7)", display: "block" }}
+          >
+            {label}
+          </Typography>
+        )}
+        <Typography
+          sx={{
+            fontFamily: "'Cormorant Garamond', Georgia, serif",
+            fontWeight: 300,
+            fontSize: { xs: "22px", md: "24px" },
+            color: "#EAE4DB",
+            lineHeight: 1.2,
+          }}
+        >
           {title}
         </Typography>
         {subtitle && (
-          <Typography variant="body1" sx={{ opacity: 0.85, maxWidth: 640 }}>
+          <Typography
+            sx={{
+              color: "rgba(234,228,219,0.4)",
+              fontWeight: 300,
+              maxWidth: 640,
+            }}
+          >
             {subtitle}
           </Typography>
         )}
       </Stack>
-      {action}
+      <Box sx={{ position: "relative", zIndex: 1 }}>{action}</Box>
     </Stack>
   );
 };
