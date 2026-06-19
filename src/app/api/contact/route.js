@@ -14,9 +14,15 @@ export async function GET(request) {
     }
 
     await connectToDb();
-    const submissions = await Contact.find({})
+
+    const url = new URL(request.url);
+    const readFilter = url.searchParams.get("read");
+    const query =
+      readFilter !== null ? { read: readFilter === "true" } : {};
+
+    const submissions = await Contact.find(query)
       .sort({ createdAt: -1 })
-      .limit(100)
+      .limit(50)
       .select("-__v");
 
     return NextResponse.json({
@@ -46,5 +52,34 @@ export async function PUT(request) {
     return NextResponse.json({ success: true });
   } catch (error) {
     return NextResponse.json({ success: false }, { status: 500 });
+  }
+}
+
+export async function DELETE(request) {
+  try {
+    const user = await AuthUser(request);
+    if (!user)
+      return NextResponse.json(
+        { message: "Unauthorised" },
+        { status: 401 }
+      );
+
+    const { id } = await request.json();
+    if (!id)
+      return NextResponse.json(
+        { message: "ID required" },
+        { status: 400 }
+      );
+
+    await connectToDb();
+    await Contact.findByIdAndDelete(id);
+
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    console.warn("Contact delete error:", error.message);
+    return NextResponse.json(
+      { message: "Delete failed" },
+      { status: 500 }
+    );
   }
 }

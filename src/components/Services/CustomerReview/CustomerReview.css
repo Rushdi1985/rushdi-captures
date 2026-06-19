@@ -53,6 +53,39 @@
   line-height: 1.8em;
   color: rgba(32, 26, 18, 0.7);
 }
+
+/* ===== Stars + author ===== */
+.review__stars {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  margin-bottom: 18px;
+  font-size: 18px;
+  line-height: 1;
+}
+.review__star {
+  color: #ddd5ca;
+}
+.review__star.is-filled {
+  color: #9e7a42;
+}
+.review__author {
+  margin-top: 22px;
+}
+.review__author-name {
+  display: block;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--rc-dark);
+}
+.review__author-role {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #9e7a42;
+}
 .slider-controler .swiper-button-next {
   right: 1% !important;
   transform: translateX(100px) !important;

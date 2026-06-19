@@ -3,12 +3,14 @@
 import AdminSectionHeader from "@/components/Dashboard/Layout/AdminSectionHeader";
 import { authHeaders } from "@/constants/getCookies";
 import {
+  Box,
   Button,
   Dialog,
   DialogActions,
   DialogContent,
   DialogTitle,
   Grid,
+  IconButton,
   Stack,
   TextField,
   Typography,
@@ -16,11 +18,15 @@ import {
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import toast from "react-hot-toast";
+import { LuStar } from "react-icons/lu";
 
 const emptyReview = (nextOrder = 1) => ({
   title: "",
   text: "",
   order: nextOrder,
+  authorName: "",
+  authorRole: "",
+  rating: 5,
 });
 
 const ReviewsManager = ({ reviews = [] }) => {
@@ -47,6 +53,9 @@ const ReviewsManager = ({ reviews = [] }) => {
         title: review.title || "",
         text: review.text || "",
         order: review.order ?? 1,
+        authorName: review.authorName || "",
+        authorRole: review.authorRole || "",
+        rating: review.rating ?? 5,
       });
       setEditingReview(review);
     } else {
@@ -78,6 +87,9 @@ const ReviewsManager = ({ reviews = [] }) => {
         title: formState.title,
         text: formState.text,
         order: Number.isFinite(formState.order) ? formState.order : 0,
+        authorName: formState.authorName,
+        authorRole: formState.authorRole,
+        rating: formState.rating ?? 5,
       };
 
       const url = editingReview
@@ -150,7 +162,7 @@ const ReviewsManager = ({ reviews = [] }) => {
         {sortedReviews.map((review) => (
           <Grid item xs={12} md={6} key={review._id}>
             <Stack
-              spacing={1.5}
+              spacing={1}
               sx={{
                 border: "1px solid",
                 borderColor: "divider",
@@ -159,13 +171,52 @@ const ReviewsManager = ({ reviews = [] }) => {
                 height: "100%",
               }}
             >
-              <Typography variant="subtitle2" color="text.secondary">
-                {String(review.order ?? 0).padStart(2, "0")}
+              {/* Stars */}
+              <Box sx={{ display: "flex", gap: 0.25, mb: 1 }}>
+                {[1, 2, 3, 4, 5].map((s) => (
+                  <LuStar
+                    key={s}
+                    size={12}
+                    fill={s <= (review.rating || 5) ? "#f59e0b" : "none"}
+                    color={s <= (review.rating || 5) ? "#f59e0b" : "#e2e8f0"}
+                  />
+                ))}
+              </Box>
+
+              {/* Title (the review headline) */}
+              <Typography variant="body2" sx={{ fontWeight: 500, mb: 0.5 }}>
+                {review.title}
               </Typography>
-              <Typography variant="h6">{review.title}</Typography>
-              <Typography variant="body2" color="text.secondary">
+
+              {/* Body text */}
+              <Typography
+                variant="caption"
+                sx={{ color: "#64748b", display: "block", mb: 1 }}
+              >
                 {review.text}
               </Typography>
+
+              {/* Author */}
+              {review.authorName && (
+                <Box sx={{ mt: "auto", pt: 1, borderTop: "1px solid #f1f5f9" }}>
+                  <Typography variant="caption" sx={{ fontWeight: 500 }}>
+                    — {review.authorName}
+                  </Typography>
+                  {review.authorRole && (
+                    <Typography
+                      variant="caption"
+                      sx={{
+                        display: "block",
+                        color: "#9E7A42",
+                        fontSize: "10px",
+                      }}
+                    >
+                      {review.authorRole}
+                    </Typography>
+                  )}
+                </Box>
+              )}
+
               <Stack direction="row" spacing={1} mt={1}>
                 <Button
                   size="small"
@@ -227,6 +278,68 @@ const ReviewsManager = ({ reviews = [] }) => {
               fullWidth
               required
             />
+
+            {/* Author Name */}
+            <TextField
+              label="Client Name"
+              name="authorName"
+              value={formState.authorName || ""}
+              onChange={handleInputChange}
+              fullWidth
+              placeholder="e.g. Sarah & James"
+              helperText="The client's name (displayed with the review)"
+              inputProps={{ maxLength: 100 }}
+            />
+
+            {/* Author Role / Session Type */}
+            <TextField
+              label="Session Type"
+              name="authorRole"
+              value={formState.authorRole || ""}
+              onChange={handleInputChange}
+              fullWidth
+              placeholder="e.g. Wedding Client · Ottawa 2024"
+              helperText="What kind of session? Shown below the name."
+              inputProps={{ maxLength: 100 }}
+            />
+
+            {/* Rating */}
+            <Box>
+              <Typography
+                variant="caption"
+                sx={{ display: "block", mb: 1, color: "#6b7280" }}
+              >
+                Rating
+              </Typography>
+              <Box sx={{ display: "flex", gap: 0.5 }}>
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <IconButton
+                    key={star}
+                    size="small"
+                    onClick={() =>
+                      setFormState((prev) => ({ ...prev, rating: star }))
+                    }
+                    sx={{
+                      color:
+                        star <= (formState.rating || 5)
+                          ? "#f59e0b"
+                          : "#e2e8f0",
+                      p: 0.5,
+                    }}
+                  >
+                    <LuStar
+                      size={22}
+                      fill={
+                        star <= (formState.rating || 5)
+                          ? "currentColor"
+                          : "none"
+                      }
+                    />
+                  </IconButton>
+                ))}
+              </Box>
+            </Box>
+
             <TextField
               label="Order"
               type="number"

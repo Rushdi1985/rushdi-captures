@@ -27,8 +27,16 @@ export async function POST(request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const payload = await request.json();
-    const review = await Review.create(payload);
+    const reqBody = await request.json();
+    const { title, text, order, authorName, authorRole, rating } = reqBody;
+    const review = await Review.create({
+      title,
+      text,
+      order,
+      authorName,
+      authorRole,
+      rating,
+    });
     revalidateTag("home-reviews");
 
     return NextResponse.json(
@@ -59,8 +67,13 @@ export async function PUT(request) {
       );
     }
 
-    const payload = await request.json();
-    const review = await Review.findByIdAndUpdate(id, payload, { new: true });
+    const reqBody = await request.json();
+    const { title, text, order, authorName, authorRole, rating } = reqBody;
+    const review = await Review.findByIdAndUpdate(
+      id,
+      { title, text, order, authorName, authorRole, rating },
+      { new: true, runValidators: true }
+    );
 
     if (!review) {
       return NextResponse.json(

@@ -44,8 +44,34 @@ const CustomerReviewSlider = ({ reviews }) => {
       >
         {reviews.map((item) => (
           <SwiperSlide className="swiper__slide" key={item._id ?? item.title}>
+            <div
+              className="review__stars"
+              aria-label={`${item.rating || 5} out of 5 stars`}
+            >
+              {[1, 2, 3, 4, 5].map((s) => (
+                <span
+                  key={s}
+                  aria-hidden="true"
+                  className={`review__star ${
+                    s <= (item.rating || 5) ? "is-filled" : ""
+                  }`}
+                >
+                  ★
+                </span>
+              ))}
+            </div>
             <Title text={item.title} className={"title"} />
             <p>{item.text}</p>
+            {item.authorName && (
+              <div className="review__author">
+                <span className="review__author-name">
+                  — {item.authorName}
+                </span>
+                {item.authorRole && (
+                  <span className="review__author-role">{item.authorRole}</span>
+                )}
+              </div>
+            )}
           </SwiperSlide>
         ))}
         <div className="slider-controler">

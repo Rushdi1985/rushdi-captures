@@ -16,6 +16,23 @@ const reviewSchema = new mongoose.Schema(
       type: Number,
       default: 0,
     },
+    authorName: {
+      type: String,
+      default: "",
+      maxLength: [100, "Author name max 100 chars"],
+    },
+    authorRole: {
+      type: String,
+      default: "",
+      maxLength: [100, "Role max 100 chars"],
+      // e.g. "Wedding Client", "Portrait Session"
+    },
+    rating: {
+      type: Number,
+      default: 5,
+      min: 1,
+      max: 5,
+    },
   },
   {
     timestamps: true,
