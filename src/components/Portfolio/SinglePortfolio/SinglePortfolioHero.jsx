@@ -23,9 +23,9 @@ const SinglePortfolioHero = ({ data, nextStory }) => {
 
   if (!data) return null;
 
-  // Full image set for the gallery + lightbox.
+  // Full image set for the gallery + lightbox. featured2 is shown as the
+  // full-bleed image above, so the gallery starts at featured3.
   const allPhotos = [
-    data?.featured2,
     data?.featured3,
     ...(Array.isArray(data?.otherPhotos) ? data.otherPhotos : []),
   ].filter(Boolean);
