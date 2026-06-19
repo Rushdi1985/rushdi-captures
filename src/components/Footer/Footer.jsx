@@ -15,6 +15,7 @@ const portfolio = [
   { href: "/galleries?category=events", text: "Events & Concert" },
   { href: "/galleries?category=landscape", text: "Nature & Landscape" },
   { href: "/galleries?category=documentary", text: "Documentary" },
+  { href: "/strangers", text: "Strangers" },
 ];
 
 const Footer = ({ settings = {} }) => {

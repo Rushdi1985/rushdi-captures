@@ -11,6 +11,7 @@ import "./Navbar.css";
 const navigationLinks = [
   { href: "/", text: "Home" },
   { href: "/galleries", text: "Portfolio" },
+  { href: "/strangers", text: "Strangers" },
   { href: "/stories", text: "Stories" },
   { href: "/about", text: "About" },
   { href: "/contact", text: "Contact" },
