@@ -21,6 +21,7 @@ const AlbumPage = async ({ params: { album } }) => {
     <PublicAlbumList
       albums={result?.data || []}
       galleryTitle={result?.galleryTitle || "Portfolio"}
+      category={result?.galleryCategory || null}
       galleryId={album}
     />
   );

@@ -104,6 +104,13 @@ const GalleriesListing = ({
         })}
       </nav>
 
+      {/* Back to all work — shown on filtered category views */}
+      {activeCategory && (
+        <Link href="/galleries" className="backLink">
+          ← All Work
+        </Link>
+      )}
+
       {/* SECTION C — CONTENT */}
       {!activeCategory ? (
         // Overview: dynamic category grid derived from gallery data

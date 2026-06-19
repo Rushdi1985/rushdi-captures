@@ -213,6 +213,24 @@
   border-bottom-color: var(--rc-accent);
 }
 
+/* ---- BACK LINK (filtered category view) ---- */
+.backLink {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--rc-accent);
+  text-decoration: none;
+  padding: 16px 60px;
+  border-bottom: 1px solid var(--rc-border);
+  background: var(--rc-bg);
+  transition: opacity 0.2s ease;
+}
+
+.backLink:hover {
+  opacity: 0.7;
+}
+
 /* ---- SECTION C: FILTERED GALLERY GRID ---- */
 .gl__galGrid {
   margin-top: 3px;
@@ -333,6 +351,10 @@
   .gl__tabs {
     padding: 0 24px;
     gap: 20px;
+  }
+
+  .backLink {
+    padding: 14px 24px;
   }
 
   .gl__galGrid {

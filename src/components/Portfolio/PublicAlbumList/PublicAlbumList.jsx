@@ -2,6 +2,16 @@ import { garamond } from "@/constants/fonts";
 import Link from "next/link";
 import "./PublicAlbumList.css";
 
+// Human-readable labels for gallery categories, used in the breadcrumb.
+const CATEGORY_LABELS = {
+  portraits: "Portraits & Families",
+  events: "Events & Concert",
+  landscape: "Nature & Landscape",
+  documentary: "Documentary",
+  wedding: "Wedding",
+  strangers: "Strangers",
+};
+
 // Renders a title with its last word italicised for an editorial accent.
 const renderTitle = (title) => {
   if (!title) return null;
@@ -15,17 +25,28 @@ const renderTitle = (title) => {
   );
 };
 
-const PublicAlbumList = ({ albums = [], galleryTitle = "Portfolio", galleryId }) => {
+const PublicAlbumList = ({
+  albums = [],
+  galleryTitle = "Portfolio",
+  category = null,
+  galleryId,
+}) => {
   return (
     <div className="pal">
       {/* SECTION A — HEADER */}
       <header className="pal__header">
         <div className="pal__headerLeft">
           <nav className="pal__breadcrumb">
-            <Link href="/">Home</Link>
-            <span className="pal__breadSep">/</span>
             <Link href="/galleries">Portfolio</Link>
             <span className="pal__breadSep">/</span>
+            {category && (
+              <>
+                <Link href={`/galleries?category=${category}`}>
+                  {CATEGORY_LABELS[category] || category}
+                </Link>
+                <span className="pal__breadSep">/</span>
+              </>
+            )}
             <span className="pal__breadCurrent">{galleryTitle}</span>
           </nav>
           <h1 className={`pal__title ${garamond.className}`}>

@@ -71,7 +71,7 @@ export async function GET(request) {
         })
         .lean(),
       id && id !== "undefined"
-        ? Gallery.findById(id).select("title").lean()
+        ? Gallery.findById(id).select("title category").lean()
         : null,
     ]);
 
@@ -92,6 +92,7 @@ export async function GET(request) {
       return NextResponse.json({
         success: false,
         galleryTitle: galleryTitleDoc?.title,
+        galleryCategory: galleryTitleDoc?.category,
         data: [],
       });
     }
@@ -100,6 +101,7 @@ export async function GET(request) {
       success: true,
       data,
       galleryTitle: galleryTitleDoc?.title,
+      galleryCategory: galleryTitleDoc?.category,
       count: total,
     });
   } catch (error) {

@@ -42,6 +42,7 @@ const ImageTablePage = async ({ params }) => {
     <SingleGallery
       title={albumTitle || current?.title || "Gallery"}
       parentTitle={albumsRes?.galleryTitle || "Portfolio"}
+      category={albumsRes?.galleryCategory || null}
       description={current?.description || ""}
       photos={photos}
       prevGallery={prevGallery}

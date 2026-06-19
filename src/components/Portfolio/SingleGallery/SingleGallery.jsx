@@ -8,6 +8,16 @@ import Lightbox from "yet-another-react-lightbox";
 import "yet-another-react-lightbox/styles.css";
 import "./SingleGallery.css";
 
+// Human-readable labels for gallery categories, used in the breadcrumb.
+const CATEGORY_LABELS = {
+  portraits: "Portraits & Families",
+  events: "Events & Concert",
+  landscape: "Nature & Landscape",
+  documentary: "Documentary",
+  wedding: "Wedding",
+  strangers: "Strangers",
+};
+
 // Renders a title with its last word italicised for an editorial accent.
 const renderTitle = (title) => {
   if (!title) return null;
@@ -24,6 +34,7 @@ const renderTitle = (title) => {
 const SingleGallery = ({
   title,
   parentTitle = "Portfolio",
+  category = null,
   description,
   photos = [],
   prevGallery,
@@ -56,10 +67,22 @@ const SingleGallery = ({
         <div className="sgal__headerContent">
           <div className="sgal__headerLeft">
             <nav className="sgal__breadcrumb">
-              <Link href="/">Home</Link>
-              <span className="sgal__breadSep">/</span>
               <Link href="/galleries">Portfolio</Link>
               <span className="sgal__breadSep">/</span>
+              {category && (
+                <>
+                  <Link href={`/galleries?category=${category}`}>
+                    {CATEGORY_LABELS[category] || category}
+                  </Link>
+                  <span className="sgal__breadSep">/</span>
+                </>
+              )}
+              {parentTitle && albumParam && (
+                <>
+                  <Link href={`/galleries/${albumParam}`}>{parentTitle}</Link>
+                  <span className="sgal__breadSep">/</span>
+                </>
+              )}
               <span className="sgal__breadCurrent">{title}</span>
             </nav>
             <h1 className={`sgal__title ${garamond.className}`}>
@@ -144,7 +167,13 @@ const SingleGallery = ({
           <div />
         )}
 
-        <span className="sgal__navCenter">{parentTitle}</span>
+        {albumParam ? (
+          <Link href={`/galleries/${albumParam}`} className="sgal__navCenter">
+            ← Back to Gallery
+          </Link>
+        ) : (
+          <span className="sgal__navCenter">{parentTitle}</span>
+        )}
 
         {nextGallery ? (
           <Link
