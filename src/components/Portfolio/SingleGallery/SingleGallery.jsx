@@ -18,6 +18,17 @@ const CATEGORY_LABELS = {
   strangers: "Strangers",
 };
 
+// Lowercase, sentence-friendly category labels for the conversion CTA, e.g.
+// "Planning a wedding session?" — kept separate from the breadcrumb labels.
+const CTA_CATEGORY_LABELS = {
+  portraits: "portrait",
+  events: "event",
+  landscape: "nature & landscape",
+  documentary: "documentary",
+  wedding: "wedding",
+  strangers: "street portrait",
+};
+
 // Renders a title with its last word italicised for an editorial accent.
 const renderTitle = (title) => {
   if (!title) return null;
@@ -154,7 +165,23 @@ const SingleGallery = ({
         </div>
       )}
 
-      {/* 4. GALLERY NAVIGATION */}
+      {/* 4. CONVERSION CTA — visitor is at peak interest after viewing work */}
+      <div className="sgal__cta">
+        <div className="sgal__ctaInner">
+          <p className="sgal__ctaText">
+            {category
+              ? `Planning a ${
+                  CTA_CATEGORY_LABELS[category] || category.toLowerCase()
+                } session?`
+              : "Interested in working together?"}
+          </p>
+          <Link href="/contact" className="sgal__ctaLink">
+            Schedule a free consultation →
+          </Link>
+        </div>
+      </div>
+
+      {/* 5. GALLERY NAVIGATION */}
       <nav className="sgal__nav">
         {prevGallery ? (
           <Link

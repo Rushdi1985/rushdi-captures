@@ -51,6 +51,38 @@ const AboutHero = async () => {
         </div>
         <AboutBio text={data?.text} />
       </section>
+
+      {/* SECTION C — How it works */}
+      <div className="aboutProcess">
+        <div className="aboutProcessLabel">How it works</div>
+        <div className="aboutProcessSteps">
+          {[
+            {
+              num: "01",
+              title: "Free consultation",
+              desc: "A 30-minute call to understand your vision, timeline, and what matters most.",
+            },
+            {
+              num: "02",
+              title: "We plan together",
+              desc: "Location, timing, mood — every detail considered to tell your story well.",
+            },
+            {
+              num: "03",
+              title: "You receive your images",
+              desc: "Fully edited, delivered within 2 weeks. Yours to keep, share, and treasure.",
+            },
+          ].map((step) => (
+            <div key={step.num} className="aboutProcessStep">
+              <span className="aboutProcessNum">{step.num}</span>
+              <div>
+                <div className="aboutProcessTitle">{step.title}</div>
+                <div className="aboutProcessDesc">{step.desc}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
     </>
   );
 };

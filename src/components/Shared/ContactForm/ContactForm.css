@@ -187,6 +187,14 @@ a.contact__info-val:hover {
   color: #c0392b;
 }
 
+.contactResponseNote {
+  font-size: 11px;
+  color: var(--rc-muted);
+  text-align: center;
+  margin-top: 13px;
+  font-style: italic;
+}
+
 @media only screen and (max-width: 900px) {
   .contact__hero {
     padding: 64px 28px;

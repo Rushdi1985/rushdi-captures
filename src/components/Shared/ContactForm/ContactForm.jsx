@@ -113,7 +113,7 @@ const ContactForm = ({ settings = {} }) => {
             </div>
 
             <div className="contact__availability">
-              Currently accepting bookings for 2025–2026
+              Currently accepting bookings for 2026–2027
             </div>
           </div>
 
@@ -166,6 +166,10 @@ const ContactForm = ({ settings = {} }) => {
             >
               {messageSending ? "Sending…" : "Submit"}
             </button>
+
+            <p className="contactResponseNote">
+              I typically respond within 24 hours.
+            </p>
 
             {!!responseMessage.message && (
               <p

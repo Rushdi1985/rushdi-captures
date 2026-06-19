@@ -226,7 +226,49 @@
   color: var(--rc-muted);
 }
 
-/* ---- 4. GALLERY NAVIGATION ---- */
+/* ---- 4. CONVERSION CTA ---- */
+.sgal__cta {
+  background: var(--rc-surface);
+  border-top: 1px solid var(--rc-border);
+  padding: 34px 60px;
+  text-align: center;
+}
+
+.sgal__ctaInner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 34px;
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+.sgal__ctaText {
+  font-size: 14px;
+  color: var(--rc-muted);
+  font-weight: 300;
+  font-family: var(--font-garamond);
+  font-style: italic;
+}
+
+.sgal__ctaLink {
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--rc-accent);
+  text-decoration: none;
+  white-space: nowrap;
+  border-bottom: 1px solid rgba(158, 122, 66, 0.35);
+  padding-bottom: 2px;
+  transition: border-color 0.2s ease;
+  flex-shrink: 0;
+}
+
+.sgal__ctaLink:hover {
+  border-color: var(--rc-accent);
+}
+
+/* ---- 5. GALLERY NAVIGATION ---- */
 .sgal__nav {
   background: var(--rc-surface);
   border-top: 1px solid var(--rc-border);
@@ -307,6 +349,17 @@
 
   .sgal__nav {
     padding: 18px 24px;
+  }
+}
+
+@media (max-width: 600px) {
+  .sgal__cta {
+    padding: 21px;
+  }
+
+  .sgal__ctaInner {
+    flex-direction: column;
+    gap: 13px;
   }
 }
 

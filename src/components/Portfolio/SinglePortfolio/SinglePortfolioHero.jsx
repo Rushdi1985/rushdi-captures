@@ -162,6 +162,22 @@ const SinglePortfolioHero = ({ data, nextStory, moreStories }) => {
         </section>
       )}
 
+      {/* Story conversion — placed after content, before end strip */}
+      <div className="storyConvert">
+        <div className="storyConvertInner">
+          <p className={`storyConvertTitle ${garamond.className}`}>
+            Interested in having your story told?
+          </p>
+          <p className="storyConvertSub">
+            Every milestone deserves to be preserved. Let&apos;s create
+            something together.
+          </p>
+          <Link href="/contact" className="storyConvertLink">
+            Schedule a free consultation →
+          </Link>
+        </div>
+      </div>
+
       {/* ── SECTION 9: END STRIP ── */}
       <div className="storyEndStrip">
         <button onClick={() => router.back()} className="storyEndBack">

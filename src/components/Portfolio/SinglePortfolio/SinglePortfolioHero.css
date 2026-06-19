@@ -342,6 +342,62 @@
   text-align: center;
 }
 
+/* ── STORY CONVERSION ── */
+.storyConvert {
+  background: var(--rc-darkest);
+  padding: 55px 60px;
+  text-align: center;
+}
+
+.storyConvertInner {
+  max-width: 480px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 13px;
+}
+
+.storyConvertTitle {
+  font-size: 34px;
+  font-weight: 300;
+  color: #eae4db;
+  line-height: 1.1;
+}
+
+.storyConvertSub {
+  font-size: 13px;
+  color: rgba(234, 228, 219, 0.45);
+  line-height: 1.8;
+  font-weight: 300;
+}
+
+.storyConvertLink {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--rc-accent);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(158, 122, 66, 0.4);
+  padding-bottom: 3px;
+  transition: border-color 0.2s;
+}
+
+.storyConvertLink:hover {
+  border-color: var(--rc-accent);
+}
+
+@media (max-width: 768px) {
+  .storyConvert {
+    padding: 34px 21px;
+  }
+  .storyConvertTitle {
+    font-size: 26px;
+  }
+}
+
 /* ── SECTION 9: END STRIP ── */
 .storyEndStrip {
   padding: 21px 55px;
