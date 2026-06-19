@@ -2,7 +2,7 @@
 import Captions from "yet-another-react-lightbox/plugins/captions";
 import "yet-another-react-lightbox/plugins/captions.css";
 
-import Title from "@/components/Shared/Title/Title";
+import AdminSectionHeader from "@/components/Dashboard/Layout/AdminSectionHeader";
 import {
   Button,
   Checkbox,
@@ -13,6 +13,7 @@ import {
   DialogContentText,
   DialogTitle,
   FormControlLabel,
+  Stack,
   TextField,
 } from "@mui/material";
 import { useEffect, useRef, useState } from "react";
@@ -114,49 +115,32 @@ const ImageTable = ({ data: { data, albumTitle }, isAdmin = true }) => {
 
   return (
     <Container>
-      {" "}
-      <Title styles={{ textAlign: "center", marginTop: "10px" }}>
-        {albumTitle}
-      </Title>
-      <Button
-        variant="contained"
-        startIcon={<FaBackward />}
-        sx={{
-          m: 1,
-          position: "fixed",
-          top: "60px",
-          left: "60px",
-          width: "fit-content",
-        }}
-        onClick={() => back()}
-        color="success"
-        size="small"
-        align="right"
-      >
-        {" "}
-        Back
-      </Button>
-      {isAdmin && (
-        <>
-          <Button
-            variant="contained"
-            sx={{
-              m: 1,
-              position: "fixed",
-              top: "60px",
-              right: "0",
-              width: "fit-content",
-            }}
-            onClick={() => setIsEditModal(true)}
-            color="success"
-            size="small"
-            align="right"
-          >
-            {" "}
-            Add New Photos
-          </Button>
-        </>
-      )}
+      <AdminSectionHeader
+        title={albumTitle}
+        action={
+          <Stack direction="row" spacing={1} flexWrap="wrap">
+            <Button
+              variant="contained"
+              startIcon={<FaBackward />}
+              onClick={() => back()}
+              color="success"
+              size="small"
+            >
+              Back
+            </Button>
+            {isAdmin && (
+              <Button
+                variant="contained"
+                onClick={() => setIsEditModal(true)}
+                color="success"
+                size="small"
+              >
+                Add New Photos
+              </Button>
+            )}
+          </Stack>
+        }
+      />
       <MasonryPhotoAlbum
         photos={photos.map((photo, index) => ({
           ...photo,
