@@ -6,6 +6,10 @@ import Story from "@/models/Story/StoryModel";
 import Contact from "@/models/Contact/ContactModel";
 import ImageTable from "@/models/Gallery/ImageTable";
 import Album from "@/models/Gallery/AlbumModel";
+import Hero from "@/models/Home/HeroModel";
+import About from "@/models/About/AboutModel";
+import Review from "@/models/Home/ReviewModel";
+import Settings from "@/models/Settings/SettingsModel";
 
 export const dynamic = "force-dynamic";
 
@@ -30,6 +34,10 @@ export async function GET(request) {
       recentContacts,
       featuredStory,
       recentGalleries,
+      heroData,
+      aboutData,
+      reviewCount,
+      settingsData,
     ] = await Promise.all([
       Gallery.countDocuments({}),
       Story.countDocuments({}),
@@ -44,6 +52,10 @@ export async function GET(request) {
         .sort({ createdAt: -1 })
         .limit(3)
         .select("title category coverImage createdAt"),
+      Hero.findOne({}).select("photos"),
+      About.findOne({}).select("text"),
+      Review.countDocuments({}),
+      Settings.findOne({}).select("phone email"),
     ]);
 
     return NextResponse.json({
@@ -56,6 +68,13 @@ export async function GET(request) {
         recentContacts,
         featuredStory,
         recentGalleries,
+        heroHasPhoto: (heroData?.photos?.length || 0) > 0,
+        aboutHasText: !!aboutData?.text?.trim(),
+        reviews: reviewCount,
+        settings: {
+          phone: settingsData?.phone || "",
+          email: settingsData?.email || "",
+        },
       },
     });
   } catch (error) {

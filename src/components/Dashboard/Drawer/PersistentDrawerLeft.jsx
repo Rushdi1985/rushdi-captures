@@ -126,6 +126,18 @@ export default function PersistentDrawerLeft({ children }) {
     [router, startTransition, isDesktop]
   );
 
+  const isActive = React.useCallback(
+    (href) => {
+      if (href === "/dashboard") {
+        // Overview: only active on the exact overview page
+        return pathname === "/dashboard";
+      }
+      // All other items: active when on that page OR any sub-page
+      return pathname === href || pathname.startsWith(`${href}/`);
+    },
+    [pathname]
+  );
+
   const handleMenuToggle = React.useCallback(() => {
     if (isDesktop) {
       setExpanded((prev) => !prev);
@@ -171,8 +183,7 @@ export default function PersistentDrawerLeft({ children }) {
         </Typography>
         <List disablePadding>
           {section.items.map((item) => {
-            const isActive =
-              pathname === item.href || pathname.startsWith(`${item.href}/`);
+            const active = isActive(item.href);
 
             return (
               <Tooltip
@@ -183,7 +194,7 @@ export default function PersistentDrawerLeft({ children }) {
                 <ListItem disablePadding sx={{ display: "block" }}>
                   <ListItemButton
                     onClick={() => handleNavigate(item.href)}
-                    selected={isActive}
+                    selected={active}
                     sx={{
                       px: 2,
                       py: 0.85,
@@ -199,7 +210,7 @@ export default function PersistentDrawerLeft({ children }) {
                         backgroundColor: SB.itemHover,
                         color: "rgba(234,228,219,0.8)",
                       },
-                      ...(isActive && {
+                      ...(active && {
                         backgroundColor: SB.itemActive,
                         borderLeftColor: SB.accent,
                         color: SB.itemTextActive,
@@ -218,8 +229,8 @@ export default function PersistentDrawerLeft({ children }) {
                     <ListItemIcon
                       sx={{
                         minWidth: 0,
-                        color: isActive ? SB.accent : SB.itemText,
-                        opacity: isActive ? 1 : 0.7,
+                        color: active ? SB.accent : SB.itemText,
+                        opacity: active ? 1 : 0.7,
                         fontSize: "16px",
                         "& svg": { fontSize: "16px" },
                       }}
@@ -233,7 +244,7 @@ export default function PersistentDrawerLeft({ children }) {
                           my: 0,
                           "& .MuiListItemText-primary": {
                             fontSize: "12px",
-                            fontWeight: isActive ? 500 : 400,
+                            fontWeight: active ? 500 : 400,
                             color: "inherit",
                             letterSpacing: "0.01em",
                           },

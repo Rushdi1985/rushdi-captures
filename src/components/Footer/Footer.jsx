@@ -101,10 +101,7 @@ const Footer = ({ settings = {} }) => {
           </ul>
         </div>
 
-        <div className="footer__bottom">
-          <small className="footer__copy">
-            © 2025 Rushdi Ashique. All rights reserved.
-          </small>
+        <div className="footer__social-row">
           <div className="footer__social">
             {socials.map(({ href, label, name }) => (
               <a
@@ -119,6 +116,20 @@ const Footer = ({ settings = {} }) => {
               </a>
             ))}
           </div>
+        </div>
+
+        <div className="footer__bottom">
+          <small className="footer__copy">
+            © {new Date().getFullYear()} Rushdi Ashique. All rights reserved.
+          </small>
+          <a
+            href="https://www.canopus-lab.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="footerAttribution"
+          >
+            Designed &amp; Developed by CANOPUS-LAB, LLC
+          </a>
         </div>
       </div>
     </footer>

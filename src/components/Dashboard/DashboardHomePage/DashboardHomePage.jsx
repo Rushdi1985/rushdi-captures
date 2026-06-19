@@ -6,6 +6,7 @@ import {
   Card,
   Chip,
   Grid,
+  LinearProgress,
   Stack,
   Table,
   TableBody,
@@ -93,6 +94,69 @@ const DashboardHomePage = () => {
     { label: "Site Settings", href: "/dashboard/settings", icon: <LuSettings /> },
   ];
 
+  const setupSteps = [
+    {
+      id: "settings",
+      title: "Complete your profile",
+      desc: "Add your phone number, email, location, and social media links so visitors can reach you.",
+      href: "/dashboard/settings",
+      cta: "Go to Settings",
+      done: !!(stats?.settings?.phone && stats?.settings?.email),
+    },
+    {
+      id: "hero",
+      title: "Set your hero banner",
+      desc: "Upload your most powerful photo as the homepage background. This is the first thing every visitor sees.",
+      href: "/dashboard/hero",
+      cta: "Update Hero Banner",
+      done: !!stats?.heroHasPhoto,
+    },
+    {
+      id: "about",
+      title: "Write your About section",
+      desc: "Tell your story. Clients hire photographers they feel they know — your bio builds that connection.",
+      href: "/dashboard/about",
+      cta: "Edit About Page",
+      done: !!stats?.aboutHasText,
+    },
+    {
+      id: "gallery",
+      title: "Create your first gallery",
+      desc: "Go to Galleries → New Gallery → set a category (e.g. Portraits) → then add an Album → then upload photos into it.",
+      href: "/dashboard/galleries",
+      cta: "Add a Gallery",
+      done: (stats?.galleries || 0) > 0,
+    },
+    {
+      id: "story",
+      title: "Publish your first story",
+      desc: "Stories are your showcase pieces — a title, a few paragraphs, and your best photos from that session.",
+      href: "/dashboard/stories/add",
+      cta: "Write a Story",
+      done: (stats?.stories || 0) > 0,
+    },
+    {
+      id: "featured",
+      title: "Feature a story on the homepage",
+      desc: 'One story appears prominently on your homepage. Go to Stories, find your best one, and mark it as "Home Featured".',
+      href: "/dashboard/stories",
+      cta: "Set Featured Story",
+      done: !!stats?.featuredStory,
+    },
+    {
+      id: "testimonial",
+      title: "Add a client testimonial",
+      desc: "Reviews from real clients build trust. Add at least one with the client's name and a star rating.",
+      href: "/dashboard/reviews",
+      cta: "Add Testimonial",
+      done: (stats?.reviews || 0) > 0,
+    },
+  ];
+
+  const completedCount = setupSteps.filter((s) => s.done).length;
+  const allDone = completedCount === setupSteps.length;
+  const nextStep = setupSteps.find((s) => !s.done);
+
   return (
     <Box>
       {/* A — Welcome header */}
@@ -177,6 +241,164 @@ const DashboardHomePage = () => {
           </Grid>
         ))}
       </Grid>
+
+      {/* B2 — Getting Started checklist (hidden once all steps complete) */}
+      {stats && !allDone && (
+        <Card
+          elevation={0}
+          sx={{
+            mb: 3,
+            borderRadius: 3,
+            border: "1px solid rgba(158,122,66,0.25)",
+            background: "rgba(158,122,66,0.03)",
+            overflow: "hidden",
+          }}
+        >
+          {/* Header */}
+          <Box
+            sx={{
+              p: 3,
+              pb: 2,
+              borderBottom: "1px solid rgba(158,122,66,0.1)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+            }}
+          >
+            <Box>
+              <Typography
+                variant="overline"
+                sx={{
+                  color: "#9E7A42",
+                  letterSpacing: "0.15em",
+                  fontSize: "10px",
+                }}
+              >
+                Getting Started
+              </Typography>
+              <Typography variant="body2" sx={{ color: "#374151", mt: 0.25 }}>
+                {completedCount} of {setupSteps.length} steps complete
+              </Typography>
+            </Box>
+            {/* Progress bar */}
+            <Box sx={{ width: 120 }}>
+              <LinearProgress
+                variant="determinate"
+                value={(completedCount / setupSteps.length) * 100}
+                sx={{
+                  height: 6,
+                  borderRadius: 3,
+                  background: "rgba(158,122,66,0.15)",
+                  "& .MuiLinearProgress-bar": {
+                    background: "#9E7A42",
+                    borderRadius: 3,
+                  },
+                }}
+              />
+            </Box>
+          </Box>
+
+          {/* Steps */}
+          <Box sx={{ p: 2 }}>
+            {setupSteps.map((step, index) => (
+              <Box
+                key={step.id}
+                sx={{
+                  display: "flex",
+                  alignItems: "flex-start",
+                  gap: 2,
+                  p: 1.5,
+                  borderRadius: 2,
+                  mb: 0.5,
+                  background:
+                    step === nextStep
+                      ? "rgba(158,122,66,0.06)"
+                      : "transparent",
+                  border:
+                    step === nextStep
+                      ? "1px solid rgba(158,122,66,0.15)"
+                      : "1px solid transparent",
+                  opacity: step.done ? 0.55 : 1,
+                }}
+              >
+                {/* Step number / check */}
+                <Box
+                  sx={{
+                    width: 28,
+                    height: 28,
+                    borderRadius: "50%",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    flexShrink: 0,
+                    mt: 0.25,
+                    background: step.done ? "#9E7A42" : "rgba(158,122,66,0.1)",
+                    border: step.done
+                      ? "none"
+                      : "1px solid rgba(158,122,66,0.3)",
+                    color: step.done ? "#fff" : "#9E7A42",
+                    fontSize: step.done ? "14px" : "11px",
+                    fontWeight: 600,
+                  }}
+                >
+                  {step.done ? "✓" : index + 1}
+                </Box>
+
+                {/* Content */}
+                <Box sx={{ flex: 1, minWidth: 0 }}>
+                  <Typography
+                    variant="body2"
+                    sx={{
+                      fontWeight: step === nextStep ? 600 : 500,
+                      color: step.done ? "#9CA3AF" : "#111827",
+                      textDecoration: step.done ? "line-through" : "none",
+                      mb: 0.25,
+                    }}
+                  >
+                    {step.title}
+                  </Typography>
+                  {!step.done && (
+                    <Typography
+                      variant="caption"
+                      sx={{
+                        color: "#6B7280",
+                        lineHeight: 1.6,
+                        display: "block",
+                      }}
+                    >
+                      {step.desc}
+                    </Typography>
+                  )}
+                </Box>
+
+                {/* CTA — only for next step */}
+                {step === nextStep && (
+                  <Button
+                    component={Link}
+                    href={step.href}
+                    size="small"
+                    variant="contained"
+                    sx={{
+                      flexShrink: 0,
+                      background: "#9E7A42",
+                      color: "#fff",
+                      fontSize: "11px",
+                      textTransform: "none",
+                      fontWeight: 500,
+                      borderRadius: 2,
+                      px: 2,
+                      "&:hover": { background: "#7A5E30" },
+                      boxShadow: "none",
+                    }}
+                  >
+                    {step.cta} →
+                  </Button>
+                )}
+              </Box>
+            ))}
+          </Box>
+        </Card>
+      )}
 
       {/* C — Two-column section: Quick Actions + Homepage Status */}
       <Grid container spacing={3} sx={{ mb: 3 }}>
