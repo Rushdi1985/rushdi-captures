@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "seed": "node scripts/seed.js",
+    "seed:clean": "node scripts/seed-cleanup.js"
   },
   "dependencies": {
     "@emotion/cache": "^11.11.0",
