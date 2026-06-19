@@ -1,0 +1,172 @@
+/* ============================================================
+   Strangers — dedicated dark exhibition page
+   Intentionally departs from the site's light palette.
+   ============================================================ */
+
+.sPage {
+  position: relative;
+  background: #111010;
+  min-height: 100vh;
+}
+
+/* Back button — top-left, outside hero padding */
+.sBack {
+  position: absolute;
+  top: 21px;
+  left: 34px;
+  z-index: 2;
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(234, 228, 219, 0.4);
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: var(--font-open_sans);
+  transition: color 0.2s;
+}
+.sBack:hover {
+  color: var(--rc-accent);
+}
+
+/* SECTION A — HERO */
+.sHero {
+  background: #111010;
+  padding: 89px 60px 55px;
+}
+.sHeroContent {
+  text-align: center;
+  position: relative;
+  z-index: 1;
+  max-width: 680px;
+  margin: 0 auto;
+}
+.sEyebrow {
+  font-size: 9px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--rc-accent);
+  font-weight: 600;
+  display: block;
+  margin-bottom: 21px;
+}
+.sTitle {
+  font-family: var(--font-garamond);
+  font-size: 89px;
+  font-weight: 300;
+  color: #eae4db;
+  line-height: 0.85;
+  letter-spacing: 0.05em;
+}
+.sSubtitle {
+  font-size: 14px;
+  color: rgba(234, 228, 219, 0.45);
+  line-height: 1.85;
+  font-weight: 300;
+  margin: 34px auto 0;
+  max-width: 480px;
+}
+.sDivider {
+  width: 34px;
+  height: 1px;
+  background: var(--rc-accent);
+  margin: 34px auto;
+}
+.sCount {
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(234, 228, 219, 0.25);
+}
+
+/* SECTION B — PHOTO GRID */
+.sGallery {
+  columns: 2;
+  column-gap: 3px;
+  background: #111010;
+  padding: 3px 0 89px;
+}
+.sItem {
+  break-inside: avoid;
+  margin-bottom: 3px;
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  display: block;
+}
+.sItem img {
+  width: 100%;
+  height: auto;
+  display: block;
+  transition: transform 0.7s ease;
+  filter: brightness(0.92);
+}
+.sItem:hover img {
+  transform: scale(1.03);
+  filter: brightness(1);
+}
+.sItemOverlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 8, 6, 0);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.3s;
+}
+.sItem:hover .sItemOverlay {
+  background: rgba(10, 8, 6, 0.25);
+}
+.sItemExpand {
+  width: 42px;
+  height: 42px;
+  border: 1px solid rgba(234, 228, 219, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(234, 228, 219, 0.8);
+  font-size: 15px;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.sItem:hover .sItemExpand {
+  opacity: 1;
+}
+
+/* Empty state */
+.sEmpty {
+  text-align: center;
+  padding: 89px 34px 144px;
+  background: #111010;
+}
+.sEmpty p {
+  font-size: 14px;
+  color: rgba(234, 228, 219, 0.45);
+  line-height: 1.85;
+  font-weight: 300;
+  max-width: 420px;
+  margin: 0 auto 21px;
+}
+.sEmpty a {
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--rc-accent);
+  text-decoration: none;
+}
+.sEmpty a:hover {
+  opacity: 0.7;
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  .sHero {
+    padding: 89px 24px 44px;
+  }
+  .sGallery {
+    columns: 1;
+  }
+  .sTitle {
+    font-size: 55px;
+  }
+}

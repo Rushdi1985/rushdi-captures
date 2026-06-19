@@ -1,0 +1,89 @@
+.hlSection {
+  background: var(--rc-surface);
+  padding: 55px 60px;
+  border-top: 1px solid var(--rc-border);
+}
+.hlHeader {
+  display: flex;
+  align-items: center;
+  gap: 21px;
+  margin-bottom: 34px;
+}
+.hlLabel {
+  font-size: 9px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--rc-accent);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.hlDivider {
+  flex: 1;
+  height: 1px;
+  background: var(--rc-border);
+}
+
+/* Grid: adapts to number of highlights */
+.hlGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 3px;
+}
+.hlCard {
+  background: var(--rc-bg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.hlCardImg {
+  position: relative;
+  padding-top: 61.8%;
+  overflow: hidden;
+  background: var(--rc-mid, #cec5b8);
+}
+.hlCardImg img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s ease;
+}
+.hlCard:hover .hlCardImg img {
+  transform: scale(1.04);
+}
+.hlCardBody {
+  padding: 21px 21px 34px;
+}
+.hlCardTitle {
+  font-size: 22px;
+  font-weight: 300;
+  color: var(--rc-text);
+  line-height: 1.15;
+  margin-bottom: 8px;
+}
+.hlCardDesc {
+  font-size: 12px;
+  color: var(--rc-muted);
+  line-height: 1.8;
+  font-weight: 300;
+  margin-bottom: 13px;
+}
+.hlCardCta {
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--rc-accent);
+  text-decoration: none;
+  display: inline-flex;
+  gap: 5px;
+}
+
+@media (max-width: 768px) {
+  .hlSection {
+    padding: 34px 21px;
+  }
+  .hlGrid {
+    grid-template-columns: 1fr;
+  }
+}

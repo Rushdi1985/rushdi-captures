@@ -37,3 +37,11 @@ export const getImages = async (imageTable) => {
     "getImages"
   );
 };
+
+export const getStrangersImages = async () =>
+  fetchWithFallback(
+    `${baseURL}/api/strangers`,
+    {},
+    () => ({ success: false, data: [] }),
+    "getStrangersImages"
+  );

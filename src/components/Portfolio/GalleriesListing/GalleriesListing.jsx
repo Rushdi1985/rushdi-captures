@@ -89,9 +89,14 @@ const GalleriesListing = ({
       <nav className="gl__tabs">
         {filterTabs.map((cat) => {
           const isActive = cat.value === activeCategory;
-          const href = cat.value
-            ? `/galleries?category=${cat.value}`
-            : "/galleries";
+          // Strangers has its own dedicated exhibition page; everything else
+          // stays on the filtered gallery view.
+          const href =
+            cat.value === "strangers"
+              ? "/strangers"
+              : cat.value
+              ? `/galleries?category=${cat.value}`
+              : "/galleries";
           return (
             <Link
               key={cat.label}
@@ -117,10 +122,14 @@ const GalleriesListing = ({
         <section className="catGrid">
           {categoryTiles.map((cat, i) => {
             const label = LABELS[cat.value] || { main: cat.value, italic: "" };
+            const cardHref =
+              cat.value === "strangers"
+                ? "/strangers"
+                : `/galleries?category=${cat.value}`;
             return (
               <Link
                 key={cat.value}
-                href={`/galleries?category=${cat.value}`}
+                href={cardHref}
                 className={`catCard ${i === 0 ? "catCardHero" : ""}`}
               >
                 {cat.image && (

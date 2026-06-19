@@ -1,0 +1,61 @@
+.nf {
+  min-height: 100vh;
+  background: var(--rc-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 55px 34px;
+}
+.nfContent {
+  max-width: 480px;
+}
+.nfEyebrow {
+  font-size: 9px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--rc-accent);
+  font-weight: 600;
+  display: block;
+  margin-bottom: 21px;
+}
+.nfTitle {
+  font-size: 55px;
+  font-weight: 300;
+  color: var(--rc-text);
+  line-height: 1;
+  margin-bottom: 21px;
+}
+.nfText {
+  font-size: 14px;
+  color: var(--rc-muted);
+  line-height: 1.85;
+  font-weight: 300;
+  margin-bottom: 34px;
+}
+.nfLinks {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 13px;
+}
+.nfPrimary {
+  display: inline-block;
+  padding: 13px 34px;
+  background: var(--rc-dark);
+  color: #eae4db;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+.nfSecondary {
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--rc-accent);
+  text-decoration: none;
+}
+.nfSecondary:hover {
+  opacity: 0.7;
+}
