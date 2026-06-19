@@ -18,13 +18,13 @@ const categories = [
     href: "/galleries?category=events",
   },
   {
-    label: "Nature",
+    label: "Landscape",
     title: "Nature & Landscape",
     category: "landscape",
     href: "/galleries?category=landscape",
   },
   {
-    label: "Story",
+    label: "Documentary",
     title: "Documentary",
     category: "documentary",
     href: "/galleries?category=documentary",

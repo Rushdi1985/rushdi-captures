@@ -3,7 +3,7 @@
   gap: 2px;
   height: 200px;
   overflow: hidden;
-  background-color: var(--rc-bg);
+  background-color: #111010;
 }
 
 .strip__item {

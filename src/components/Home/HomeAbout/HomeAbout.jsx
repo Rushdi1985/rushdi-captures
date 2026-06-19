@@ -22,21 +22,6 @@ const HomeAbout = async () => {
 
   return (
     <section className="homeabout__section">
-      <div className="homeabout__image">
-        {image ? (
-          <Image
-            src={image}
-            alt="Rushdi Ashique"
-            fill
-            sizes="(max-width: 900px) 100vw, 45vw"
-            className="homeabout__img"
-            style={{ objectFit: "cover", objectPosition: "top center" }}
-          />
-        ) : (
-          <span className="homeabout__placeholder" />
-        )}
-      </div>
-
       <div className="homeabout__content">
         <p className="homeabout__label">About</p>
         <h2 className={`homeabout__name ${garamond.className}`}>
@@ -59,6 +44,21 @@ const HomeAbout = async () => {
         <Link href="/about" className="homeabout__more">
           Read More
         </Link>
+      </div>
+
+      <div className="homeabout__image">
+        {image ? (
+          <Image
+            src={image}
+            alt="Rushdi Ashique"
+            fill
+            sizes="(max-width: 900px) 100vw, 62vw"
+            className="homeabout__img"
+            style={{ objectFit: "cover", objectPosition: "top center" }}
+          />
+        ) : (
+          <span className="homeabout__placeholder" />
+        )}
       </div>
     </section>
   );

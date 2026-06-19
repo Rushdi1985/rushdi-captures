@@ -1,6 +1,8 @@
 .homeabout__section {
   display: grid;
-  grid-template-columns: 45fr 55fr;
+  /* Text left (golden minor), image right (golden major) — alternates with
+     LatestSeries above, which is image-left/text-right. */
+  grid-template-columns: 38.2% 61.8%;
   background-color: var(--rc-bg);
   border-top: 1px solid rgba(0, 0, 0, 0.06);
 }
