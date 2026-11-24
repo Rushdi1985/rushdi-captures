@@ -1,90 +1,250 @@
-*,
-*::after,
-*::before {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-  -webkit-box-sizing: border-box;
-  text-decoration: none;
-  list-style: none;
-  scroll-behavior: smooth;
-}
+/* ==========================================================================
+   Rushdi Captures — design tokens + base
+   Warm stone paper, deep ink, and a curated set of rich accents (one per
+   portfolio category). Proportions follow the golden ratio; spacing uses a
+   Fibonacci scale.
+   ========================================================================== */
 
 :root {
-  --rc-bg: #EAE4DB;
-  --rc-surface: #DDD5CA;
-  --rc-mid: #CEC5B8;
-  --rc-accent: #9E7A42;
-  --rc-text: #201C16;
-  --rc-dark: #24201A;
-  --rc-darkest: #2C2318;
-  --rc-muted: rgba(32, 26, 18, 0.48);
-  --rc-border: rgba(32, 26, 18, 0.07);
-  --rc-accent-light: rgba(158, 122, 66, 0.4);
+  /* Surfaces */
+  --paper: #eae4db;
+  --paper-2: #e1d9cd;
+  --paper-3: #d6ccbe;
+  --card: #f4f0ea;
+  --ink: #24201a;
+  --ink-2: #463e33;
+  --night: #15120e;
+  --night-2: #1f1b16;
 
-  --font-garamond: "Cormorant Garamond", sans-serif;
-  --font-poppins: "Poppins", sans-serif;
-  --font-open_sans: "Open Sans", sans-serif;
+  /* Text */
+  --text: #24201a;
+  --text-soft: rgba(36, 32, 26, 0.74);
+  --text-muted: rgba(36, 32, 26, 0.56);
+  --on-dark: #f3eee6;
+  --on-dark-soft: rgba(243, 238, 230, 0.72);
+  --line: rgba(36, 32, 26, 0.14);
+  --line-dark: rgba(243, 238, 230, 0.16);
 
-  --bg-white: #fff;
-  --bg-black: #24201A;
-  --bg-dark-gray: var(--color-dark-gray);
-  --bg-card-hover: #f9f9f9;
-  --bg-login: #f2f2f2;
+  /* Brand + curated accents */
+  --amber: #9e7a42;
+  --amber-deep: #7d5f31;
+  --terracotta: #b4532f;
+  --rose: #b8646a;
+  --plum: #5d3756;
+  --forest: #2f5b4e;
+  --ochre: #c4943a;
+  --sky: #3f6e8c;
+
+  /* Type */
+  --font-display: var(--font-display-face, "Cormorant Garamond"), Georgia, serif;
+  --font-sans: var(--font-sans-face, "Manrope"), system-ui, sans-serif;
+
+  /* Golden ratio + Fibonacci spacing */
+  --phi: 1.618;
+  --s3: 3px;
+  --s5: 5px;
+  --s8: 8px;
+  --s13: 13px;
+  --s21: 21px;
+  --s34: 34px;
+  --s55: 55px;
+  --s89: 89px;
+  --s144: 144px;
+
+  --container: 1400px;
+  --gutter: clamp(20px, 4vw, 55px);
+  --radius: 3px;
+  --header-h: 72px;
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+
+  /* Legacy names still used by older components */
+  --rc-bg: var(--paper);
+  --rc-surface: var(--paper-2);
+  --rc-mid: var(--paper-3);
+  --rc-accent: var(--amber);
+  --rc-text: var(--text);
+  --rc-dark: var(--ink);
+  --rc-darkest: var(--night);
+  --rc-muted: var(--text-muted);
+  --rc-border: var(--line);
+  --font-garamond: var(--font-display);
+  --font-open_sans: var(--font-sans);
+  --font-poppins: var(--font-sans);
   --color-white: #fff;
   --color-black: #000;
+  --bg-black: var(--ink);
+}
 
-  --color-dark-gray: #333333;
-  --color-body-text: #666;
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 body {
-  font-size: 14px;
-  color: var(--color-body-text);
-  background-color: var(--rc-bg);
-  line-height: 1.7em;
-  font-weight: 500;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--text);
+  background: var(--paper);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
 }
-main {
-  min-height: calc(100vh - 80px);
+
+img,
+picture,
+video,
+svg {
+  display: block;
+  max-width: 100%;
 }
 
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  padding-bottom: 10px;
-  line-height: 1em;
-  font-weight: 500;
+a {
+  color: inherit;
+  text-decoration: none;
 }
 
-a,
-a:visited {
+ul,
+ol {
+  list-style: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
   color: inherit;
 }
 
-/* ======================
-Error page
-========================*/
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--ochre);
+  color: var(--ink);
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: 16px;
+  top: -60px;
+  z-index: 1000;
+  padding: 10px 16px;
+  background: var(--ink);
+  color: var(--on-dark);
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: var(--radius);
+  transition: top 0.2s var(--ease);
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
+/* Error page (app/error.js) */
 .error__container {
   width: 100%;
-  height: 100vh;
+  min-height: 80vh;
   display: flex;
   justify-content: center;
   align-items: center;
   flex-direction: column;
   text-align: center;
+  gap: 21px;
+  padding: 55px 21px;
 }
-.error__container .btn__container {
-  color: var(--color-white);
-  margin-top: 30px;
-  background-color: var(--bg-black);
+
+.error__container h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 40px;
 }
-/* ======================
-Error page End
-========================*/
+
+.error__container button {
+  padding: 13px 34px;
+  border: 0;
+  background: var(--ink);
+  color: var(--on-dark);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* Scroll reveal (public site). Hidden state only with JS + motion allowed. */
+@media (prefers-reduced-motion: no-preference) {
+  .js .reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.7s var(--ease) var(--reveal-delay, 0s), transform 0.7s var(--ease) var(--reveal-delay, 0s);
+  }
+  .js .reveal.is-in {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Review-preview notice (sample-data builds only) */
+.review-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 13px;
+  transform: translateX(-50%);
+  z-index: 300;
+  max-width: calc(100vw - 26px);
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(21, 18, 14, 0.88);
+  color: var(--on-dark);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-align: center;
+  box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+  .review-bar {
+    font-size: 11px;
+    padding: 6px 12px;
+  }
+  .review-bar-long {
+    display: none;
+  }
+}

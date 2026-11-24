@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import AuthUser from "@/libs/authUser";
+import { previewModeBlock } from "@/lib/server/auth";
 import { connectToDb } from "@/libs/connectToDb";
 import Contact from "@/models/Contact/ContactModel";
 
@@ -36,6 +37,8 @@ export async function GET(request) {
 }
 
 export async function PUT(request) {
+  const blocked = previewModeBlock();
+  if (blocked) return blocked;
   // Mark as read
   try {
     const auth = await AuthUser(request);
@@ -56,6 +59,8 @@ export async function PUT(request) {
 }
 
 export async function DELETE(request) {
+  const blocked = previewModeBlock();
+  if (blocked) return blocked;
   try {
     const user = await AuthUser(request);
     if (!user)

@@ -1,52 +1,36 @@
-import Footer from "@/components/Footer/Footer";
-import { open } from "@/constants/fonts";
-import { getSettings } from "@/service/settingsService";
+import { display, sans } from "@/constants/fonts";
 import { Toaster } from "react-hot-toast";
+import { siteUrl } from "@/lib/seo";
 import "./globals.css";
 
 export const metadata = {
+  metadataBase: new URL(siteUrl()),
   title: {
-    default: "Rushdi Ashique — Ottawa Photographer",
-    template: "%s | Rushdi Ashique",
+    default: "Rushdi Ashique — Photographer in Ottawa",
+    template: "%s | Rushdi Ashique Photography",
   },
   description:
-    "Professional photographer based in Ottawa, Ontario. Specializing in portraits, families, events, concerts, nature, and documentary photography.",
-  keywords: [
-    "Ottawa photographer",
-    "portrait photographer Ottawa",
-    "event photographer Ottawa",
-    "documentary photography",
-    "Rushdi Ashique",
-  ],
-  openGraph: {
-    type: "website",
-    locale: "en_CA",
-    url: "https://www.rushdicaptures.com",
-    siteName: "Rushdi Ashique Photography",
-  },
+    "Rushdi Ashique is an Ottawa photographer creating portraits, family, maternity, event and documentary photographs with a storyteller's eye.",
+  applicationName: "Rushdi Captures",
+  formatDetection: { telephone: false },
 };
 
-export default async function RootLayout({ children }) {
-  const settingsResult = await getSettings();
-  const settings = settingsResult?.data || {};
+export const viewport = {
+  themeColor: "#EAE4DB",
+};
 
+export default function RootLayout({ children }) {
   return (
-    <html lang="en">
-      <body className={open.className}>
+    <html lang="en-CA" className={`${display.variable} ${sans.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Marks JS as available before first paint (enables scroll reveals). */}
+        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
+      </head>
+      <body className={sans.className}>
         {children}
-        <Footer settings={settings} />
         <Toaster
-          containerStyle={{
-            zIndex: 9999,
-            top: "100px",
-          }}
-          gutter={80}
-          toastOptions={{
-            duration: 2000,
-            style: {
-              wordBreak: "break-word",
-            },
-          }}
+          containerStyle={{ zIndex: 9999, top: 88 }}
+          toastOptions={{ duration: 3000, style: { wordBreak: "break-word" } }}
         />
       </body>
     </html>

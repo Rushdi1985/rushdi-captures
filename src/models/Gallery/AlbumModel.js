@@ -1,40 +1,20 @@
 import mongoose from "mongoose";
+import { previewModel } from "@/lib/server/previewModel";
 
 const albumSchema = new mongoose.Schema(
   {
-    title: {
-      type: String,
-      required: [true, "Album name is required"],
-      maxLength: [300, "Album name max character length is 300"],
-    },
-    description: {
-      type: String,
-      maxLength: [500, "Description max character length is 500"],
-    },
-    featured: {
-      type: Boolean,
-      default: false,
-      required: [true, "Featured is required"],
-    },
-    galleryId: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "Gallery",
-    },
-    imageId: [
-      {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "ImageTable",
-      },
-    ],
+    title: { type: String, required: [true, "Album name is required"], maxLength: 300, trim: true },
+    description: { type: String, maxLength: 500, default: "" },
+    featured: { type: Boolean, default: false },
+    order: { type: Number, default: 0 },
+    galleryId: { type: mongoose.Schema.Types.ObjectId, ref: "Gallery" },
+    imageId: [{ type: mongoose.Schema.Types.ObjectId, ref: "ImageTable" }],
   },
-  {
-    timestamps: true,
-  }
+  { timestamps: true }
 );
 
-albumSchema.index({ galleryId: 1, createdAt: -1 });
-albumSchema.index({ featured: 1 });
+albumSchema.index({ galleryId: 1, order: 1, createdAt: 1 });
 
 const Album = mongoose.models.Album || mongoose.model("Album", albumSchema);
 
-export default Album;
+export default previewModel("Album", Album);

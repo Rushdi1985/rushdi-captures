@@ -1,228 +1,90 @@
 "use client";
 
-import { getAuthHeaders } from "@/constants/getCookies";
-import {
-  Box,
-  Button,
-  CircularProgress,
-  Container,
-  Divider,
-  FormControlLabel,
-  Stack,
-  Switch,
-  TextField,
-  Typography,
-} from "@mui/material";
-import { useEffect, useState } from "react";
-import toast from "react-hot-toast";
+import { useEffect, useMemo, useState } from "react";
+import Box from "@mui/material/Box";
+import TextField from "@mui/material/TextField";
+import Switch from "@mui/material/Switch";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import Tabs from "@mui/material/Tabs";
+import Tab from "@mui/material/Tab";
+import Alert from "@mui/material/Alert";
+import { AdminPage, Panel, Loading, LoadError, SaveBar, saving, C } from "@/components/Admin/kit";
+import TextFields from "@/components/Admin/TextFields";
+import { api } from "@/components/Admin/api";
+import { TEXT_GROUPS } from "@/lib/siteText";
 
-const SettingsPage = () => {
-  const [form, setForm] = useState({
-    phone: "",
-    email: "",
-    location: "",
-    instagram: "",
-    facebook: "",
-    linkedin: "",
-    seoTitle: "",
-    seoDesc: "",
-    bookingUrl: "",
-    bookingActive: false,
-  });
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
+const FIELDS = ["phone", "email", "location", "instagram", "facebook", "linkedin", "seoTitle", "seoDesc", "bookingActive", "bookingUrl", "consultationUrl", "text"];
 
-  useEffect(() => {
-    const load = async () => {
-      try {
-        const res = await fetch("/api/settings", { method: "GET" });
-        const data = await res.json();
-        if (data.success && data.data) {
-          setForm((prev) => ({ ...prev, ...data.data }));
-        } else {
-          toast.error("Failed to load settings");
-        }
-      } catch (error) {
-        toast.error("Failed to load settings");
-      } finally {
-        setLoading(false);
-      }
-    };
-    load();
-  }, []);
+export default function SettingsAdmin() {
+  const [base, setBase] = useState(null);
+  const [form, setForm] = useState(null);
+  const [error, setError] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [group, setGroup] = useState(TEXT_GROUPS[0].key);
 
-  const handleChange = (field) => (e) =>
-    setForm((prev) => ({ ...prev, [field]: e.target.value }));
-
-  const handleSave = async () => {
+  const load = async () => {
     try {
-      setSaving(true);
-      const res = await fetch("/api/settings", {
-        method: "PUT",
-        headers: getAuthHeaders(),
-        body: JSON.stringify(form),
-      });
-      const data = await res.json();
-      if (data.success) {
-        toast.success("Settings saved");
-        if (data.data) setForm((prev) => ({ ...prev, ...data.data }));
-      } else {
-        toast.error(data.error || "Something went wrong");
-      }
-    } catch (error) {
-      toast.error("Something went wrong");
-    } finally {
-      setSaving(false);
+      const r = await api("/api/settings");
+      const d = r.data || {};
+      const v = Object.fromEntries(FIELDS.map((k) => [k, k === "bookingActive" ? !!d[k] : k === "text" ? d.text || {} : d[k] || ""]));
+      setBase(v);
+      setForm(JSON.parse(JSON.stringify(v)));
+    } catch (e) {
+      setError(e);
     }
   };
+  useEffect(() => {
+    load();
+  }, []);
+  const dirty = useMemo(() => form && JSON.stringify(form) !== JSON.stringify(base), [form, base]);
 
-  if (loading) {
-    return (
-      <Container sx={{ py: 4 }}>
-        <Box sx={{ display: "flex", justifyContent: "center", py: 6 }}>
-          <CircularProgress />
-        </Box>
-      </Container>
-    );
-  }
+  if (error) return <AdminPage title="Settings"><LoadError error={error} retry={load} /></AdminPage>;
+  if (!form) return <AdminPage title="Settings"><Loading /></AdminPage>;
+  const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
+  const save = async () => {
+    setBusy(true);
+    const ok = await saving(api("/api/settings", { method: "PUT", body: form }), { success: "Settings saved" });
+    setBusy(false);
+    if (ok) load();
+  };
 
   return (
-    <Container maxWidth="md" sx={{ py: 4 }}>
-      <Typography variant="h5" fontWeight={600} sx={{ mb: 3 }}>
-        Site Settings
-      </Typography>
-
-      <Stack spacing={4}>
-        {/* Contact Information */}
-        <Box>
-          <Typography variant="h6" sx={{ mb: 2 }}>
-            Contact Information
-          </Typography>
-          <Stack spacing={2}>
-            <TextField
-              label="Phone"
-              fullWidth
-              value={form.phone || ""}
-              onChange={handleChange("phone")}
-            />
-            <TextField
-              label="Email"
-              fullWidth
-              value={form.email || ""}
-              onChange={handleChange("email")}
-            />
-            <TextField
-              label="Location"
-              fullWidth
-              value={form.location || ""}
-              onChange={handleChange("location")}
-            />
-          </Stack>
+    <AdminPage title="Settings" subtitle="Contact details, social links, booking and every heading on the website.">
+      <Panel title="Contact details" description="Shown in the footer, contact page and Google listing. Inquiries are always delivered to the address configured on the server.">
+        <Box sx={{ display: "grid", gap: 2.5, gridTemplateColumns: { md: "1fr 1fr 1fr" } }}>
+          <TextField label="Public email" value={form.email} onChange={set("email")} />
+          <TextField label="Phone" value={form.phone} onChange={set("phone")} />
+          <TextField label="Location" value={form.location} onChange={set("location")} />
         </Box>
-
-        <Divider />
-
-        {/* Social Links */}
-        <Box>
-          <Typography variant="h6" sx={{ mb: 2 }}>
-            Social Links
-          </Typography>
-          <Stack spacing={2}>
-            <TextField
-              label="Instagram URL"
-              fullWidth
-              value={form.instagram || ""}
-              onChange={handleChange("instagram")}
-            />
-            <TextField
-              label="Facebook URL"
-              fullWidth
-              value={form.facebook || ""}
-              onChange={handleChange("facebook")}
-            />
-            <TextField
-              label="LinkedIn URL"
-              fullWidth
-              value={form.linkedin || ""}
-              onChange={handleChange("linkedin")}
-            />
-          </Stack>
+      </Panel>
+      <Panel title="Social links" description="Full links starting with https://. Empty ones are hidden.">
+        <Box sx={{ display: "grid", gap: 2.5, gridTemplateColumns: { md: "1fr 1fr 1fr" } }}>
+          <TextField label="Instagram" value={form.instagram} onChange={set("instagram")} placeholder="https://instagram.com/…" />
+          <TextField label="Facebook" value={form.facebook} onChange={set("facebook")} placeholder="https://facebook.com/…" />
+          <TextField label="LinkedIn" value={form.linkedin} onChange={set("linkedin")} placeholder="https://linkedin.com/in/…" />
         </Box>
-
-        <Divider />
-
-        {/* SEO Defaults */}
-        <Box>
-          <Typography variant="h6" sx={{ mb: 2 }}>
-            SEO Defaults
-          </Typography>
-          <Stack spacing={2.5}>
-            <TextField
-              label="Default Page Title"
-              value={form.seoTitle || ""}
-              onChange={handleChange("seoTitle")}
-              fullWidth
-              helperText="Used when a page has no specific title set. E.g. Rushdi Ashique — Ottawa Photographer"
-            />
-            <TextField
-              label="Default Meta Description"
-              value={form.seoDesc || ""}
-              onChange={handleChange("seoDesc")}
-              fullWidth
-              multiline
-              rows={2}
-              inputProps={{ maxLength: 160 }}
-              helperText={`${
-                (form.seoDesc || "").length
-              }/160 characters. Shown in Google search results.`}
-            />
-          </Stack>
+      </Panel>
+      <Panel title="Booking" description="Ponxia stays your booking system. When booking is off, every “Book” button leads to the Sessions page and inquiry form.">
+        <FormControlLabel control={<Switch checked={form.bookingActive} onChange={(e) => setForm((f) => ({ ...f, bookingActive: e.target.checked }))} />} label="Online booking is active" />
+        <Box sx={{ display: "grid", gap: 2.5, gridTemplateColumns: { md: "1fr 1fr" }, mt: 2 }}>
+          <TextField label="“Book a session” button link (optional)" value={form.bookingUrl} onChange={set("bookingUrl")} helperText="Empty = the Sessions page." placeholder="https://…" />
+          <TextField label="Free consultation — Ponxia booking page (optional)" value={form.consultationUrl} onChange={set("consultationUrl")} helperText="Empty = the contact form with “Free consultation” selected." placeholder="https://app.ponxia.com/u/…" />
         </Box>
-
-        <Divider />
-
-        {/* Booking */}
-        <Box>
-          <Typography variant="h6" sx={{ mb: 2 }}>
-            Booking
-          </Typography>
-          <Stack spacing={2}>
-            <TextField
-              label="Booking URL"
-              fullWidth
-              value={form.bookingUrl || ""}
-              onChange={handleChange("bookingUrl")}
-            />
-            <FormControlLabel
-              control={
-                <Switch
-                  checked={!!form.bookingActive}
-                  onChange={(e) =>
-                    setForm((prev) => ({
-                      ...prev,
-                      bookingActive: e.target.checked,
-                    }))
-                  }
-                />
-              }
-              label="Enable 'Book a Session' button"
-            />
-          </Stack>
+      </Panel>
+      <Panel title="Search engines" description="Used for the homepage title and description on Google. Leave empty for sensible defaults.">
+        <Box sx={{ display: "grid", gap: 2.5 }}>
+          <TextField label="Homepage title" value={form.seoTitle} onChange={set("seoTitle")} inputProps={{ maxLength: 70 }} helperText={`${form.seoTitle.length}/70`} />
+          <TextField label="Homepage description" value={form.seoDesc} onChange={set("seoDesc")} multiline minRows={2} inputProps={{ maxLength: 160 }} helperText={`${form.seoDesc.length}/160`} />
         </Box>
-
-        <Box>
-          <Button
-            variant="contained"
-            color="primary"
-            onClick={handleSave}
-            disabled={saving}
-          >
-            {saving ? "Saving…" : "Save"}
-          </Button>
-        </Box>
-      </Stack>
-    </Container>
+      </Panel>
+      <Panel title="Website text" description="Headings, buttons and short texts for each page. Empty fields use the default shown underneath.">
+        <Tabs value={group} onChange={(_, v) => setGroup(v)} variant="scrollable" sx={{ mb: 2.5, borderBottom: `1px solid ${C.border}` }}>
+          {TEXT_GROUPS.map((g) => <Tab key={g.key} value={g.key} label={g.label} />)}
+        </Tabs>
+        {group === "home" && <Alert severity="info" sx={{ mb: 2 }}>Homepage text can also be edited section by section on the Homepage screen.</Alert>}
+        <TextFields group={group} value={form.text[group] || {}} onChange={(v) => setForm((f) => ({ ...f, text: { ...f.text, [group]: v } }))} />
+      </Panel>
+      <SaveBar dirty={dirty} busy={busy} onSave={save} onReset={() => setForm(JSON.parse(JSON.stringify(base)))} />
+    </AdminPage>
   );
-};
-
-export default SettingsPage;
+}

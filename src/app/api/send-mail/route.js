@@ -1,77 +1,87 @@
-const nodemailer = require("nodemailer");
-
 import { NextResponse } from "next/server";
 import { connectToDb } from "@/libs/connectToDb";
 import Contact from "@/models/Contact/ContactModel";
+import { validateInquiry } from "@/lib/inquiry";
+import { sendInquiryNotification } from "@/lib/server/mailer";
+import { clientIp, rateLimit } from "@/lib/server/rateLimit";
+import { isFixtureMode, isDevLocked } from "@/lib/server/auth";
 
+export const dynamic = "force-dynamic";
+
+/**
+ * Public inquiry endpoint.
+ * - Recipient is fixed server-side (CONTACT_RECIPIENT) — never taken from the request.
+ * - No CC/BCC to the submitter (the old route could be abused as a mail relay).
+ * - All user content is escaped in the HTML email.
+ * - The inquiry is saved BEFORE sending, so nothing is lost if email fails.
+ * - Honeypot + minimum fill time + per-IP/email throttling.
+ */
 export async function POST(request) {
+  let body;
   try {
-    const reqBody = await request.json();
-    const { name, email, subject, message } = reqBody;
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ success: false, message: "Invalid request." }, { status: 400 });
+  }
 
-    const messageOption = {
-      from: process.env.NODEMAILER_EMAIL,
-      to: process.env.NODEMAILER_EMAIL,
-      replyTo: email,
-      cc: email,
-      subject: subject,
-      text: message,
-      html: `
-      <!DOCTYPE html>
-      <html lang="en">
-      <head>
-      <meta charset="UTF-8">
-      <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <title>Query Response from Rushdi Ashique</title>
-      </head>
-      <body>
-        <div style="font-family: Arial, sans-serif;">
-        <h1>Hi ${name},</h1>
-        <h2>Thank you for your inquiry!</h2>
-        <p>I have received your query and will get back to you as soon as possible. In the meantime, here's a summary of your query:</p>
-        
-        <blockquote style="border-left: 4px solid #007bff; padding: 10px; background-color: #f5f5f5;">
-            "${message}"
-        </blockquote>
-        
-        <p>If you have any additional details or would like to provide more information, please feel free to reply to this email.</p>
-        
-        <p>Thank you for stopping by. I look forward to assisting you.</p>
-        
-        <p>Sincerely,<br>Rushdi Ashique<br>Mobile & WhatsApp: +1 613 220 1165<br><br><a href="https://www.rushdicaptures.com/">Rushdi-Captures</a></p>
-        </div>
-      </body>
-      </html>
-      `,
-    };
+  // Honeypot: real visitors never fill this hidden field.
+  if (body?.company) {
+    return NextResponse.json({ success: true, message: "Thank you." }, { status: 200 });
+  }
+  const startedAt = Number(body?.startedAt);
+  if (Number.isFinite(startedAt) && Date.now() - startedAt < 2500) {
+    return NextResponse.json({ success: false, message: "Please take a moment and try again." }, { status: 429 });
+  }
 
-    let transporter = nodemailer.createTransport({
-      service: "gmail",
-      auth: {
-        user: process.env.NODEMAILER_EMAIL,
-        pass: process.env.NODEMAILER_PW,
-      },
-    });
+  const { ok, errors, value } = validateInquiry(body);
+  if (!ok) {
+    return NextResponse.json({ success: false, errors, message: "Please check the highlighted fields." }, { status: 400 });
+  }
 
-    await transporter.sendMail(messageOption);
-
-    // Save the submission to the DB. Log but don't fail the request — email already sent.
-    try {
-      await connectToDb();
-      await Contact.create({ name, email, subject, message });
-    } catch (dbErr) {
-      console.warn("Contact save failed:", dbErr.message);
-    }
-
-    return new NextResponse(
-      JSON.stringify({ success: true, message: "Message delivered" }),
-      { status: 250, headers: { "content-type": "application/json" } }
-    );
-  } catch (error) {
-    console.log("point 4 ..............error");
-    return new NextResponse(
-      JSON.stringify({ success: false, message: "Message delivery failed" }),
-      { status: 401, headers: { "content-type": "application/json" } }
+  const ip = clientIp(request);
+  const byIp = rateLimit(`ip:${ip}`, { limit: 5, windowMs: 10 * 60 * 1000 });
+  const byEmail = rateLimit(`email:${value.email}`, { limit: 3, windowMs: 10 * 60 * 1000 });
+  if (!byIp.allowed || !byEmail.allowed) {
+    return NextResponse.json(
+      { success: false, message: "Too many messages in a short time. Please try again a little later." },
+      { status: 429, headers: { "Retry-After": String(Math.max(byIp.retryAfter, byEmail.retryAfter)) } }
     );
   }
+
+  let saved = null;
+  if (!isFixtureMode() && !isDevLocked()) {
+    try {
+      await connectToDb();
+      saved = await Contact.create({ ...value, emailStatus: "pending" });
+    } catch (err) {
+      console.warn("Inquiry save failed:", err?.message);
+    }
+  }
+
+  let emailStatus = "sent";
+  try {
+    await sendInquiryNotification(value);
+  } catch (err) {
+    emailStatus = "failed";
+    console.warn("Inquiry email failed:", err?.message);
+  }
+
+  if (saved) {
+    try {
+      await Contact.updateOne({ _id: saved._id }, { $set: { emailStatus } });
+    } catch {
+      /* status is informational */
+    }
+  }
+
+  if (!saved && emailStatus === "failed") {
+    return NextResponse.json(
+      { success: false, message: "Sorry — your message couldn’t be delivered. Please email or call instead." },
+      { status: 502 }
+    );
+  }
+  if (isFixtureMode()) {
+    return NextResponse.json({ success: true, preview: true, message: "Review preview: the form works, but nothing was sent." }, { status: 200 });
+  }
+  return NextResponse.json({ success: true, message: "Message received." }, { status: 200 });
 }

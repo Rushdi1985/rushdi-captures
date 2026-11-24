@@ -607,6 +607,7 @@ async function main() {
     settings: "unknown",
   };
 
+  require("./_guard").requireDbConfirmation(dbName);
   console.log(`Connecting to MongoDB (db: ${dbName})...`);
   await mongoose.connect(MONGODB_URI, { dbName, bufferCommands: false });
   console.log("Connected.\n");

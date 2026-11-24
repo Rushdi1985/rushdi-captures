@@ -330,6 +330,23 @@ const ContactsPage = () => {
           >
             {selected?.message}
           </Typography>
+          {selected && (
+            <Box sx={{ mt: 2, display: "grid", gap: 0.75, fontSize: 14, color: "#475569" }}>
+              {selected.type && <div><strong>Request:</strong> {({ general: "General inquiry", consultation: "Free consultation", session: "Session request" })[selected.type] || selected.type}</div>}
+              {selected.sessionSlug && <div><strong>Session:</strong> {selected.sessionSlug}</div>}
+              {selected.phone && <div><strong>Phone:</strong> <a href={`tel:${selected.phone}`}>{selected.phone}</a></div>}
+              {selected.estimateSummary && (
+                <Box sx={{ mt: 1, p: 1.5, bgcolor: "#f8fafc", borderRadius: 1.5, whiteSpace: "pre-wrap" }}>
+                  <strong>Visitor’s estimate (indicative only):</strong>
+                  {"\n"}
+                  {selected.estimateSummary}
+                </Box>
+              )}
+              {selected.emailStatus === "failed" && (
+                <Box sx={{ color: "#b91c1c" }}>The email notification for this message failed to send — it was saved here instead.</Box>
+              )}
+            </Box>
+          )}
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setSelected(null)}>Close</Button>

@@ -1,92 +1,68 @@
 import mongoose from "mongoose";
 import slugify from "slugify";
+import { previewModel } from "@/lib/server/previewModel";
+
+// Stories and Our Approach articles share this model (`section`; the plan
+// called it `collection`, but that is a reserved Mongoose path name).
+// New articles are written as ordered `blocks`; legacy stories keep their
+// description1–3 / featured1–3 fields and still render (no migration needed).
+const blockSchema = new mongoose.Schema(
+  {
+    type: { type: String, enum: ["heading", "text", "photo", "photos", "quote"], required: true },
+    text: { type: String, default: "", maxLength: 10000 },
+    url: { type: String, default: "" },
+    urls: [{ type: String }],
+    caption: { type: String, default: "", maxLength: 500 },
+    alt: { type: String, default: "", maxLength: 300 },
+    size: { type: String, enum: ["content", "wide", "full"], default: "content" },
+    attribution: { type: String, default: "", maxLength: 200 },
+  },
+  { _id: false }
+);
 
 const storiesSchema = new mongoose.Schema(
   {
-    title: {
-      type: String,
-      unique: true,
-      maxLength: [50, "Title max length is 50"],
-      required: [true, "Title is required"],
-    },
-    slug: {
-      type: String,
-      unique: true,
-    },
-    description1: {
-      type: String,
-      minLength: [50, "Description min length is 50"],
-      maxLength: [500, "Description max length is 500"],
-      required: [true, "Description is required"],
-    },
-    description2: {
-      type: String,
-    },
-    description3: {
-      type: String,
-    },
-    location: {
-      type: String,
-      maxLength: [100, "Location max length is 100"],
-      required: [true, "Location is required"],
-    },
-    featured1: {
-      type: String,
-      required: [true, "Featured1 is required"],
-    },
-    featured2: {
-      type: String,
-      required: [true, "Featured2 is required"],
-    },
-    featured3: {
-      type: String,
-      required: [true, "Featured3 is required"],
-    },
-    otherPhotos: [
-      {
-        type: String,
-      },
-    ],
-    homeFeatured: {
-      type: Boolean,
-      default: false,
-      required: [true, "Home Featured is required"],
-    },
-    category: {
-      type: String,
-      enum: [
-        "portraits",
-        "events",
-        "landscape",
-        "documentary",
-        "wedding",
-        "strangers",
-        "other",
-      ],
-      default: "other",
-    },
+    title: { type: String, unique: true, maxLength: [140, "Title max length is 140"], required: [true, "Title is required"], trim: true },
+    slug: { type: String, unique: true },
+    section: { type: String, enum: ["stories", "approach"], default: "stories" },
+    status: { type: String, enum: ["draft", "published"], default: "published" },
+    publishedAt: { type: Date, default: null },
+    dek: { type: String, default: "", maxLength: 600 },
+    coverImage: { type: String, default: "" },
+    blocks: { type: [blockSchema], default: [] },
+    relatedSession: { type: String, default: "" },
+
+    // Legacy template fields (optional now; validated in the API instead)
+    description1: { type: String, maxLength: 5000, default: "" },
+    description2: { type: String, default: "" },
+    description3: { type: String, default: "" },
+    location: { type: String, maxLength: 140, default: "" },
+    featured1: { type: String, default: "" },
+    featured2: { type: String, default: "" },
+    featured3: { type: String, default: "" },
+    otherPhotos: [{ type: String }],
+
+    homeFeatured: { type: Boolean, default: false },
+    category: { type: String, default: "other" },
   },
-  {
-    timestamps: true,
-  }
+  { timestamps: true }
 );
 
 storiesSchema.pre("save", function (next) {
-
-  this.slug = slugify(this.title, {
-    lower: true,
-    strict: true,
-    trim: true,
-    replacement: "-",
- 
-  });
- 
-
+  if (this.isModified("title") || !this.slug) {
+    this.slug = slugify(this.title, { lower: true, strict: true, trim: true, replacement: "-" });
+  }
+  if (this.status === "published" && !this.publishedAt) this.publishedAt = this.createdAt || new Date();
   next();
 });
 
 storiesSchema.index({ createdAt: -1 });
+storiesSchema.index({ section: 1, status: 1, publishedAt: -1 });
 
-const Stories =
-  mongoose.models.Stories || mongoose.model("Stories", storiesSchema);
-export default Stories;
+function storyBeforeSave(doc) {
+  if (!doc.slug && doc.title) doc.slug = slugify(doc.title, { lower: true, strict: true, trim: true, replacement: "-" });
+  if (doc.status === "published" && !doc.publishedAt) doc.publishedAt = doc.createdAt || new Date();
+}
+
+const Stories = mongoose.models.Stories || mongoose.model("Stories", storiesSchema);
+export default previewModel("Stories", Stories, { beforeSave: storyBeforeSave });

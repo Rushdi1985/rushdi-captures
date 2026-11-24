@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { previewModel } from "@/lib/server/previewModel";
 
 const highlightSchema = new mongoose.Schema(
   {
@@ -41,4 +42,4 @@ highlightSchema.index({ order: 1, createdAt: 1 });
 const Highlight =
   mongoose.models.Highlight || mongoose.model("Highlight", highlightSchema);
 
-export default Highlight;
+export default previewModel("Highlight", Highlight);

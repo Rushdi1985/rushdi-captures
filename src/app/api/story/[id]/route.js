@@ -1,103 +1,70 @@
-import AuthUser from "@/libs/authUser";
 import { connectToDb } from "@/libs/connectToDb";
-import { deleteFromCloudinary } from "@/libs/deleteFromCloudinary";
 import { handleValidationError } from "@/libs/validationError";
 import Stories from "@/models/Story/StoryModel";
-import mongoose from "mongoose";
-
-import { revalidateTag } from "next/cache";
+import AuthUser from "@/libs/authUser";
+import { previewModeBlock, requireAdmin, isId } from "@/lib/server/auth";
+import { revalidateContent } from "@/lib/server/revalidate";
+import { storyPayload, validateStory } from "@/lib/server/stories";
 import { NextResponse } from "next/server";
-connectToDb();
+
+export const dynamic = "force-dynamic";
+
+const byIdOrSlug = (value) =>
+  isId(value) ? { $or: [{ _id: value }, { slug: value }] } : { slug: value };
+
 export async function GET(request, { params }) {
   try {
-    const titleToSearch = params.id;
-    const data = await Stories.findOne({
-      slug: { $eq: titleToSearch },
-    }).select("-__v -createdAt -updatedAt");
-
-    return NextResponse.json({ success: true, data }, { status: 200 });
+    await connectToDb();
+    const story = await Stories.findOne(byIdOrSlug(params.id)).select("-__v").lean();
+    if (!story) return NextResponse.json({ success: false, data: null }, { status: 404 });
+    if (story.status === "draft" && !(await AuthUser(request))?.payload?.email) {
+      return NextResponse.json({ success: false, data: null }, { status: 404 });
+    }
+    return NextResponse.json({ success: true, data: story }, { status: 200 });
   } catch (error) {
-    return NextResponse.json(
-      {
-        error: error.message,
-      },
-      { status: 400 }
-    );
+    return NextResponse.json({ error: error.message }, { status: 400 });
   }
 }
+
 export async function PUT(request, { params }) {
-  const session = await mongoose.startSession();
+  const { error } = await requireAdmin(request);
+  if (error) return error;
+  const blocked = previewModeBlock();
+  if (blocked) return blocked;
   try {
-    session.startTransaction();
-    const auth = await AuthUser(request);
-    if (!auth) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-    const body = await request.json();
-    if (body.homeFeatured) {
-      await Stories.updateMany({}, { $set: { homeFeatured: false } });
-    }
+    await connectToDb();
+    const story = await Stories.findOne(byIdOrSlug(params.id));
+    if (!story) return NextResponse.json({ error: "Story not found" }, { status: 404 });
+    const update = storyPayload(await request.json());
+    const merged = { ...story.toObject(), ...update };
+    const errors = validateStory(merged);
+    if (errors.length) return NextResponse.json({ error: errors }, { status: 400 });
 
-    const story = await Stories.findByIdAndUpdate(params.id, body, {
-      new: true,
-    });
-    story.slug = body.title;
+    if (update.homeFeatured) await Stories.updateMany({ _id: { $ne: story._id } }, { $set: { homeFeatured: false } });
+    if (update.status === "published" && story.status !== "published") update.publishedAt = new Date();
+    story.set(update);
     const data = await story.save();
-    // revalidatePath(`/story/title/${params.id}`);
-    // revalidatePath(`/story`);
-    await session.commitTransaction();
-    await session.endSession(); 
-    revalidateTag("story");
+    revalidateContent();
     return NextResponse.json({ success: true, data }, { status: 200 });
-  } catch (error) {
-    await session.abortTransaction(); 
-    await session.endSession(); 
-    return handleValidationError(error);
+  } catch (err) {
+    if (err?.code === 11000) return NextResponse.json({ error: "A story with this title already exists." }, { status: 409 });
+    return handleValidationError(err);
   }
 }
 
+/** Deletes the story record only. Its photos stay in the library (never destroyed here). */
 export async function DELETE(request, { params }) {
-  const session = await mongoose.startSession();              
+  const { error } = await requireAdmin(request);
+  if (error) return error;
+  const blocked = previewModeBlock();
+  if (blocked) return blocked;
   try {
-    session.startTransaction();
-    const auth = await AuthUser(request);
-    if (!auth) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-    const getData = await Stories.findById(params.id);
-    if (!getData) {
-      return NextResponse.json({
-        success: false,
-        message: "Stories not found",
-      });
-    }
-    let images = [];
-    images.push(getData.featured1, getData.featured2, getData.featured3);
-    if (!getData.otherPhotos.includes("")) {
-      images = [...images, ...getData.otherPhotos];
-    }
-    const filterArray = images.filter(
-      (item) => item !== null && item !== undefined && item !== ""
-    );
-
-    for (const image of filterArray) {
-      await deleteFromCloudinary(image);
-    }
-
-    const data = await Stories.findByIdAndDelete(params.id);
-    if (getData?.homeFeatured) {
-      await Stories.updateOne(
-        { homeFeatured: false },
-        { $set: { homeFeatured: false } }
-      );
-    }
-    await session.commitTransaction();  
-    await session.endSession();
-    revalidateTag("story");
-    return NextResponse.json({ success: true, data }, { status: 200 });
-  } catch (error) {
-    await session.abortTransaction();
-    await session.endSession(); 
-    return handleValidationError(error);
+    await connectToDb();
+    const data = await Stories.findOneAndDelete(byIdOrSlug(params.id));
+    if (!data) return NextResponse.json({ success: false, message: "Story not found" }, { status: 404 });
+    revalidateContent();
+    return NextResponse.json({ success: true }, { status: 200 });
+  } catch (err) {
+    return handleValidationError(err);
   }
 }

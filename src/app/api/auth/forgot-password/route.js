@@ -1,3 +1,4 @@
+import { isFixtureMode } from "@/lib/server/auth";
 import { NextResponse } from "next/server";
 import crypto from "crypto";
 import { connectToDb } from "@/libs/connectToDb";
@@ -5,6 +6,8 @@ import User from "@/models/User";
 const nodemailer = require("nodemailer");
 
 export async function POST(request) {
+  // Sample-data builds never create accounts, reset passwords or send email.
+  if (isFixtureMode()) return NextResponse.json({ error: "Not available in the review preview." }, { status: 404 });
   try {
     const { email } = await request.json();
 

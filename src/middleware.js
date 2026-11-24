@@ -1,3 +1,4 @@
+import { authKey } from "@/lib/authKey";
 import { jwtVerify } from "jose";
 import { NextResponse } from "next/server";
 
@@ -11,7 +12,7 @@ export async function middleware(request) {
       throw new Error("Unauthorized");
     }
 
-    const secret = new TextEncoder().encode(process.env.TOKEN_SECRET);
+    const secret = authKey();
     const user =await jwtVerify(token, secret);
     if(!user?.payload?.email){
       throw new Error("Session Expired. Please login again");

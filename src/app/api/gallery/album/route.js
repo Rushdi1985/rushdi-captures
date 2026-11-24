@@ -1,192 +1,123 @@
-import AuthUser from "@/libs/authUser";
 import { connectToDb } from "@/libs/connectToDb";
-import { deleteFromCloudinary } from "@/libs/deleteFromCloudinary";
 import { handleValidationError } from "@/libs/validationError";
 import Album from "@/models/Gallery/AlbumModel";
 import Gallery from "@/models/Gallery/GalleryModel";
 import ImageTable from "@/models/Gallery/ImageTable";
-import { revalidateTag } from "next/cache";
+import { previewModeBlock, requireAdmin } from "@/lib/server/auth";
+import { revalidateContent } from "@/lib/server/revalidate";
 import { NextResponse } from "next/server";
 
+export const dynamic = "force-dynamic";
+
 export async function POST(request) {
+  const { error } = await requireAdmin(request);
+  if (error) return error;
+  const blocked = previewModeBlock();
+  if (blocked) return blocked;
   try {
     await connectToDb();
-    const auth = await AuthUser(request);
-    if (!auth?.payload?.email) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
     const body = await request.json();
-
-    if (body.featured) {
-      await Album.updateMany(
-        { galleryId: body.galleryId, featured: true },
-        { $set: { featured: false } }
-      );
-    }
-
-    const album = await Album.create(body);
-
-    await Gallery.findByIdAndUpdate(body.galleryId, {
-      $push: { albumId: album._id },
+    const title = String(body.title || "").trim();
+    if (!title) return NextResponse.json({ error: "Please name the album." }, { status: 400 });
+    const gallery = await Gallery.findById(body.galleryId);
+    if (!gallery) return NextResponse.json({ error: "Gallery not found" }, { status: 404 });
+    const count = await Album.countDocuments({ galleryId: gallery._id });
+    const album = await Album.create({
+      title,
+      description: String(body.description || ""),
+      galleryId: gallery._id,
+      order: count,
+      featured: count === 0,
     });
-
-    revalidateTag("album");
+    await Gallery.findByIdAndUpdate(gallery._id, { $push: { albumId: album._id } });
+    revalidateContent();
     return NextResponse.json({ success: true, data: album });
-  } catch (error) {
-    return handleValidationError(error);
+  } catch (err) {
+    return handleValidationError(err);
   }
 }
 
 export async function GET(request) {
   try {
     await connectToDb();
-    const url = new URL(request.url);
-    const id = url.searchParams.get("id");
-    const page = Math.max(parseInt(url.searchParams.get("page") || "1", 10), 1);
-    const requestedSize = parseInt(url.searchParams.get("size") || "", 10);
-
-    const query =
-      id && id !== "undefined"
-        ? { galleryId: id }
-        : {};
-
-    const total = await Album.countDocuments(query);
-    const size =
-      Number.isFinite(requestedSize) && requestedSize > 0
-        ? requestedSize
-        : total || 0;
-    const skip = size >= total ? 0 : (page - 1) * size;
-
-    const [albums, galleryTitleDoc] = await Promise.all([
-      Album.find(query)
-        .skip(skip)
-        .limit(size)
-        .select("-__v -createdAt -updatedAt")
-        .sort({ createdAt: -1 })
-        .populate({
-          path: "imageId",
-          match: { featured: true },
-          select: "image",
-          options: { lean: true },
-        })
-        .lean(),
-      id && id !== "undefined"
-        ? Gallery.findById(id).select("title category").lean()
-        : null,
+    const id = new URL(request.url).searchParams.get("id");
+    const query = id && id !== "undefined" ? { galleryId: id } : {};
+    const [albums, gallery] = await Promise.all([
+      Album.find(query).sort({ order: 1, createdAt: 1 }).lean(),
+      id && id !== "undefined" ? Gallery.findById(id).select("title category").lean() : null,
     ]);
-
-    const data = albums.map((album) => {
-      const featuredImage = Array.isArray(album.imageId)
-        ? album.imageId.find(Boolean)
-        : null;
-      return {
-        _id: album._id,
-        title: album.title,
-        description: album.description,
-        featured: album.featured,
-        image: featuredImage?.image || "",
-      };
-    });
-
-    if (data.length === 0) {
-      return NextResponse.json({
-        success: false,
-        galleryTitle: galleryTitleDoc?.title,
-        galleryCategory: galleryTitleDoc?.category,
-        data: [],
-      });
+    const covers = await ImageTable.find({ albumId: { $in: albums.map((a) => a._id) } })
+      .select("image featured albumId order createdAt")
+      .sort({ featured: -1, order: 1, createdAt: 1 })
+      .lean();
+    const coverByAlbum = new Map();
+    for (const p of covers) {
+      const key = String(p.albumId?.[0]);
+      if (!coverByAlbum.has(key)) coverByAlbum.set(key, p.image);
     }
-
+    const data = albums.map((a) => ({
+      _id: a._id,
+      title: a.title,
+      description: a.description,
+      featured: a.featured,
+      order: a.order,
+      image: coverByAlbum.get(String(a._id)) || "",
+    }));
     return NextResponse.json({
       success: true,
       data,
-      galleryTitle: galleryTitleDoc?.title,
-      galleryCategory: galleryTitleDoc?.category,
-      count: total,
+      galleryTitle: gallery?.title,
+      galleryCategory: gallery?.category,
+      count: data.length,
     });
-  } catch (error) {
-    console.log({ error });
-    return handleValidationError(error);
+  } catch (err) {
+    return handleValidationError(err);
   }
 }
 
 export async function PUT(request) {
+  const { error } = await requireAdmin(request);
+  if (error) return error;
+  const blocked = previewModeBlock();
+  if (blocked) return blocked;
   try {
     await connectToDb();
-    const auth = await AuthUser(request);
-    if (!auth?.payload?.email) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-    const url = new URL(request.url);
-    const albumId = url.searchParams.get("updateId");
-    const galleryId = url.searchParams.get("galleryId");
+    const albumId = new URL(request.url).searchParams.get("updateId");
     const body = await request.json();
-
-    if (body.featured) {
-      await Album.updateMany(
-        { galleryId, featured: true, _id: { $ne: albumId } },
-        { $set: { featured: false } }
-      );
-    }
-
-    const album = await Album.findByIdAndUpdate(albumId, body);
-
-    if (!album) {
-      return NextResponse.json({ success: false, message: "album not found" });
-    }
-
-    revalidateTag("album");
-    revalidateTag("gallery");
-    return NextResponse.json({ success: true, message: "album updated" });
-  } catch (error) {
-    console.log({ error });
-    return handleValidationError(error);
+    const update = {};
+    if (typeof body.title === "string" && body.title.trim()) update.title = body.title.trim();
+    if (typeof body.description === "string") update.description = body.description;
+    if (Number.isFinite(body.order)) update.order = body.order;
+    const album = await Album.findByIdAndUpdate(albumId, { $set: update }, { new: true });
+    if (!album) return NextResponse.json({ success: false, message: "album not found" }, { status: 404 });
+    revalidateContent();
+    return NextResponse.json({ success: true, data: album });
+  } catch (err) {
+    return handleValidationError(err);
   }
 }
 
+/** Removes an album and its photo records. Files stay in the library. */
 export async function DELETE(request) {
+  const { error } = await requireAdmin(request);
+  if (error) return error;
+  const blocked = previewModeBlock();
+  if (blocked) return blocked;
   try {
     await connectToDb();
-    const auth = await AuthUser(request);
-    if (!auth?.payload?.email) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
     const albumId = new URL(request.url).searchParams.get("id");
-
     const album = await Album.findById(albumId).lean();
-
-    if (!album) {
-      return NextResponse.json({ success: false, message: "Story not found" });
+    if (!album) return NextResponse.json({ success: false, message: "Album not found" }, { status: 404 });
+    const siblings = await Album.countDocuments({ galleryId: album.galleryId });
+    if (siblings <= 1) {
+      return NextResponse.json({ error: "A gallery needs at least one album. Delete the gallery instead." }, { status: 400 });
     }
-
-    const imageIds = album.imageId || [];
-
-    if (imageIds.length > 0) {
-      const images = await ImageTable.find({ _id: { $in: imageIds } })
-        .select("image")
-        .lean();
-
-      await Promise.all(
-        images.map(({ image }) => deleteFromCloudinary(image))
-      );
-
-      await ImageTable.deleteMany({ _id: { $in: imageIds } });
-    }
-
-    await Gallery.findByIdAndUpdate(album.galleryId, {
-      $pull: { albumId: album._id },
-    });
+    await ImageTable.deleteMany({ albumId: album._id });
+    await Gallery.findByIdAndUpdate(album.galleryId, { $pull: { albumId: album._id } });
     await Album.findByIdAndDelete(albumId);
-
-    revalidateTag("album");
-    revalidateTag("gallery");
-    return NextResponse.json({
-      success: true,
-      message: "Album and associated data deleted",
-    });
-  } catch (error) {
-    console.log({ error });
-    return handleValidationError(error);
+    revalidateContent();
+    return NextResponse.json({ success: true, message: "Album removed. Photo files are kept in your library." });
+  } catch (err) {
+    return handleValidationError(err);
   }
 }
-

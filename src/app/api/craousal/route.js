@@ -1,16 +1,15 @@
-import AuthUser from "@/libs/authUser";
 import { connectToDb } from "@/libs/connectToDb";
-import { deleteFromCloudinary } from "@/libs/deleteFromCloudinary";
 import { handleValidationError } from "@/libs/validationError";
 import ImageTable from "@/models/Gallery/ImageTable";
-import { revalidatePath, revalidateTag } from "next/cache";
+import { isMockImage } from "@/lib/placeholder";
 import { NextResponse } from "next/server";
 
-export async function GET(request, response) {
+export const dynamic = "force-dynamic";
+
+export async function GET() {
   try {
-    connectToDb();
-    const data = await ImageTable.find({ featured: true }).select("image");
-    revalidateTag("imageTable");
+    await connectToDb();
+    const data = (await ImageTable.find({ featured: true }).select("image title").lean()).filter((p) => !isMockImage(p));
     return NextResponse.json({ success: true, data }, { status: 200 });
   } catch (error) {
     return handleValidationError(error);

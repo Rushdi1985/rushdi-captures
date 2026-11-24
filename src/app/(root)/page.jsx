@@ -1,76 +1,126 @@
-import Banner from "@/components/Home/Banner/Banner";
-import HomeAbout from "@/components/Home/HomeAbout/HomeAbout";
-import HomeContact from "@/components/Home/HomeContact/HomeContact";
-import HomePortfolio from "@/components/Home/HomePortfolio/HomePortfolio";
-import ImageStrip from "@/components/Home/ImageStrip/ImageStrip";
-import LatestSeries from "@/components/Home/LatestSeries/LatestSeries";
-import { getSettings } from "@/service/settingsService";
+import Hero from "@/components/HomePage/Hero";
+import Strip from "@/components/HomePage/Strip";
+import CategoryTiles from "@/components/Portfolio2/CategoryTiles";
+import { StrangersFeature, FeaturedStory, SessionCards, ApproachSteps, ClosingCta } from "@/components/HomePage/Sections";
+import { Section, Container, SectionHead } from "@/components/Site/Section/Section";
+import Button from "@/components/Site/Buttons/Button";
+import Reveal from "@/components/Site/Reveal/Reveal";
+import { getHomepage } from "@/lib/server/content";
+import { globalBookingHref, consultationHref } from "@/lib/booking";
+import { accentVar } from "@/lib/accent";
+import { pageMetadata } from "@/lib/seo";
 
-export const dynamic = "force-dynamic";
+export async function generateMetadata() {
+  const { hero, site } = await getHomepage();
+  return pageMetadata({
+    title: site.settings.seoTitle || "Rushdi Ashique — Photographer in Ottawa",
+    absoluteTitle: true,
+    description:
+      site.settings.seoDesc ||
+      `${hero.tagline} Portraits, families, maternity, events and documentary photography in Ottawa, Ontario.`,
+    path: "/",
+    image: hero.photo,
+  });
+}
 
-export const metadata = {
-  title: "Home - Rushdi",
-  description: "Photography Home",
-};
-
-const HomePage = async () => {
-  const settingsResult = await getSettings();
-  const settings = settingsResult?.data || {};
+export default async function HomePage() {
+  const home = await getHomepage();
+  const { site } = home;
+  const t = site.text.home;
+  const catByslug = Object.fromEntries(site.categories.map((c) => [c.slug, c]));
+  const strip = home.strip.map((g) => ({
+    ...g,
+    color: accentVar(catByslug[g.category]?.accent),
+    categoryName: catByslug[g.category]?.name || "",
+  }));
+  const steps = home.approach.length
+    ? home.approach.map((a) => ({ title: a.title, text: a.excerpt, href: a.href }))
+    : home.about.process.map((p) => ({ title: p.title, text: p.text }));
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@graph": [
-              {
-                "@type": "Person",
-                "@id": "https://www.rushdicaptures.com/#person",
-                name: "Rushdi Ashique",
-                jobTitle: "Professional Photographer",
-                url: "https://www.rushdicaptures.com",
-                sameAs: [
-                  "https://www.instagram.com/rushdicaptures",
-                  "https://www.facebook.com/rushdicaptures",
-                ],
-              },
-              {
-                "@type": "LocalBusiness",
-                "@id": "https://www.rushdicaptures.com/#business",
-                name: "Rushdi Ashique Photography",
-                image: "https://www.rushdicaptures.com/og-image.jpg",
-                url: "https://www.rushdicaptures.com",
-                telephone: "+16132201165",
-                email: "rushdi.ashique@gmail.com",
-                address: {
-                  "@type": "PostalAddress",
-                  addressLocality: "Ottawa",
-                  addressRegion: "ON",
-                  addressCountry: "CA",
-                },
-                geo: {
-                  "@type": "GeoCoordinates",
-                  latitude: "45.4215",
-                  longitude: "-75.6972",
-                },
-                priceRange: "$$",
-                description:
-                  "Professional photographer based in Ottawa, Ontario. Specialising in portraits, families, events, concerts, nature, and documentary photography.",
-              },
-            ],
-          }),
-        }}
+      <Hero hero={home.hero} text={t} bookingHref={globalBookingHref(site.settings)} />
+
+      <Strip title={t.stripTitle} galleries={strip} />
+
+      {home.selected.length > 0 && (
+        <Section labelledBy="portfolio-title" style={{ paddingTop: "clamp(34px, 5vw, 55px)" }}>
+          <Container>
+            <Reveal>
+              <SectionHead
+                id="portfolio-title"
+                eyebrow={t.portfolioEyebrow}
+                title={t.portfolioTitle}
+                intro={t.portfolioIntro}
+                action={
+                  <Button href="/portfolio" variant="outline" arrow>
+                    Full portfolio
+                  </Button>
+                }
+              />
+            </Reveal>
+            <CategoryTiles categories={home.selected} />
+          </Container>
+        </Section>
+      )}
+
+      <StrangersFeature data={home.strangers} eyebrow={t.strangersEyebrow} cta={t.strangersCta} />
+
+      <FeaturedStory story={home.featuredStory} more={home.moreStories} eyebrow={t.storyEyebrow} />
+
+      {home.sessions.length > 0 && (
+        <Section labelledBy="sessions-title">
+          <Container>
+            <Reveal>
+              <SectionHead
+                id="sessions-title"
+                eyebrow={t.sessionsEyebrow}
+                title={t.sessionsTitle}
+                intro={t.sessionsIntro}
+                accent="var(--forest)"
+                action={
+                  <Button href="/sessions" variant="outline" arrow>
+                    All sessions
+                  </Button>
+                }
+              />
+            </Reveal>
+            <SessionCards sessions={home.sessions} />
+          </Container>
+        </Section>
+      )}
+
+      {steps.length > 0 && (
+        <Section tone="ink" labelledBy="approach-title">
+          <Container>
+            <Reveal>
+              <SectionHead
+                id="approach-title"
+                eyebrow={t.approachEyebrow}
+                title={t.approachTitle}
+                accent="var(--ochre)"
+                action={
+                  home.approach.length ? (
+                    <Button href="/stories/approach" variant="outlineLight" arrow>
+                      Our approach
+                    </Button>
+                  ) : null
+                }
+              />
+            </Reveal>
+            <ApproachSteps steps={steps.slice(0, 4)} />
+          </Container>
+        </Section>
+      )}
+
+      <ClosingCta
+        title={t.ctaTitle}
+        text={t.ctaText}
+        button={t.ctaButton}
+        href={consultationHref(site.settings)}
+        photo={home.strip[1]?.cover}
+        secondary={{ label: "Send a message", href: "/contact" }}
       />
-      <Banner />
-      <ImageStrip />
-      <HomePortfolio />
-      <LatestSeries />
-      <HomeAbout />
-      <HomeContact settings={settings} />
     </>
   );
-};
-
-export default HomePage;
+}

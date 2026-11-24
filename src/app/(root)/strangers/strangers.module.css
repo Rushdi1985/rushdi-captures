@@ -1,0 +1,30 @@
+.page {
+  background: var(--night);
+  color: var(--on-dark);
+  padding-bottom: clamp(72px, 10vw, 144px);
+}
+
+.body {
+  max-width: 1200px;
+}
+
+.chapter + .chapter {
+  margin-top: clamp(72px, 9vw, 120px);
+}
+
+.chapterTitle {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(30px, 3vw, 42px);
+  margin-bottom: 13px;
+}
+
+.chapterText {
+  color: var(--on-dark-soft);
+  max-width: 60ch;
+  margin-bottom: 34px;
+}
+
+.empty {
+  color: var(--on-dark-soft);
+}

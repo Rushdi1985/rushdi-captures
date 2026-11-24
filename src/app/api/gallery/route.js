@@ -1,205 +1,171 @@
-import AuthUser from "@/libs/authUser";
 import { connectToDb } from "@/libs/connectToDb";
-import { deleteFromCloudinary } from "@/libs/deleteFromCloudinary";
 import { handleValidationError } from "@/libs/validationError";
 import Album from "@/models/Gallery/AlbumModel";
 import Gallery from "@/models/Gallery/GalleryModel";
 import ImageTable from "@/models/Gallery/ImageTable";
-import { revalidateTag } from "next/cache";
+import { previewModeBlock, requireAdmin } from "@/lib/server/auth";
+import { knownCategorySlugs } from "@/lib/server/categoryStore";
+import { normaliseGalleryForAdmin, resolveGalleryCover } from "@/lib/server/galleries";
+import { revalidateContent } from "@/lib/server/revalidate";
+import { normaliseCategorySlug } from "@/lib/categories";
+import { slugify } from "@/lib/text";
 import { NextResponse } from "next/server";
 
-export async function POST(request, response) {
+export const dynamic = "force-dynamic";
+
+async function uniqueSlug(base, excludeId) {
+  const root = slugify(base) || "gallery";
+  let slug = root;
+  for (let i = 2; i < 50; i++) {
+    const clash = await Gallery.findOne({ slug, ...(excludeId ? { _id: { $ne: excludeId } } : {}) }).select("_id").lean();
+    if (!clash) return slug;
+    slug = `${root}-${i}`;
+  }
+  return `${root}-${Date.now()}`;
+}
+
+async function validCategory(value) {
+  const slug = normaliseCategorySlug(value);
+  const known = await knownCategorySlugs();
+  return known.includes(slug) ? slug : null;
+}
+
+/**
+ * Create a gallery. Category is REQUIRED and must be a real category — galleries
+ * can no longer be created into the hidden "other" bucket (REL-03). A default
+ * album is created so photos can be dropped in straight away.
+ */
+export async function POST(request) {
+  const { error } = await requireAdmin(request);
+  if (error) return error;
+  const blocked = previewModeBlock();
+  if (blocked) return blocked;
   try {
     await connectToDb();
-    const auth = await AuthUser(request);
-    if (!auth?.payload?.email) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
     const body = await request.json();
+    const title = String(body.title || "").trim();
+    if (!title) return NextResponse.json({ error: "Please give the gallery a title." }, { status: 400 });
+    const category = await validCategory(body.category);
+    if (!category) return NextResponse.json({ error: "Please choose a category." }, { status: 400 });
 
-    const { title, description, featured, category, coverImage } = body;
-    const data = await Gallery.create({
+    const gallery = await Gallery.create({
       title,
-      description,
-      featured,
+      description: String(body.description || "").trim(),
       category,
-      coverImage,
+      featured: !!body.featured,
+      layout: ["masonry", "portrait", "wide"].includes(body.layout) ? body.layout : "masonry",
+      coverImage: typeof body.coverImage === "string" ? body.coverImage : "",
+      slug: await uniqueSlug(title),
     });
-    revalidateTag("gallery");
-    return NextResponse.json({ success: true, data });
-  } catch (error) {
-    return handleValidationError(error);
+    const album = await Album.create({ title: "Photos", galleryId: gallery._id, featured: true });
+    gallery.albumId = [album._id];
+    await gallery.save();
+
+    revalidateContent();
+    return NextResponse.json({ success: true, data: { ...gallery.toObject(), albumId: [album._id] } });
+  } catch (err) {
+    return handleValidationError(err);
   }
 }
 
-export async function GET(request, response) {
+/** Admin listing with resolved covers, photo counts and sample-data flags. */
+export async function GET(request) {
   try {
     await connectToDb();
     const url = new URL(request.url);
+    const category = url.searchParams.get("category");
+    const size = Math.min(parseInt(url.searchParams.get("size") || "500", 10) || 500, 500);
     const page = Math.max(parseInt(url.searchParams.get("page") || "1", 10), 1);
 
-    // Optional category filter (?category=). "all" or empty = no filter.
-    const category = url.searchParams.get("category");
-    const query = category && category !== "all" ? { category } : {};
+    const all = await Gallery.find({}).sort({ order: 1, createdAt: -1 }).lean();
+    const filtered = category && category !== "all"
+      ? all.filter((g) => normaliseCategorySlug(g.category) === normaliseCategorySlug(category))
+      : all;
+    const pageItems = filtered.slice((page - 1) * size, page * size);
 
-    const totalGalleries = await Gallery.countDocuments(query);
-    const requestedSize = parseInt(url.searchParams.get("size") || "", 10);
-    const size =
-      Number.isFinite(requestedSize) && requestedSize > 0
-        ? requestedSize
-        : totalGalleries || 0;
-    const skip = size >= totalGalleries ? 0 : (page - 1) * size;
-
-    // Fetch galleries lean so albumId stays the FULL array of album ids
-    // (needed to decide direct-link vs album-list navigation).
-    const galleries = await Gallery.find(query)
-      .skip(skip)
-      .limit(size)
-      .sort({ createdAt: -1 })
+    const albums = await Album.find({ galleryId: { $in: pageItems.map((g) => g._id) } }).select("_id galleryId").lean();
+    const albumToGallery = new Map(albums.map((a) => [String(a._id), String(a.galleryId)]));
+    const photos = await ImageTable.find({ albumId: { $in: albums.map((a) => a._id) } })
+      .select("image featured order createdAt albumId title")
       .lean();
-
-    if (!galleries || galleries.length === 0) {
-      return NextResponse.json({ success: false, count: totalGalleries, data: [] });
+    const byGallery = new Map();
+    for (const p of photos) {
+      const gid = albumToGallery.get(String(p.albumId?.[0]));
+      if (!gid) continue;
+      if (!byGallery.has(gid)) byGallery.set(gid, []);
+      byGallery.get(gid).push(p);
     }
-
-    // Build a fallback cover for galleries without an explicit coverImage,
-    // using the existing featured-album → featured-image chain.
-    const needCoverIds = galleries
-      .filter((g) => !g.coverImage)
-      .map((g) => g._id);
-
-    const coverByGallery = {};
-    if (needCoverIds.length > 0) {
-      const featuredAlbums = await Album.find({
-        galleryId: { $in: needCoverIds },
-        featured: true,
-      })
-        .select("galleryId imageId")
-        .populate({
-          path: "imageId",
-          match: { featured: true },
-          select: "image",
-          options: { lean: true },
-        })
-        .lean();
-
-      featuredAlbums.forEach((album) => {
-        const featuredImage = Array.isArray(album.imageId)
-          ? album.imageId.find(Boolean)
-          : null;
-        const key = String(album.galleryId);
-        if (featuredImage?.image && !coverByGallery[key]) {
-          coverByGallery[key] = featuredImage.image;
-        }
-      });
-    }
-
-    const data = galleries.map((gallery) => {
-      const chainImage = coverByGallery[String(gallery._id)] || "";
-      const cover = gallery.coverImage || chainImage;
-
-      return {
-        _id: gallery._id,
-        title: gallery.title,
-        description: gallery.description,
-        category: gallery.category || "other",
-        coverImage: cover,
-        image: cover, // backward compat for ImageStrip / HomePortfolio
-        albumId: Array.isArray(gallery.albumId)
-          ? gallery.albumId.map((a) => String(a))
-          : [],
-      };
+    const data = pageItems.map((g) => {
+      const list = byGallery.get(String(g._id)) || [];
+      return normaliseGalleryForAdmin(g, { cover: resolveGalleryCover(g, list), photoCount: list.length });
     });
-
-    return NextResponse.json({
-      success: true,
-      count: totalGalleries,
-      data,
-    });
-  } catch (error) {
-    console.error({ error });
-    return handleValidationError(error);
+    return NextResponse.json({ success: true, count: filtered.length, data });
+  } catch (err) {
+    return handleValidationError(err);
   }
 }
 
-export async function DELETE(request, response) {
+/**
+ * Delete a gallery record (and its albums/photo records). Photo FILES are kept
+ * in Cloudinary — they can be permanently removed from the Photo library.
+ */
+export async function DELETE(request) {
+  const { error } = await requireAdmin(request);
+  if (error) return error;
+  const blocked = previewModeBlock();
+  if (blocked) return blocked;
   try {
     await connectToDb();
     const galleryId = new URL(request.url).searchParams.get("id");
-
-    const auth = await AuthUser(request);
-    if (!auth?.payload?.email) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    // Step 1: Fetch the gallery based on its ID
     const gallery = await Gallery.findById(galleryId);
-
-    if (!gallery) {
-      return NextResponse.json({
-        success: false,
-        message: "Gallery not found",
-      });
-    }
-
-    // Step 2: Fetch all albums associated with the gallery
-    const albums = await Album.find({ galleryId }).select("imageId").lean();
-    const imagesToDeleteIds = albums.flatMap((album) => album.imageId || []);
-
-    if (imagesToDeleteIds.length > 0) {
-      const images = await ImageTable.find({ _id: { $in: imagesToDeleteIds } })
-        .select("image")
-        .lean();
-
-      await Promise.all(
-        images.map(({ image }) => deleteFromCloudinary(image))
-      );
-
-      await ImageTable.deleteMany({ _id: { $in: imagesToDeleteIds } });
-    }
-
+    if (!gallery) return NextResponse.json({ success: false, message: "Gallery not found" }, { status: 404 });
+    const albums = await Album.find({ galleryId }).select("_id imageId").lean();
+    await ImageTable.deleteMany({ albumId: { $in: albums.map((a) => a._id) } });
     await Album.deleteMany({ galleryId });
-
-    // Step 6: Finally, delete the gallery itself
     await Gallery.findByIdAndDelete(galleryId);
-
-    revalidateTag("gallery");
-
-    return NextResponse.json({
-      success: true,
-      message: "gallery and associated data deleted",
-    });
-  } catch (error) {
-    console.log({ error });
-    return handleValidationError(error);
+    revalidateContent();
+    return NextResponse.json({ success: true, message: "Gallery removed. Its photo files are kept in your library." });
+  } catch (err) {
+    return handleValidationError(err);
   }
 }
-export async function PUT(request, response) {
+
+/** Update gallery settings. Only whitelisted fields; `coverImage` changes only when sent. */
+export async function PUT(request) {
+  const { error } = await requireAdmin(request);
+  if (error) return error;
+  const blocked = previewModeBlock();
+  if (blocked) return blocked;
   try {
     await connectToDb();
-    const auth = await AuthUser(request);
-    if (!auth?.payload?.email) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
     const galleryId = new URL(request.url).searchParams.get("updateId");
     const body = await request.json();
+    const gallery = await Gallery.findById(galleryId);
+    if (!gallery) return NextResponse.json({ success: false, message: "gallery not found" }, { status: 404 });
 
-    // body may carry title/description/featured/category/coverImage — all are
-    // schema fields, so a partial pass-through update persists them safely.
-    const gallery = await Gallery.findByIdAndUpdate(galleryId, body);
-
-    if (!gallery) {
-      return NextResponse.json({
-        success: false,
-        message: "gallery not found",
-      });
+    if (typeof body.title === "string") {
+      const title = body.title.trim();
+      if (!title) return NextResponse.json({ error: "Title can’t be empty." }, { status: 400 });
+      if (title !== gallery.title) gallery.slug = await uniqueSlug(title, gallery._id);
+      gallery.title = title;
     }
+    if (typeof body.description === "string") gallery.description = body.description.trim();
+    if (Object.prototype.hasOwnProperty.call(body, "category")) {
+      const category = await validCategory(body.category);
+      if (!category) return NextResponse.json({ error: "Please choose a category." }, { status: 400 });
+      gallery.category = category;
+    }
+    if (typeof body.featured === "boolean") gallery.featured = body.featured;
+    if (body.homeOrder === null || Number.isFinite(body.homeOrder)) gallery.homeOrder = body.homeOrder;
+    if (Number.isFinite(body.order)) gallery.order = body.order;
+    if (["masonry", "portrait", "wide"].includes(body.layout)) gallery.layout = body.layout;
+    if (typeof body.coverImage === "string") gallery.coverImage = body.coverImage;
+    if (!gallery.slug) gallery.slug = await uniqueSlug(gallery.title, gallery._id);
+    await gallery.save();
 
-    revalidateTag("gallery");
-
-    return NextResponse.json({ success: true, message: "gallery updated" });
-  } catch (error) {
-    console.log({ error });
-    return handleValidationError(error);
+    revalidateContent();
+    return NextResponse.json({ success: true, message: "gallery updated", data: gallery });
+  } catch (err) {
+    return handleValidationError(err);
   }
 }

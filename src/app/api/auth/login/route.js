@@ -1,3 +1,5 @@
+import { isFixtureMode } from "@/lib/server/auth";
+import { authKey } from "@/lib/authKey";
 import { connectToDb } from "@/libs/connectToDb";
 import User from "@/models/User";
 import bcryptjs from "bcryptjs";
@@ -5,6 +7,10 @@ import { SignJWT } from "jose";
 import { NextResponse } from "next/server";
 
 export async function POST(request) {
+  // Sample-data builds have no real accounts; use "Enter preview dashboard".
+  if (isFixtureMode()) {
+    return NextResponse.json({ message: "This is a review preview — use “Enter preview dashboard” below." }, { status: 401 });
+  }
   try {
     await connectToDb();
     const reqBody = await request.json();
@@ -33,7 +39,7 @@ export async function POST(request) {
     };
 
     // Create token
-    const secret = new TextEncoder().encode(process.env.TOKEN_SECRET);
+    const secret = authKey();
     const alg = "HS256";
     const token = await new SignJWT(tokenData)
       .setProtectedHeader({ alg })

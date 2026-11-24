@@ -1,0 +1,171 @@
+.panel {
+  background: var(--card);
+  border-radius: 8px;
+  padding: clamp(26px, 3vw, 40px);
+  border-top: 5px solid var(--forest);
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: 30px;
+  line-height: 1.1;
+}
+
+.list {
+  margin-top: 21px;
+  display: grid;
+  gap: 10px;
+}
+
+.extra {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 13px;
+  align-items: center;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  transition: border-color 0.25s var(--ease), background-color 0.25s var(--ease);
+}
+
+.extraOn {
+  border-color: var(--forest);
+  background: rgba(47, 91, 78, 0.07);
+}
+
+.check {
+  display: flex;
+  gap: 13px;
+  align-items: flex-start;
+  cursor: pointer;
+}
+
+.check input {
+  margin-top: 4px;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--forest);
+}
+
+.name {
+  font-weight: 600;
+}
+
+.note {
+  display: block;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.price {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--forest);
+  white-space: nowrap;
+}
+
+.qty {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+
+.qty button {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  background: none;
+  font-size: 18px;
+}
+
+.qty output {
+  min-width: 24px;
+  text-align: center;
+  font-weight: 700;
+}
+
+.total {
+  margin-top: 21px;
+  padding-top: 21px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 13px;
+}
+
+.totalLabel {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.totalValue {
+  font-family: var(--font-display);
+  font-size: 44px;
+  line-height: 1;
+}
+
+.disclaimer {
+  margin-top: 13px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.checklist {
+  margin-top: 21px;
+  padding: 18px 20px;
+  background: var(--paper-2);
+  border-radius: 6px;
+}
+
+.checklist h3 {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.checklist li {
+  position: relative;
+  padding-left: 22px;
+  font-size: 15px;
+  color: var(--text-soft);
+}
+
+.checklist li + li {
+  margin-top: 6px;
+}
+
+.checklist li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 9px;
+  width: 10px;
+  height: 6px;
+  border-left: 2px solid var(--forest);
+  border-bottom: 2px solid var(--forest);
+  transform: rotate(-45deg);
+}
+
+.actions {
+  margin-top: 21px;
+  display: flex;
+  gap: 13px;
+  flex-wrap: wrap;
+}
+
+.quote {
+  font-family: var(--font-display);
+  font-size: 26px;
+  line-height: 1.3;
+}
+
+.formWrap {
+  margin-top: 34px;
+}

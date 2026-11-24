@@ -1,3 +1,4 @@
+import { authKey } from "@/lib/authKey";
 import { jwtVerify } from "jose";
 
 const AuthUser = async (request) => {
@@ -6,7 +7,7 @@ const AuthUser = async (request) => {
   if (!token) return false;
 
   try {
-    const secret = new TextEncoder().encode(process.env.TOKEN_SECRET);
+    const secret = authKey();
 
     const extractAuthUserInfo = await jwtVerify(token, secret);
     

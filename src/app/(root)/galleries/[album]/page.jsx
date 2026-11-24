@@ -1,30 +1,7 @@
-import PublicAlbumList from "@/components/Portfolio/PublicAlbumList/PublicAlbumList";
-import { getAlbum } from "@/service/albumService";
+import { permanentRedirect } from "next/navigation";
+import { legacyGalleryHref } from "@/lib/server/content";
 
-export const dynamic = "force-dynamic";
-
-export async function generateMetadata({ params }) {
-  const { album } = params;
-  const res = await getAlbum(album);
-  const title = res?.galleryTitle || "Gallery";
-
-  return {
-    title: { absolute: `${title} | Rushdi Ashique — Ottawa Photographer` },
-    description: `Browse the ${title} albums by Rushdi Ashique, Ottawa photographer.`,
-  };
+// Legacy URL: /galleries/<galleryId> → /portfolio/<category>/<gallery>
+export default async function LegacyGallery({ params }) {
+  permanentRedirect((await legacyGalleryHref(params.album)) || "/portfolio");
 }
-
-const AlbumPage = async ({ params: { album } }) => {
-  const result = await getAlbum(album);
-
-  return (
-    <PublicAlbumList
-      albums={result?.data || []}
-      galleryTitle={result?.galleryTitle || "Portfolio"}
-      category={result?.galleryCategory || null}
-      galleryId={album}
-    />
-  );
-};
-
-export default AlbumPage;

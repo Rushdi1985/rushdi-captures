@@ -1,3 +1,4 @@
+import { previewModeBlock } from "@/lib/server/auth";
 import AuthUser from "@/libs/authUser";
 import { connectToDb } from "@/libs/connectToDb";
 import { handleValidationError } from "@/libs/validationError";
@@ -19,6 +20,8 @@ export async function GET() {
 }
 
 export async function POST(request) {
+  const blocked = previewModeBlock();
+  if (blocked) return blocked;
   try {
     await connectToDb();
     const auth = await AuthUser(request);
@@ -49,6 +52,8 @@ export async function POST(request) {
 }
 
 export async function PUT(request) {
+  const blocked = previewModeBlock();
+  if (blocked) return blocked;
   try {
     await connectToDb();
     const auth = await AuthUser(request);
@@ -90,6 +95,8 @@ export async function PUT(request) {
 }
 
 export async function DELETE(request) {
+  const blocked = previewModeBlock();
+  if (blocked) return blocked;
   try {
     await connectToDb();
     const auth = await AuthUser(request);

@@ -1,10 +1,6 @@
-import { singleStory } from "@/service/storiesData";
-import ImageView from "./ImageView";
+import { redirect } from "next/navigation";
 
-const ViewImagesPage = async ({ params: { title } }) => {
-  const { data } = await singleStory(title);
-
-  return <ImageView data={data?.otherPhotos} story={data} />;
-};
-
-export default ViewImagesPage;
+// Old editor URL → new block editor (accepts id or slug).
+export default function OldStoryEditor({ params }) {
+  redirect(`/dashboard/stories/${params.title}`);
+}

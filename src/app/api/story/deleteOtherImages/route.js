@@ -1,46 +1,25 @@
-import AuthUser from "@/libs/authUser";
 import { connectToDb } from "@/libs/connectToDb";
-import { deleteFromCloudinary } from "@/libs/deleteFromCloudinary";
 import { handleValidationError } from "@/libs/validationError";
 import Stories from "@/models/Story/StoryModel";
-import mongoose from "mongoose";
-import { revalidateTag } from "next/cache";
+import { previewModeBlock, requireAdmin } from "@/lib/server/auth";
+import { revalidateContent } from "@/lib/server/revalidate";
 import { NextResponse } from "next/server";
 
+/** Removes a photo from a legacy story's gallery. The file itself is kept. */
 export async function DELETE(request) {
-  const session = await mongoose.startSession();
+  const { error } = await requireAdmin(request);
+  if (error) return error;
+  const blocked = previewModeBlock();
+  if (blocked) return blocked;
   try {
     await connectToDb();
-    const auth = await AuthUser(request);
-    if (!auth) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-    const slug = new URL(request.url).searchParams.get("title");                                       
+    const slug = new URL(request.url).searchParams.get("title");
     const body = await request.json();
-    session.startTransaction();
-    const data = await Stories.findOneAndUpdate(
-        { slug: slug },
-        {
-            $pull: { otherPhotos: body },
-        },
-        { new: true }
-      );
-      
-      if (!data) {
-          return NextResponse.json({
-              success: false,
-              message: "Stories not found",
-            });
-        };
-        await deleteFromCloudinary(body);
-
-    await session.commitTransaction();
-    await session.endSession();
-    revalidateTag("story");
+    const data = await Stories.findOneAndUpdate({ slug }, { $pull: { otherPhotos: body } }, { new: true });
+    if (!data) return NextResponse.json({ success: false, message: "Story not found" }, { status: 404 });
+    revalidateContent();
     return NextResponse.json({ success: true, data }, { status: 200 });
-  } catch (error) {
-    await session.abortTransaction();   
-    await session.endSession(); 
-    return handleValidationError(error);
+  } catch (err) {
+    return handleValidationError(err);
   }
 }

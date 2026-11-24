@@ -34,3 +34,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local preview uploads (never committed)
+/public/dev-uploads
+/test-results
+/playwright-report

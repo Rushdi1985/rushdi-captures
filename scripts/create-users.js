@@ -42,7 +42,9 @@ const USERS = [
 ];
 
 async function createUsers() {
-  await mongoose.connect(process.env.MONGODB_URI);
+  const dbName = process.env.MONGODB_DB_NAME || "photographyTestDb"; // same DB as the app
+  require("./_guard").requireDbConfirmation(dbName);
+  await mongoose.connect(process.env.MONGODB_URI, { dbName });
   console.log("Connected to DB");
 
   for (const u of USERS) {

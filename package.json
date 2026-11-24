@@ -9,7 +9,10 @@
     "lint": "next lint",
     "seed": "node scripts/seed.js",
     "seed:clean": "node scripts/seed-cleanup.js",
-    "create-users": "node scripts/create-users.js"
+    "create-users": "node scripts/create-users.js",
+    "dev:preview": "node scripts/dev-preview.js",
+    "test": "vitest run",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@emotion/cache": "^11.11.0",
@@ -40,7 +43,9 @@
     "yet-another-react-lightbox": "^3.32.0"
   },
   "devDependencies": {
+    "@playwright/test": "1.49",
     "eslint": "latest",
-    "eslint-config-next": "^14.0.1"
+    "eslint-config-next": "^14.0.1",
+    "vitest": "^2.1.9"
   }
 }

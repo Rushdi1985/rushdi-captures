@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { previewModel } from "@/lib/server/previewModel";
 
 const reviewSchema = new mongoose.Schema(
   {
@@ -44,4 +45,4 @@ reviewSchema.index({ order: 1, createdAt: 1 });
 const Review =
   mongoose.models.Review || mongoose.model("Review", reviewSchema);
 
-export default Review;
+export default previewModel("Review", Review);

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import './auth.css';
@@ -14,6 +14,21 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [previewAvailable, setPreviewAvailable] = useState(false);
+
+  useEffect(() => {
+    fetch('/api/auth/preview-login')
+      .then((r) => r.json())
+      .then((d) => setPreviewAvailable(!!d.available))
+      .catch(() => {});
+  }, []);
+
+  const enterPreview = async () => {
+    setLoading(true);
+    const res = await fetch('/api/auth/preview-login', { method: 'POST' });
+    if (res.ok) router.replace(redirectUrl);
+    else setLoading(false);
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -89,6 +104,12 @@ export default function LoginPage() {
             {loading ? 'Signing in...' : 'Sign In'}
           </button>
         </form>
+
+        {previewAvailable && (
+          <button type="button" className="authBtn" style={{ marginTop: 12, background: '#2f5b4e' }} onClick={enterPreview} disabled={loading}>
+            Enter preview dashboard (sample data)
+          </button>
+        )}
 
         <div className="authLinkRow">
           <Link href="/forgot-password" className="authLink">

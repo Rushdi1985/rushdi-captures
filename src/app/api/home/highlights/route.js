@@ -1,6 +1,6 @@
+import { previewModeBlock } from "@/lib/server/auth";
 import AuthUser from "@/libs/authUser";
 import { connectToDb } from "@/libs/connectToDb";
-import { deleteFromCloudinary } from "@/libs/deleteFromCloudinary";
 import { handleValidationError } from "@/libs/validationError";
 import Highlight from "@/models/Home/HighlightModel";
 import { revalidateTag } from "next/cache";
@@ -20,6 +20,8 @@ export async function GET() {
 }
 
 export async function POST(request) {
+  const blocked = previewModeBlock();
+  if (blocked) return blocked;
   try {
     await connectToDb();
     const auth = await AuthUser(request);
@@ -42,6 +44,8 @@ export async function POST(request) {
 }
 
 export async function PUT(request) {
+  const blocked = previewModeBlock();
+  if (blocked) return blocked;
   try {
     await connectToDb();
     const auth = await AuthUser(request);
@@ -70,13 +74,7 @@ export async function PUT(request) {
       );
     }
 
-    if (
-      payload.image &&
-      payload.image !== existingHighlight.image &&
-      existingHighlight.image
-    ) {
-      await deleteFromCloudinary(existingHighlight.image);
-    }
+    // Replaced images are kept (never deleted as a side effect).
 
     const highlight = await Highlight.findByIdAndUpdate(
       id,
@@ -94,6 +92,8 @@ export async function PUT(request) {
 }
 
 export async function DELETE(request) {
+  const blocked = previewModeBlock();
+  if (blocked) return blocked;
   try {
     await connectToDb();
     const auth = await AuthUser(request);
@@ -121,9 +121,6 @@ export async function DELETE(request) {
       );
     }
 
-    if (highlight.image) {
-      await deleteFromCloudinary(highlight.image);
-    }
 
     await highlight.deleteOne();
     revalidateTag("home-highlights");
