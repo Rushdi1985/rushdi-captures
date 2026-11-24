@@ -36,9 +36,10 @@ describe("review preview safety", () => {
     expect(auth.previewLoginAllowed()).toBe(false);
   });
 
-  it("the build defaults to the review preview unless SITE_MODE=live", async () => {
+  it("the build uses real data by default and sample data only with SITE_MODE=review", async () => {
     delete process.env.SITE_MODE;
-    const cfg = (await import("../../next.config.js")).default;
-    expect(cfg.env).toMatchObject({ DATA_MODE: "fixtures", REVIEW_DEMO: "1" });
+    expect((await import("../../next.config.js?default")).default.env).toEqual({});
+    process.env.SITE_MODE = "review";
+    expect((await import("../../next.config.js?review")).default.env).toMatchObject({ DATA_MODE: "fixtures", REVIEW_DEMO: "1" });
   });
 });

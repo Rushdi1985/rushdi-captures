@@ -22,16 +22,15 @@ Planning docs: `docs/photography-site-redesign/` · Progress log: `docs/photogra
 ## Commands
 ```
 npm run dev:preview   # sample data in memory — no DB, no Cloudinary, no email (safe anywhere)
-npm run dev           # sample data unless .env.local sets SITE_MODE=live (+ a DEVELOPMENT database + ALLOW_DEV_WRITES=true)
+npm run dev           # real data: needs .env.local with a DEVELOPMENT database + ALLOW_DEV_WRITES=true
 npm test              # unit tests (mocked models, mocked email)
 npm run test:e2e      # Playwright against preview mode (npx playwright install chromium once)
 npm run build
 ```
 
 ## Data safety (read first)
-- **Builds default to the review preview** (`next.config.js`): unless `SITE_MODE=live` is set at build time, the site
-  runs on in-memory sample data — no MongoDB connection, no email, no Cloudinary uploads/deletes, read-only dashboard
-  on deployed builds, and preview sign-ins signed with a separate key. Going live = set `SITE_MODE=live` deliberately.
+- Optional review preview: build with `SITE_MODE=review` to run on in-memory sample data (no MongoDB, email or
+  Cloudinary uploads/deletes; read-only dashboard; preview sign-ins signed with a separate key).
 - Never point local development at the live database. `next dev` refuses writes unless `ALLOW_DEV_WRITES=true`,
   and never sends real email or deletes Cloudinary files (`ALLOW_DEV_DELETES`).
 - Seed/cleanup/create-users scripts require `--confirm-db=<dbName>`.
