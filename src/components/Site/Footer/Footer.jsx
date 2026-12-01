@@ -72,7 +72,15 @@ export default function Footer({ site, nav, bookingHref }) {
           </div>
         </div>
         <div className={styles.bottom}>
-          <span>© {year} Rushdi Ashique. All photographs are protected by copyright.</span>
+          <div className={styles.legal}>
+            <span>© {year} Rushdi Ashique. All photographs are protected by copyright.</span>
+            <span className={styles.credit}>
+              Crafted with care by{" "}
+              <a href="https://www.canopus-lab.com/" target="_blank" rel="noopener noreferrer">
+                Canopus-Lab, LLC
+              </a>
+            </span>
+          </div>
           <span>Ottawa, Ontario, Canada</span>
         </div>
       </Container>

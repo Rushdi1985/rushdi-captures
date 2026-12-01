@@ -70,6 +70,33 @@
   color: rgba(243, 238, 230, 0.5);
 }
 
+.legal {
+  display: grid;
+  gap: 8px;
+}
+
+.credit {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 15px;
+  letter-spacing: 0.01em;
+}
+
+.credit a {
+  color: var(--on-dark-soft);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(196, 148, 58, 0.45);
+  transition: color 0.3s var(--ease), text-decoration-color 0.3s var(--ease);
+}
+
+.credit a:hover,
+.credit a:focus-visible {
+  color: var(--on-dark);
+  text-decoration-color: var(--ochre);
+}
+
 @media (max-width: 900px) {
   .top {
     grid-template-columns: 1fr 1fr;

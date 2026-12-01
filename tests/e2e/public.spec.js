@@ -168,3 +168,16 @@ test("content is fully visible for visitors who prefer reduced motion", async ({
   const opacity = await page.locator(".reveal").first().evaluate((el) => getComputedStyle(el).opacity);
   expect(opacity).toBe("1");
 });
+
+test("footer keeps its links and shows the Canopus-Lab credit", async ({ page }) => {
+  await page.goto("/");
+  const footer = page.locator("footer");
+  await expect(footer).toContainText("All photographs are protected by copyright.");
+  await expect(footer).toContainText("Ottawa, Ontario, Canada");
+  await expect(footer.getByRole("link", { name: "Our Approach" })).toBeVisible();
+  await expect(footer).toContainText("Crafted with care by Canopus-Lab, LLC");
+  const credit = footer.getByRole("link", { name: "Canopus-Lab, LLC" });
+  await expect(credit).toHaveAttribute("href", "https://www.canopus-lab.com/");
+  await expect(credit).toHaveAttribute("target", "_blank");
+  await expect(credit).toHaveAttribute("rel", "noopener noreferrer");
+});
