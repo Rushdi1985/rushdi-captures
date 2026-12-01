@@ -93,6 +93,26 @@ test("homepage editor changes the live homepage", async ({ page }) => {
   await expect(page.getByText("Light, people and the stories between them.")).toBeVisible();
 });
 
+test("homepage closing invitation heading is editable", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("#cta-title")).toHaveText("Your next favorite photo starts here.");
+  await page.goto("/dashboard/homepage");
+  const field = page.getByLabel("Closing invitation — heading");
+  await field.fill("Let’s plan your next session.");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByText(/Homepage updated/)).toBeVisible();
+  await page.goto("/");
+  await expect(page.locator("#cta-title")).toHaveText("Let’s plan your next session.");
+  await expect(page.locator("#cta-title").locator("..").getByRole("link", { name: /Schedule a free consultation/ })).toBeVisible();
+  // Clearing the field falls back to the default heading.
+  await page.goto("/dashboard/homepage");
+  await page.getByLabel("Closing invitation — heading").fill("");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByText(/Homepage updated/)).toBeVisible();
+  await page.goto("/");
+  await expect(page.locator("#cta-title")).toHaveText("Your next favorite photo starts here.");
+});
+
 test("stories: draft stays private until published", async ({ page, request }) => {
   await page.goto("/dashboard/stories/add");
   await page.getByLabel("Title").fill("E2E Winter Walk");

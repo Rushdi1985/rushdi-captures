@@ -1,6 +1,6 @@
 # Implementation Progress — Rushdi Captures v2
 
-_Last updated: 24 November 2026. Nothing was pushed or deployed, and no production data was touched._
+_Last updated: 1 December 2026._ _Originally written 24 November 2026. Nothing was pushed or deployed, and no production data was touched._
 
 ## 1. Status at a glance
 
@@ -74,3 +74,22 @@ npm run dev:preview          # http://localhost:3000 — sample data; dashboard:
 ```
 With a development database: create `.env.local` from `.env.example`, set `MONGODB_URI`/`MONGODB_DB_NAME` to a **copy**, `ALLOW_DEV_WRITES=true`, then `npm run dev`.
 End-to-end tests: `npx playwright install chromium` once, then `npm run test:e2e`.
+
+
+## 9. Client feedback round 1 (1 December 2026)
+
+**Homepage closing invitation (CTA)**
+- Heading changed to “Your next favorite photo starts here.” (new default for `text.home.ctaTitle` in `src/lib/siteText.js`).
+- Editable at **Dashboard → Homepage → “8 · Closing invitation”** (heading, text, button). Also under Settings → Website text → Homepage.
+- Saved in the existing Settings document (`text.home.ctaTitle`); an empty field falls back to the default. Buttons, styling and layout unchanged.
+- The same heading is reused by the closing section on the About page.
+- Not changed: the line “Have a moment worth keeping?” at the end of individual story pages (a separate, story-specific prompt).
+
+**Navigation**
+- Main menu: Home | Portfolio ▾ | Our Approach | Sessions | About | Contact (desktop and mobile share one definition in `src/lib/server/nav.js`).
+- Portfolio menu: Stories, All Portfolios, then the categories in their saved order (Strangers last, as before).
+- “Our Approach” links to the existing `/stories/approach` page; Our Approach articles highlight “Our Approach”, other stories highlight “Portfolio”.
+- The Stories dropdown was removed; the Stories page, articles, URLs and dashboard are unchanged. The Our Approach breadcrumb now reads Home / Our Approach.
+- Footer “Portfolio” column lists categories + All Portfolios; Stories and Our Approach stay under “Explore”.
+
+**Verification**: 44 unit tests, 25 end-to-end tests (incl. new nav-order, active-state, mobile-menu and CTA-edit tests) and the production build all pass. Not pushed or deployed.

@@ -5,7 +5,8 @@ import styles from "./Footer.module.css";
 
 export default function Footer({ site, nav, bookingHref }) {
   const s = site.settings;
-  const portfolio = nav.find((n) => n.label === "Portfolio")?.children?.filter((c) => !c.divider) || [];
+  // Footer "Portfolio" column: the categories plus the overview page (Stories sits under Explore).
+  const portfolio = nav.find((n) => n.label === "Portfolio")?.children?.filter((c) => c.category || c.href === "/portfolio") || [];
   const social = [
     s.instagram && { label: "Instagram", href: s.instagram },
     s.facebook && { label: "Facebook", href: s.facebook },

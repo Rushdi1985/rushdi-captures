@@ -26,6 +26,40 @@ test("main navigation dropdowns work with the keyboard", async ({ page }) => {
   await expect(portfolio).toHaveAttribute("aria-expanded", "false");
 });
 
+test("navigation: Home | Portfolio | Our Approach | Sessions | About | Contact", async ({ page }) => {
+  await page.goto("/");
+  const top = page.locator('header nav[aria-label="Main"] > ul > li');
+  await expect(top).toHaveText([/^Home$/, /^Portfolio/, /^Our Approach$/, /^Sessions$/, /^About$/, /^Contact$/]);
+  const portfolio = page.getByRole("button", { name: "Portfolio" });
+  await portfolio.click();
+  const menu = page.locator("#menu-portfolio a");
+  const labels = (await menu.allTextContents()).map((t) => t.trim());
+  expect(labels[0]).toMatch(/^Stories/);
+  expect(labels[1]).toBe("All Portfolios");
+  expect(labels.slice(2, 6)).toEqual(["Portraits & Families", "Maternity & Newborn", "Events & Concert", "Nature & Documentary"]);
+  await page.locator("#menu-portfolio").getByRole("link", { name: /^Stories/ }).click();
+  await expect(page).toHaveURL(/\/stories$/);
+  await expect(page.getByRole("button", { name: "Portfolio" })).toHaveClass(/active/);
+  await page.locator('header nav[aria-label="Main"]').getByRole("link", { name: "Our Approach" }).click();
+  await expect(page).toHaveURL(/\/stories\/approach$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Our Approach/);
+  await expect(page.locator('header nav[aria-label="Main"]').getByRole("link", { name: "Our Approach" })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("button", { name: "Portfolio" })).not.toHaveClass(/active/);
+});
+
+test("mobile menu has the same structure", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Open menu" }).click();
+  const dialog = page.getByRole("dialog", { name: "Menu" });
+  await expect(dialog.locator("> ul > li")).toHaveText([/Home/, /Portfolio/, /Our Approach/, /Sessions/, /About/, /Contact/]);
+  await dialog.getByRole("button", { name: /Portfolio/ }).click();
+  const sub = (await dialog.locator("ul li a").allTextContents()).map((t) => t.trim()).filter(Boolean);
+  expect(sub.slice(1, 3)).toEqual(["Stories", "All Portfolios"]);
+  await dialog.getByRole("link", { name: "Our Approach" }).click();
+  await expect(page).toHaveURL(/\/stories\/approach$/);
+});
+
 test("mobile menu opens, navigates and closes", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");

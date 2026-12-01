@@ -144,9 +144,13 @@ export default function HomepageEditor() {
         </Box>
       </Panel>
 
-      <Panel title="7 · Our approach & closing invitation">
+      <Panel title="7 · Our approach">
         <Alert severity="info" sx={{ mb: 2 }}>The approach steps come from your “Our Approach” articles (Stories → Our Approach), or from the process steps on the About screen.</Alert>
-        <TextFields group="home" value={form.text} onChange={(v) => set("text", v)} only={["approachEyebrow", "approachTitle", "ctaTitle", "ctaText", "ctaButton", "stripTitle", "storyEyebrow"]} />
+        <TextFields group="home" value={form.text} onChange={(v) => set("text", v)} only={["approachEyebrow", "approachTitle", "stripTitle", "storyEyebrow"]} />
+      </Panel>
+
+      <Panel title="8 · Closing invitation" description="The coloured section at the bottom of the homepage, with the consultation and message buttons.">
+        <TextFields group="home" value={form.text} onChange={(v) => set("text", v)} only={["ctaTitle", "ctaText", "ctaButton"]} />
       </Panel>
       <Typography sx={{ color: C.muted, fontSize: 13 }}>Changes appear on the live homepage as soon as you save.</Typography>
       <SaveBar dirty={dirty} busy={busy} onSave={save} onReset={() => setForm(JSON.parse(JSON.stringify(base)))} />

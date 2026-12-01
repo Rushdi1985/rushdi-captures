@@ -21,7 +21,7 @@ export async function generateMetadata() {
 
 export default async function PublicLayout({ children }) {
   const [site, approach] = await Promise.all([getSite(), listStories("approach")]);
-  const { nav, bookingHref } = buildNav(site, { hasApproach: approach.length > 0 });
+  const { nav, bookingHref } = buildNav(site, { approachSlugs: approach.map((a) => a.slug) });
   return (
     <>
       <JsonLd data={[personLd(site), websiteLd()]} />

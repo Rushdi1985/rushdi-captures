@@ -32,7 +32,7 @@ function NavAnchor({ href, children, ...rest }) {
 
 /**
  * Site header. `nav` is built on the server from the owner's categories:
- * [{ label, href, match, children?: [{ label, href, sub?, color? }] }]
+ * [{ label, href, match?, exclude?, children?: [{ label, href, sub?, color? } | { divider }] }]
  */
 export default function Header({ nav, bookingHref, bookingLabel = "Book a session", contact }) {
   const pathname = usePathname() || "/";
@@ -89,8 +89,9 @@ export default function Header({ nav, bookingHref, bookingLabel = "Book a sessio
 
   const isActive = useCallback(
     (item) => {
-      const prefixes = item.match || [item.href];
-      return prefixes.some((p) => (p === "/" ? pathname === "/" : pathname === p || pathname.startsWith(`${p}/`)));
+      const hit = (p) => (p === "/" ? pathname === "/" : pathname === p || pathname.startsWith(`${p}/`));
+      if (item.exclude?.some((p) => pathname === p)) return false;
+      return (item.match || [item.href]).some(hit);
     },
     [pathname]
   );

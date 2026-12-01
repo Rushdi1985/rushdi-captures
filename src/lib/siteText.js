@@ -23,7 +23,7 @@ export const TEXT_GROUPS = [
       { key: "sessionsIntro", label: "Sessions — intro", default: "", review: true, multiline: true },
       { key: "approachEyebrow", label: "Our Approach — small label", default: "Our approach" },
       { key: "approachTitle", label: "Our Approach — heading", default: "How a session comes together" },
-      { key: "ctaTitle", label: "Closing invitation — heading", default: "Let’s make something lasting." },
+      { key: "ctaTitle", label: "Closing invitation — heading", default: "Your next favorite photo starts here." },
       { key: "ctaText", label: "Closing invitation — text", default: "Tell me about the moment you want to keep.", multiline: true },
       { key: "ctaButton", label: "Closing invitation — button", default: "Schedule a free consultation" },
     ],

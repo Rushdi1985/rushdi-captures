@@ -22,13 +22,12 @@ export default async function ApproachPage() {
   return (
     <>
       <PageHero
-        eyebrow="Journal"
+        eyebrow="How we work"
         title={t.approachTitle}
         intro={t.approachIntro}
         accent="var(--forest)"
         crumbs={[
           { name: "Home", href: "/" },
-          { name: t.title || "Stories", href: "/stories" },
           { name: t.approachTitle, href: "/stories/approach" },
         ]}
       />
